@@ -28,7 +28,7 @@
 .nm-log .dbg { opacity: .7; }
 .nm-log.hide-dbg .dbg { display: none; }
 .nm-progress { height: 8px; background: var(--bg-input); border-radius: 4px; overflow: hidden; }
-.nm-progress > div { height: 100%; width: 0; background: #ff7a00; transition: width .15s; }
+.nm-progress > div { height: 100%; width: 0; background: #fff; transition: width .15s; }
 #nm-manage-set.nm-lock { opacity: .4; pointer-events: none; }
 #nm-msg.err { color: #ef9a9a; }
 #nm-msg.ok { color: var(--ok); }
