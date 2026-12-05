@@ -15,6 +15,7 @@
  * an existing tutorial page in tutorials/.
  */
 (function () {
+    var FIRMWARE_URL = 'https://github.com/lmepisowifi/lmepisowifi.github.io/blob/main/nodemcu.ino';
     var script = document.currentScript;
     var assets = new URL('./', script.src);
     var root = new URL('../', script.src);
