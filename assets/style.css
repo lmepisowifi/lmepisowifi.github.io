@@ -1,0 +1,494 @@
+/*
+ * Derived from the lmepisowifi www2 theme — https://github.com/lmepisowifi/tmwipgn6401v
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * Copyright (C) 2026 The lmepisowifi Project — see AUTHORS
+ */
+
+/* ================= THEME VARIABLES (names from www2/css/style.css) ================= */
+:root {
+    --bg-body: #121212;
+    --bg-surface: #1e1e1e;
+    --bg-surface-hover: #2d2d2d;
+    --bg-input: #2a2a2a;
+    --text-primary: #e0e0e0;
+    --text-secondary: #a0a0a0;
+    --border-color: #333333;
+
+    /* Page accent: white, like the device UI. The hero keeps its own orange gradient
+       (see .hero). For an orange accent set --accent-color: #ff7a00,
+       --accent-hover: #ff9a3c and the two --bs-link-*-rgb values below. */
+    --accent-color: #ffffff;
+    --accent-hover: #d4d4d4;
+    --accent-contrast: #111111;
+
+    --ok: #81c784;
+    --shadow-lg: rgba(0, 0, 0, 0.5);
+    --navbar-collapse-bg: rgba(30, 30, 30, 0.82);
+
+    color-scheme: dark;
+
+    --bs-body-font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --bs-body-bg: var(--bg-body);
+    --bs-body-color: var(--text-primary);
+    --bs-border-color: var(--border-color);
+    --bs-link-color: var(--accent-color);
+    --bs-link-hover-color: var(--accent-hover);
+    --bs-link-color-rgb: 255, 255, 255;
+    --bs-link-hover-color-rgb: 212, 212, 212;
+}
+
+html { scroll-behavior: smooth; }
+html, body {
+    background-color: var(--bg-body);
+    color: var(--text-primary);
+    scrollbar-color: var(--border-color) var(--bg-body);
+}
+::selection { background-color: var(--accent-color); color: var(--accent-contrast); }
+section[id], article[id] { scroll-margin-top: 62px; }
+
+/* ================= NAVBAR ================= */
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1040;
+    background: var(--bg-surface) !important;
+    border-bottom: 1px solid var(--border-color);
+    padding-top: 0;
+    padding-bottom: 0;
+    height: 46px;
+}
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    padding: 0 !important;
+    margin: 0 !important;
+    height: 46px;
+    color: var(--text-primary) !important;
+}
+.brand-logo { height: 26px; width: auto; display: block; }
+.header-divider { width: 1px; height: 22px; background-color: #fff; margin: 0 12px; }
+.brand-text { color: #fff; font-size: 17px; letter-spacing: .3px; }
+
+.navbar-toggler {
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: .2rem .55rem;
+}
+.navbar-toggler:focus,
+.navbar-toggler:active { outline: none !important; box-shadow: none !important; }
+.navbar-toggler:hover { border-color: var(--text-secondary); }
+
+/* Menu panel (the site's small-screen menu, used at every width) */
+.navbar-collapse {
+    position: absolute;
+    top: 46px;
+    left: 0;
+    right: 0;
+    background-color: var(--navbar-collapse-bg) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 15px;
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 10px 30px var(--shadow-lg);
+    z-index: 1050;
+    /* Keeps the menu usable when more tabs are added */
+    max-height: calc(100vh - 46px);
+    overflow-y: auto;
+}
+@media (min-width: 768px) {
+    .navbar-collapse {
+        left: auto;
+        width: 320px;
+        border-left: 1px solid var(--border-color);
+        border-radius: 0 0 0 6px;
+    }
+}
+.nav-link {
+    color: var(--text-secondary) !important;
+    font-size: 13px;
+    display: flex !important;
+    align-items: center;
+    padding: 12px 18px !important;
+    transition: color .2s, background .2s, box-shadow .2s;
+}
+.nav-link:hover {
+    color: var(--text-primary) !important;
+    background: var(--bg-surface-hover) !important;
+    box-shadow: inset 3px 0 0 var(--accent-color);
+}
+/* Dropdown groups inside the menu panel (same look and animation as the www2 template).
+   Scoped to .navbar-nav so the Install section's .prep-tabs pills are not affected. */
+.navbar-nav .nav-link.dropdown-toggle::after { margin-left: 6px; }
+.navbar-nav .nav-link small { font-size: 11px; margin-left: 6px; opacity: .75; }
+.navbar-nav .nav-link.show {
+    color: var(--accent-color) !important;
+    background: var(--bg-surface-hover) !important;
+}
+/* Current page */
+.navbar-nav .nav-link.active {
+    color: var(--accent-color) !important;
+    box-shadow: inset 3px 0 0 var(--accent-color),
+                inset 6px 0 12px -4px color-mix(in srgb, var(--accent-color) 20%, transparent) !important;
+    background: linear-gradient(to right, color-mix(in srgb, var(--accent-color) 8%, transparent), transparent) !important;
+}
+.navbar-nav .dropdown-menu {
+    display: block;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    padding: 0 !important;
+    border: none !important;
+    margin-top: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transition: max-height .3s ease-in-out, opacity .25s ease, padding .3s ease, visibility .3s;
+}
+.navbar-nav .dropdown-menu.show {
+    max-height: 600px;
+    opacity: 1;
+    visibility: visible;
+    padding: 4px 0 4px 15px !important;
+}
+.navbar-nav .dropdown-item {
+    color: var(--text-secondary) !important;
+    font-size: 13px;
+    padding: 8px 16px !important;
+    transition: background .15s, color .15s;
+}
+.navbar-nav .dropdown-item:hover,
+.navbar-nav .dropdown-item:focus {
+    background: var(--bg-surface-hover) !important;
+    color: var(--text-primary) !important;
+}
+.navbar-nav .dropdown-item.active {
+    color: var(--accent-color) !important;
+    box-shadow: inset 3px 0 0 var(--accent-color);
+    background: linear-gradient(to right, color-mix(in srgb, var(--accent-color) 8%, transparent), transparent) !important;
+    border-radius: 0 !important;
+}
+.nav-divider { height: 1px; background: var(--border-color); margin: 8px 0; }
+
+/* ================= HERO ================= */
+.hero {
+    background: linear-gradient(to bottom, #ff7a00 0%, #a24c00 38%, #3a2412 74%, var(--bg-body) 100%);
+    padding: 30px 0 92px;
+}
+.hero h1 {
+    font-size: clamp(2.1rem, 7.5vw, 3.3rem);
+    line-height: 1.12;
+    color: #fff;
+    -webkit-text-stroke: 3.5px #000;
+    paint-order: stroke fill;
+    stroke-linejoin: round;
+    max-width: 540px;
+    margin: 0 0 12px;
+}
+.hero p.lead-text {
+    color: #f4f4f4;
+    font-size: 1.05rem;
+    line-height: 1.45;
+    max-width: 470px;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, .65);
+    margin-bottom: 22px;
+}
+.btn-hero {
+    font-size: 12.5px !important;
+    border-radius: 4px !important;
+    padding: 7px 12px !important;
+    white-space: nowrap;
+    border: 2px solid #121212 !important;
+    background: #121212 !important;
+    color: #fff !important;
+}
+.btn-hero:hover { background: #000 !important; }
+.btn-hero.outline { background: rgba(0, 0, 0, .12) !important; }
+.btn-hero.outline:hover { background: rgba(0, 0, 0, .35) !important; }
+
+/* ================= CONTENT ================= */
+.page { max-width: 860px; margin-top: -48px; position: relative; }
+h2.section-title { font-size: 1.35rem; margin: 40px 0 6px; color: #fff; }
+.section-intro { color: var(--text-secondary); font-size: 14px; margin-bottom: 16px; }
+
+.card {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 6px !important;
+    overflow: hidden;
+}
+.card-header {
+    background: var(--bg-surface-hover) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 14px !important;
+    height: 38px;
+    display: flex;
+    align-items: center;
+}
+.card-body { padding: 16px !important; font-size: 14px; }
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text-primary);
+    --bs-table-border-color: var(--border-color);
+    font-size: 13px;
+    margin: 0;
+}
+.table th { color: var(--text-secondary); font-weight: 600; white-space: nowrap; }
+.table td, .table th { padding: 10px 14px; vertical-align: top; }
+
+/* Phones: stack each device as its own block instead of a squeezed table */
+@media (max-width: 575.98px) {
+    .table thead { display: none; }
+    .table > tbody { border-top: 0; }
+    .table tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 3px 10px;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .table tr:last-child { border-bottom: 0; }
+    .table td { padding: 0; border: 0; }
+    .table td:nth-child(1) { grid-column: 1; grid-row: 1; color: #fff; }
+    .table td:nth-child(3) { grid-column: 2; grid-row: 1; justify-self: end; }
+    .table td:nth-child(2) { grid-column: 1 / -1; color: var(--text-secondary); font-size: 12px; }
+    .table td:nth-child(2)::before { content: "Chipset: "; }
+    .table td:nth-child(4) { grid-column: 1 / -1; margin-top: 6px; color: var(--text-secondary); }
+}
+
+.status {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    border: 1px solid;
+    white-space: nowrap;
+}
+.status.ok { color: var(--ok); border-color: rgba(129, 199, 132, .45); background: rgba(129, 199, 132, .1); }
+.status.unknown { color: var(--text-secondary); border-color: var(--border-color); background: rgba(255, 255, 255, .04); }
+
+.callout {
+    border: 1px solid var(--border-color);
+    border-left: 3px solid var(--accent-color);
+    background: var(--bg-surface);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 14px;
+}
+.callout strong { color: var(--text-primary); }
+
+/* Numbered steps */
+ol.steps { list-style: none; counter-reset: step; padding: 0; margin: 0; }
+ol.steps > li {
+    counter-increment: step;
+    display: flex;
+    gap: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+ol.steps > li::before {
+    content: counter(step);
+    flex: 0 0 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent-color);
+    color: var(--accent-contrast);
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+}
+ol.steps .step-title { display: block; color: var(--text-primary); font-size: 14px; margin-bottom: 2px; }
+ol.steps code, .callout code, .card code {
+    color: var(--text-primary);
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0 5px;
+    font-size: 12px;
+}
+
+/* A command on its own line inside a step.
+   The step text is a flex item, so it needs min-width: 0 or a long command
+   stretches it past the card on phones. The command wraps instead of scrolling. */
+ol.steps > li > div { min-width: 0; }
+ol.steps code.cmd {
+    display: block;
+    position: relative;
+    margin-top: 8px;
+    padding: 8px 72px 8px 10px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+}
+/* Click or tap a command to copy it (script at the bottom of the page) */
+ol.steps code.cmd:hover,
+ol.steps code.cmd:focus-visible {
+    outline: none;
+    border-color: var(--text-secondary);
+    background: var(--bg-surface-hover);
+}
+ol.steps code.cmd::after {
+    content: "Copy";
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+ol.steps code.cmd.copied::after { content: "Copied"; color: var(--ok); }
+ol.steps code.cmd.copy-failed::after { content: "Selected"; color: var(--text-secondary); }
+
+/* Placeholders for details only the maintainer knows */
+.todo {
+    color: var(--accent-color);
+    background: rgba(255, 255, 255, .08);
+    border: 1px dashed var(--accent-color);
+    border-radius: 4px;
+    padding: 0 6px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+h2.section-title .status,
+h3.sub-title .status { margin-left: 8px; vertical-align: middle; }
+h3.sub-title { font-size: 1.05rem; margin: 22px 0 4px; color: #fff; }
+
+/* Per-device preparation tabs (scoped so the navbar .nav-link rules don't apply) */
+.prep-tabs { gap: 6px; margin-bottom: 12px; }
+.prep-tabs .nav-link {
+    display: inline-flex !important;
+    border: 1px solid var(--border-color);
+    border-radius: 4px !important;
+    background: var(--bg-surface) !important;
+    color: var(--text-secondary) !important;
+    padding: 6px 12px !important;
+    font-size: 13px;
+    box-shadow: none !important;
+}
+.prep-tabs .nav-link:hover {
+    color: var(--text-primary) !important;
+    background: var(--bg-surface-hover) !important;
+    box-shadow: none !important;
+}
+.prep-tabs .nav-link.active {
+    background: var(--accent-color) !important;
+    border-color: var(--accent-color);
+    color: var(--accent-contrast) !important;
+}
+
+ul.plain { padding-left: 18px; margin: 0; color: var(--text-secondary); }
+ul.plain li { margin-bottom: 6px; }
+ul.plain strong { color: var(--text-primary); }
+
+/* ================= BUTTONS ================= */
+.btn {
+    font-size: 13px !important;
+    border-radius: 4px !important;
+    padding: 6px 14px !important;
+    transition: background .2s, color .2s, border-color .2s !important;
+}
+.btn-primary {
+    background: var(--accent-color) !important;
+    border-color: var(--accent-color) !important;
+    color: var(--accent-contrast) !important;
+}
+.btn-primary:hover {
+    background: var(--accent-hover) !important;
+    border-color: var(--accent-hover) !important;
+}
+.btn-outline-secondary {
+    --bs-btn-color: var(--text-secondary);
+    --bs-btn-border-color: var(--border-color);
+    --bs-btn-hover-color: var(--text-primary);
+    --bs-btn-hover-bg: var(--bg-surface-hover);
+    --bs-btn-hover-border-color: var(--text-secondary);
+}
+
+footer {
+    border-top: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 12px;
+    margin-top: 48px;
+    padding: 18px 0 28px;
+    text-align: center;
+}
+footer a { color: inherit; text-decoration: underline; }
+
+/* ================= TUTORIAL LIST (links to the tutorial subpages) ================= */
+.tutorial-list { display: grid; gap: 8px; }
+.tutorial-link {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 3px 12px;
+    padding: 12px 14px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    text-decoration: none;
+    transition: color .2s, background .2s, border-color .2s, box-shadow .2s;
+}
+.tutorial-link:hover, .tutorial-link:focus-visible {
+    color: var(--text-secondary);
+    background: var(--bg-surface-hover);
+    border-color: var(--text-secondary);
+    box-shadow: inset 3px 0 0 var(--accent-color);
+}
+.tutorial-link .tutorial-title { grid-column: 1; color: #fff; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-color); }
+.tutorial-link:hover .tutorial-title { text-decoration-color: var(--accent-color); }
+.tutorial-link .status { margin-left: 8px; vertical-align: middle; text-decoration: none; display: inline-block; }
+.tutorial-link .tutorial-desc { grid-column: 1; }
+.tutorial-link .tutorial-arrow { grid-column: 2; grid-row: 1 / span 2; font-size: 18px; color: var(--text-secondary); }
+
+/* ================= FAQ ACCORDION (Support page) ================= */
+.accordion {
+    --bs-accordion-bg: var(--bg-surface);
+    --bs-accordion-color: var(--text-secondary);
+    --bs-accordion-border-color: var(--border-color);
+    --bs-accordion-border-radius: 6px;
+    --bs-accordion-inner-border-radius: 5px;
+    --bs-accordion-btn-color: #fff;
+    --bs-accordion-btn-bg: var(--bg-surface);
+    --bs-accordion-active-color: #fff;
+    --bs-accordion-active-bg: var(--bg-surface-hover);
+    --bs-accordion-btn-focus-box-shadow: none;
+    --bs-accordion-btn-padding-x: 14px;
+    --bs-accordion-btn-padding-y: 12px;
+    --bs-accordion-body-padding-x: 14px;
+    --bs-accordion-body-padding-y: 14px;
+}
+.accordion-button { font-size: 14px; }
+.accordion-button:not(.collapsed) { box-shadow: inset 3px 0 0 var(--accent-color); }
+.accordion-button:focus-visible { outline: 2px solid var(--text-secondary); outline-offset: -2px; }
+.accordion-body { font-size: 13px; }
+.accordion code {
+    color: var(--text-primary);
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0 5px;
+    font-size: 12px;
+}
+/* Sub-heading for a case inside one FAQ answer */
+.accordion .faq-case { color: var(--text-primary); font-size: 13px; margin: 16px 0 6px; }
+.accordion .faq-case:first-child { margin-top: 0; }
+
+/* ================= PAGES (TMWI / Tutorials / tutorial subpages / Support) ================= */
+/* Help strip under the TMWI page */
+.page-tail { max-width: 860px; }
+/* Long placeholders (TODO chips) wrap on phones instead of forcing sideways scrolling */
+@media (max-width: 575.98px) { .todo { white-space: normal; } }

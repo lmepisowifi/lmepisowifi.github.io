@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!--
+  Page derived from the lmepisowifi www2 theme (css/style.css, js/nav.js)
+  — https://github.com/lmepisowifi/tmwipgn6401v
+  SPDX-License-Identifier: AGPL-3.0-or-later
+  Copyright (C) 2026 The lmepisowifi Project — see AUTHORS
+
+  Changes: install / supported-devices site split into one HTML file per page, CDN assets,
+  orange hero with white accents, shared menu (assets/nav.js) with groups as dropdowns,
+  tutorials on their own pages with each tutorial in its own file, support / FAQ page with
+  collapsible troubleshooting topics, NodeMCU flasher & USB manager page (Web Serial) with the
+  flasher in a modal and a serial port picker.
+  See LICENSE and PROVENANCE.md in the source repository.
+
+  Search for "TODO" to find the details only you can fill in.
+-->
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1e1e1e">
+    <meta name="description" content="How to change the GPON serial number of the Prolink PGN6401V. This guide does not need TMWI.">
+    <title>TMWI — Change PGN6401V GPON SN</title>
+
+    <!-- Nunito. The project ships only the 700 face, so every weight renders bold;
+         add 400;600 here if you want lighter text. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3.0 (same version as www2) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../assets/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- Menu: edit it once in assets/nav.js -->
+<script src="../assets/nav.js" data-brand="Tutorials"></script>
+
+<header class="hero" id="tutorial-pgn6401v-gpon-sn">
+    <div class="container px-3" style="max-width: 860px;">
+        <h1>Change PGN6401V GPON SN</h1>
+        <p class="lead-text">How to change the GPON serial number of the Prolink PGN6401V. This guide <strong>does not need TMWI</strong>.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-hero" href="index.html">Back to tutorials</a>
+            <a class="btn btn-hero outline d-none d-sm-inline-block" href="https://github.com/lmepisowifi/tmwipgn6401v" target="_blank" rel="noopener">GitHub &nearr;</a>
+        </div>
+    </div>
+</header>
+
+<main class="container page px-3">
+    <article>
+        <h2 class="section-title">Steps</h2>
+        <p class="section-intro">Unlock access with the superuser account first, then one command sets the new serial number.</p>
+
+        <ol class="steps">
+            <li>
+                <div>
+                    <span class="step-title">Log in as superuser</span>
+                    Open the web interface and sign in with the <strong>superuser</strong> credentials.
+                </div>
+            </li>
+            <li>
+                <div>
+                    <span class="step-title">Clear the ACL</span>
+                    Go to the <strong>ACL</strong> tab and delete any entry in the list.
+                </div>
+            </li>
+            <li>
+                <div>
+                    <span class="step-title">Connect over SSH or telnet</span>
+                    Connect to the ONT with SSH or telnet and log in with the same <strong>superuser</strong> credentials.
+                </div>
+            </li>
+            <li>
+                <div>
+                    <span class="step-title">Set the new GPON SN</span>
+                    Run this command, replacing <code>YOUR_GPON_SN</code> with the serial number you want:
+                    <code class="cmd">mib set GPON_SN YOUR_GPON_SN &amp;&amp; mib commit</code>
+                </div>
+            </li>
+            <li>
+                <div>
+                    <span class="step-title">Reboot the ONT</span>
+                    The new serial number only takes effect after a reboot. Power-cycle the ONT or run <code>reboot</code> in the same session.
+                </div>
+            </li>
+        </ol>
+
+        <div class="callout mt-3 mb-0">
+            <strong>Double-check the serial number</strong>
+            Check it for typos before you press Enter. If you get it wrong, run the same command again with the right one and reboot.
+        </div>
+    </article>
+</main>
+
+<footer>
+    <div class="container">
+        lmepisowifi &middot; AGPLv3 &middot;
+        <a href="https://github.com/lmepisowifi/tmwipgn6401v" target="_blank" rel="noopener">Source</a>
+        <div class="mt-2">Not affiliated with, endorsed by, or sponsored by Realtek, Prolink or YOTC. All trademarks belong to their respective owners.</div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

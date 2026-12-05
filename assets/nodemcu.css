@@ -1,0 +1,49 @@
+/*
+ * Derived from the lmepisowifi www2 theme — https://github.com/lmepisowifi/tmwipgn6401v
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * Copyright (C) 2026 The lmepisowifi Project — see AUTHORS
+ */
+
+/* ================= NodeMCU flasher & manager ================= */
+.nm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 16px; }
+.nm-grid label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.nm-grid label small { font-size: 11px; }
+.nm-grid .form-control, .nm-grid .form-select {
+    background-color: var(--bg-input); border-color: var(--border-color);
+    color: var(--text-primary); font-size: 14px; border-radius: 4px;
+}
+#nm-raw { background-color: var(--bg-input); border-color: var(--border-color); color: var(--text-primary); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+.nm-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 16px; }
+.nm-kv dt { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 2px; }
+.nm-kv dd { margin: 0; font-size: 14px; word-break: break-all; }
+.nm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.nm-log {
+    background: #0d0d0d; border: 1px solid var(--border-color); border-radius: 4px;
+    padding: 8px 10px; height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+    font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--text-secondary);
+}
+.nm-log .tx { color: #ffb74d; }
+.nm-log .rx { color: var(--ok); }
+.nm-log .err { color: #ef9a9a; }
+.nm-log .dbg { opacity: .7; }
+.nm-log.hide-dbg .dbg { display: none; }
+.nm-progress { height: 8px; background: var(--bg-input); border-radius: 4px; overflow: hidden; }
+.nm-progress > div { height: 100%; width: 0; background: #ff7a00; transition: width .15s; }
+#nm-manage-set.nm-lock { opacity: .4; pointer-events: none; }
+#nm-msg.err { color: #ef9a9a; }
+#nm-msg.ok { color: var(--ok); }
+/* Port picker (Connect card + flash modal) and the flash modal itself */
+.nm-port-row { display: flex; gap: 8px; }
+.nm-port-row .form-select { flex: 1 1 auto; min-width: 0; }
+.nm-port-row .btn { white-space: nowrap; }
+#nm-flash-modal .modal-content { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); box-shadow: 0 10px 40px var(--shadow-lg); }
+#nm-flash-modal .modal-header, #nm-flash-modal .modal-footer { background: var(--bg-surface-hover); border-color: var(--border-color); padding: 10px 16px; }
+#nm-flash-modal .modal-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+#nm-flash-modal .modal-body { padding: 16px; font-size: 14px; }
+#nm-flash-modal .modal-footer { justify-content: flex-end; gap: 8px; }
+#nm-flash-modal .modal-footer > * { margin: 0; }
+#nm-m-msg { color: var(--text-secondary); font-size: 13px; }
+#nm-m-msg:empty { display: none; }
+#nm-m-msg.err { color: #ef9a9a; }
+#nm-m-msg.ok { color: var(--ok); }
+.btn-outline-danger { --bs-btn-color: #ef9a9a; --bs-btn-border-color: rgba(239, 154, 154, .5); --bs-btn-hover-bg: rgba(239, 83, 80, .15); --bs-btn-hover-color: #ffcdd2; --bs-btn-hover-border-color: #ef9a9a; }
