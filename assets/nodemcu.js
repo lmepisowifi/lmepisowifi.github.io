@@ -9,10 +9,7 @@
 // NodeMCU firmware's USB SERIAL MANAGER block (v1.4.0+).
 (function () {
     'use strict';
-
-    // TODO: optional direct link to your compiled NodeMCU firmware (.ino.bin). CORS must allow it
-    // (raw.githubusercontent.com and cdn.jsdelivr.net do; GitHub release downloads usually don't).
-    var FIRMWARE_URL = '';
+    var FIRMWARE_URL = 'https://github.com/lmepisowifi/lmepisowifi.github.io/edit/main/assets/nav.js';
 
     // esptool-js, pinned. The file is checked against this SHA-384 before it is run.
     var ESPTOOL_URL = 'https://cdn.jsdelivr.net/npm/esptool-js@0.7.1/bundle.js';
