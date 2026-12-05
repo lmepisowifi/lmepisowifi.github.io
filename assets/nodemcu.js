@@ -471,6 +471,14 @@
                 transport: transport, baudrate: baud, romBaudrate: 115200,
                 terminal: { clean: function () {}, writeLine: function (t) { fl(t); }, write: function (t) { fl(t); } }
             });
+            // esptool-js 0.7.1 bug: its ESP8266 target sets SPI_*_DLEN_OFFS to 0, but the SPI helper only skips them for null,
+            // so the flash ID reads back 0 and the size can't be detected. Null them as soon as the chip is known.
+            var detect = loader.detectChip.bind(loader);
+            loader.detectChip = async function (mode, attempts) {
+                var r = await detect(mode, attempts);
+                if (loader.chip && loader.chip.CHIP_NAME === 'ESP8266') { loader.chip.SPI_MOSI_DLEN_OFFS = null; loader.chip.SPI_MISO_DLEN_OFFS = null; }
+                return r;
+            };
             fl('Connecting to the NodeMCU\u2026 (if this hangs, hold the FLASH button while it connects)');
             var chip = await loader.main();
             fl('Found: ' + chip);
