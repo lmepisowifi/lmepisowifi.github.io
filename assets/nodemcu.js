@@ -9,7 +9,7 @@
 // NodeMCU firmware's USB SERIAL MANAGER block (v1.4.0+).
 (function () {
     'use strict';
-    var FIRMWARE_URL = 'https://github.com/lmepisowifi/lmepisowifi.github.io/edit/main/assets/nav.js';
+    var FIRMWARE_URL = 'https://raw.githubusercontent.com/lmepisowifi/lmepisowifi.github.io/refs/heads/main/nodemcu.ino';
 
     // esptool-js, pinned. The file is checked against this SHA-384 before it is run.
     var ESPTOOL_URL = 'https://cdn.jsdelivr.net/npm/esptool-js@0.7.1/bundle.js';
