@@ -10,6 +10,7 @@
   tutorials on their own pages with each tutorial in its own file, support / FAQ page with
   collapsible troubleshooting topics, NodeMCU flasher & USB manager page (Web Serial) with the
   flasher in a modal and a serial port picker.
+  Install and uninstall scripts hosted in installer/, with download commands and a Termux (proot) note.
   See LICENSE and PROVENANCE.md in the source repository.
 
   Search for "TODO" to find the details only you can fill in.
@@ -145,19 +146,22 @@
         <ol class="steps">
             <li>
                 <div>
-                    <span class="step-title">Install the tools</span>
-                    The script needs <code>squashfs-tools</code> and <code>curl</code>, plus <code>openssh</code> if you log in over SSH. It also needs bash 4 or newer, which Termux and any normal Linux already have.
-                    On <strong>Termux</strong>:
-                    <code class="cmd">pkg install squashfs-tools openssh curl</code>
-                    On a <strong>Debian/Ubuntu PC</strong>:
+                    <span class="step-title">Get the tools</span>
+                    On <strong>Termux</strong> the only thing to install is <code>curl</code>, which downloads the script:
+                    <code class="cmd">pkg install curl</code>
+                    Termux has no <code>squashfs-tools</code> package, so the install script offers to set up a small Debian environment (<code>proot-distro</code>, roughly 100&nbsp;MB, one time) and carries on inside it. It asks before each step: answer <strong>yes</strong>.
+                    On a <strong>Debian/Ubuntu PC</strong> (bash 4 or newer, which any normal Linux has):
                     <code class="cmd">sudo apt install squashfs-tools openssh-client curl</code>
+                    <code>openssh-client</code> is only needed if you log in over SSH.
                 </div>
             </li>
             <li>
                 <div>
                     <span class="step-title">Download the script</span>
                     In your home folder (<code>cd ~</code>, not <code>/sdcard</code>), download the install script
-                    from <span class="todo">TODO: download link</span>. Make sure the phone or PC is on the same network as the ONT.
+                    (or <a href="installer/lme-install.sh" download>save it from here</a>):
+                    <code class="cmd">curl -LO https://lmepisowifi.github.io/installer/lme-install.sh</code>
+                    Make sure the phone or PC is on the same network as the ONT.
                 </div>
             </li>
             <li>
@@ -166,6 +170,7 @@
                     Start the script:
                     <code class="cmd">bash lme-install.sh</code>
                     There is no model to pick: the script reads it from the ONT (PGN6401V or M2-2050-G40).
+                    On Termux, the first run sets up the Debian environment and then continues by itself.
                 </div>
             </li>
             <li>
@@ -219,6 +224,39 @@
                     <li>Updates are downloaded from GitHub, <strong>verified by SHA-256</strong> and applied atomically.</li>
                     <li>Your <strong>users, vouchers, income and portal customisations</strong> are kept.</li>
                     <li>If the device is unhealthy afterwards it <strong>rolls back automatically</strong>. You can also roll back by hand right after an update.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Uninstall ===== -->
+    <section id="uninstall">
+        <h2 class="section-title">Uninstall</h2>
+        <p class="section-intro">To go back to the stock firmware, use the uninstall script. It works like the install script, in the opposite direction, and on Termux it runs in the same Debian environment.</p>
+
+        <ol class="steps">
+            <li>
+                <div>
+                    <span class="step-title">Download the script</span>
+                    In your home folder (or <a href="installer/lme-uninstall.sh" download>save it from here</a>):
+                    <code class="cmd">curl -LO https://lmepisowifi.github.io/installer/lme-uninstall.sh</code>
+                </div>
+            </li>
+            <li>
+                <div>
+                    <span class="step-title">Run it</span>
+                    <code class="cmd">bash lme-uninstall.sh</code>
+                    The script reads the running (modded) rootfs, puts the stock files back, writes the result to the other bank and arms a trial boot. Answer <strong>y</strong> when it asks to reboot, like on install.
+                </div>
+            </li>
+        </ol>
+
+        <div class="card">
+            <div class="card-header">Options</div>
+            <div class="card-body">
+                <ul class="plain">
+                    <li><code>--switch-back</code> rebuilds nothing. It only boots the other bank again, if that bank still holds the stock firmware.</li>
+                    <li><code>--remove-volume</code> deletes the <code>lmepisowifi</code> volume. Run it after you have booted the stock firmware. It <strong>destroys all TMWI settings, users and vouchers</strong>, so it makes you type <code>DELETE</code> first.</li>
                 </ul>
             </div>
         </div>

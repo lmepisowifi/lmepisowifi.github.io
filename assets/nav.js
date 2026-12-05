@@ -24,7 +24,8 @@
         { label: 'TMWI', items: [
             { label: 'Supported devices', href: 'index.html#devices' },
             { label: 'Install', href: 'index.html#install' },
-            { label: 'Update', href: 'index.html#update' }
+            { label: 'Update', href: 'index.html#update' },
+            { label: 'Uninstall', href: 'index.html#uninstall' }
         ] },
         { label: 'Tutorials', note: 'no TMWI needed', items: [
             { label: 'All tutorials', href: 'tutorials/index.html' },
