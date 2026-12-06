@@ -97,11 +97,14 @@
     <!-- ===== Install ===== -->
     <section id="install">
         <h2 class="section-title">Install <span class="status unknown">Beta</span></h2>
-        <p class="section-intro">A install script does the work. Download it to your phone (Termux) or Linux PC (any terminal) and enter your ONT&rsquo;s SSH or telnet login. The script extracts the rootfs, modifies it to work with TMWI, flashes it to the next bank. The bank you are running now is never touched.</p>
+        <p class="section-intro">Run one script from your phone (Termux) or a Linux PC. It installs TMWI on the ONT&rsquo;s spare firmware bank and test-boots it. The ONT keeps two copies of its firmware, called banks, and the one you are running now is never touched.</p>
 
+        <div class="callout">
+            <strong>Keep your backup.</strong> The script saves your original firmware as <code>original-*.sqsh</code> in <code>~/lme-out</code>. Do not delete it.
+        </div>
 
         <h3 class="sub-title">Preparation</h3>
-        <p class="section-intro">Steps before you run the script, Choose your device:</p>
+        <p class="section-intro">Do this first. Choose your device:</p>
 
         <ul class="nav nav-pills prep-tabs" role="tablist">
             <li class="nav-item" role="presentation"><button class="nav-link active" id="prep-pgn-tab" type="button" role="tab" data-bs-toggle="pill" data-bs-target="#prep-pgn" aria-controls="prep-pgn" aria-selected="true">Prolink PGN6401V</button></li>
@@ -144,59 +147,34 @@
             <li>
                 <div>
                     <span class="step-title">Get the tools</span>
-                    On <strong>Termux</strong> the only thing to install is <code>curl</code>, which downloads the script:
-                    <code class="cmd">pkg install curl</code>
-                    Termux has no <code>squashfs-tools</code> package, so the install script offers to set up a small Debian environment (<code>proot-distro</code>, roughly 100&nbsp;MB, one time) and carries on inside it. It asks before each step: answer <strong>yes</strong>.
-                    On a <strong>Debian/Ubuntu PC</strong> (bash 4 or newer, which any normal Linux has):
-                    <code class="cmd">sudo apt install squashfs-tools openssh-client curl</code>
-                    <code>openssh-client</code> is only needed if you log in over SSH.
+                    On <strong>Termux</strong>: <code class="cmd">pkg install curl</code>
+                    On a <strong>Linux PC</strong> (Debian/Ubuntu): <code class="cmd">sudo apt install squashfs-tools openssh-client curl</code>
                 </div>
             </li>
             <li>
                 <div>
                     <span class="step-title">Download the script</span>
-                    In your home folder (<code>cd ~</code>, not <code>/sdcard</code>), download the install script
-                    (or <a href="installer/lme-install.sh" download>save it from here</a>):
+                    In your home folder (<code>cd ~</code>, not <code>/sdcard</code>), run the command below, or <a href="installer/lme-install.sh" download>save the file from here</a>. Your phone or PC must be on the same network as the ONT.
                     <code class="cmd">curl -LO https://lmepisowifi.github.io/installer/lme-install.sh</code>
-                    Make sure the phone or PC is on the same network as the ONT.
                 </div>
             </li>
             <li>
                 <div>
                     <span class="step-title">Run it</span>
-                    Start the script:
                     <code class="cmd">bash lme-install.sh</code>
-                    There is no model to pick: the script reads it from the ONT (PGN6401V or M2-2050-G40).
-                    On Termux, the first run sets up the Debian environment and then continues by itself.
+                    The script finds your ONT model by itself. On Termux, the first run sets up a small Debian environment (answer <strong>yes</strong>) and then continues on its own.
                 </div>
             </li>
             <li>
                 <div>
-                    <span class="step-title">Enter your credentials</span>
-                    The script asks for the ONT&rsquo;s IP address (default <code>192.168.1.1</code>), <strong>telnet</strong> or <strong>SSH</strong>, the port, the username and the password.
-                    On the PGN6401V use the same <strong>superuser</strong> login as the web interface; the username prompt is pre-filled with <code>admin</code>, so type yours if it is different.
-                    The password is not shown and is never saved.
+                    <span class="step-title">Enter your ONT login</span>
+                    The script asks for the ONT&rsquo;s IP address (default <code>192.168.1.1</code>), <strong>telnet</strong> or <strong>SSH</strong>, the port, the username and the password. On the PGN6401V use the same <strong>superuser</strong> login as the web interface. The username is pre-filled with <code>admin</code>, so type yours if it is different. The password is not shown and is never saved.
                 </div>
             </li>
             <li>
                 <div>
-                    <span class="step-title">Let the script work</span>
-                    Press <strong>Enter</strong> to accept the default answer (yes) when it asks to continue. The script runs these stages:
-                    <ul class="plain mt-1 mb-0">
-                        <li><strong>Extracts</strong> the rootfs from the ONT and saves a copy as your restore point.</li>
-                        <li><strong>Modifies</strong> it to work with TMWI.</li>
-                        <li><strong>Flashes</strong> it to the next bank.</li>
-                        <li><strong>Installs TMWI</strong> if you answer yes. The phone or PC downloads it from GitHub, so it needs internet at that moment; the ONT does not.</li>
-                        <li><strong>Arms a trial boot</strong> of the new bank.</li>
-                    </ul>
-                </div>
-            </li>
-            <li>
-                <div>
-                    <span class="step-title">Reboot and keep it</span>
-                    When the script asks whether to reboot the ONT, answer <strong>y</strong> (the default is no). The ONT starts from the new bank once.
-                    If it boots cleanly, the new bank becomes the default by itself and there is nothing to confirm.
-                    If it does not boot, the bootloader returns to your old bank.
+                    <span class="step-title">Follow the prompts</span>
+                    Press <strong>Enter</strong> to accept the default answer (yes). When it asks to reboot the ONT, type <strong>y</strong>. The ONT starts the new firmware once. If it boots fine, it stays. If not, the ONT goes back to your old firmware by itself.
                 </div>
             </li>
             <li>
@@ -206,6 +184,33 @@
                 </div>
             </li>
         </ol>
+
+        <div class="accordion mt-4" id="installMore">
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#install-details" aria-expanded="false" aria-controls="install-details">
+                        More details
+                    </button>
+                </h3>
+                <div id="install-details" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <p class="mb-1">What the script does:</p>
+                        <ul class="plain mt-1">
+                            <li><strong>Extracts</strong> the ONT&rsquo;s firmware (the rootfs) and saves a copy as your backup.</li>
+                            <li><strong>Modifies</strong> it to work with TMWI.</li>
+                            <li><strong>Flashes</strong> it to the spare bank.</li>
+                            <li><strong>Installs TMWI</strong> if you answer yes. Your phone or PC downloads it from GitHub, so it needs internet at that moment. The ONT does not.</li>
+                            <li><strong>Arms a trial boot</strong> of the new bank.</li>
+                        </ul>
+                        <p class="mb-1">Tools:</p>
+                        <ul class="plain mt-1 mb-0">
+                            <li>Termux has no <code>squashfs-tools</code> package, so the script offers to set up a small Debian environment (<code>proot-distro</code>, roughly 100&nbsp;MB, one time). It asks before each step.</li>
+                            <li>On a PC you need bash 4 or newer, which any normal Linux has. <code>openssh-client</code> is only needed if you log in over SSH.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
     </section>
 
     <!-- ===== Update ===== -->
@@ -229,13 +234,13 @@
     <!-- ===== Uninstall ===== -->
     <section id="uninstall">
         <h2 class="section-title">Uninstall</h2>
-        <p class="section-intro">To go back to the stock firmware, use the uninstall script. It works like the install script, in the opposite direction, and on Termux it runs in the same Debian environment.</p>
+        <p class="section-intro">To go back to the original firmware, run the uninstall script. It works like the install script, in reverse. On Termux it runs in the same Debian environment.</p>
 
         <ol class="steps">
             <li>
                 <div>
                     <span class="step-title">Download the script</span>
-                    In your home folder (or <a href="installer/lme-uninstall.sh" download>save it from here</a>):
+                    In your home folder, run the command below, or <a href="installer/lme-uninstall.sh" download>save the file from here</a>:
                     <code class="cmd">curl -LO https://lmepisowifi.github.io/installer/lme-uninstall.sh</code>
                 </div>
             </li>
@@ -243,7 +248,7 @@
                 <div>
                     <span class="step-title">Run it</span>
                     <code class="cmd">bash lme-uninstall.sh</code>
-                    The script reads the running (modded) rootfs, puts the stock files back, writes the result to the other bank and arms a trial boot. Answer <strong>y</strong> when it asks to reboot, like on install.
+                    The script puts the original files back, writes them to the other bank and test-boots it. Answer <strong>y</strong> when it asks to reboot, like on install.
                 </div>
             </li>
         </ol>
@@ -252,8 +257,8 @@
             <div class="card-header">Options</div>
             <div class="card-body">
                 <ul class="plain">
-                    <li><code>--switch-back</code> rebuilds nothing. It only boots the other bank again, if that bank still holds the stock firmware.</li>
-                    <li><code>--remove-volume</code> deletes the <code>lmepisowifi</code> volume. Run it after you have booted the stock firmware. It <strong>destroys all TMWI settings, users and vouchers</strong>, so it makes you type <code>DELETE</code> first.</li>
+                    <li><code>--switch-back</code> only boots the other bank again, if it still holds the original firmware. It changes nothing else.</li>
+                    <li><code>--remove-volume</code> deletes the TMWI storage (the <code>lmepisowifi</code> volume). Run it after you are back on the original firmware. It <strong>erases all TMWI settings, users and vouchers</strong>, so you must type <code>DELETE</code> first.</li>
                 </ul>
             </div>
         </div>
