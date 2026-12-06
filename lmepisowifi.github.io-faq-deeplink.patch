@@ -1,0 +1,73 @@
+From af9221392a8737b296969aa7eb4ac4074864f3a5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 13:06:24 +0000
+Subject: [PATCH] Support: open and link FAQ topics by URL hash
+
+---
+ assets/style.css |  1 +
+ support.html     | 38 ++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 39 insertions(+)
+
+diff --git a/assets/style.css b/assets/style.css
+index da4a2b5..a9066db 100644
+--- a/assets/style.css
++++ b/assets/style.css
+@@ -45,6 +45,7 @@ html, body {
+ }
+ ::selection { background-color: var(--accent-color); color: var(--accent-contrast); }
+ section[id], article[id] { scroll-margin-top: 62px; }
++.accordion-item { scroll-margin-top: 70px; }
+ 
+ /* ================= NAVBAR ================= */
+ .navbar {
+diff --git a/support.html b/support.html
+index bea1acd..0062821 100644
+--- a/support.html
++++ b/support.html
+@@ -146,5 +146,43 @@
+ </footer>
+ 
+ <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
++
++<!-- Deep links: the address bar follows the FAQ topic you open (support.html#faq-no-popup),
++     and opening such a link opens that topic. Topic ids are the collapse div ids above. -->
++<script>
++(function () {
++    var acc = document.getElementById('faqAccordion');
++    if (!acc || !window.bootstrap) return;
++    var panels = acc.querySelectorAll('.accordion-collapse');
++
++    function openFromHash() {
++        var id = '';
++        try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
++        var target = id ? document.getElementById(id) : null;
++        if (!target || !target.classList.contains('accordion-collapse') || !acc.contains(target)) return;
++
++        var item = target.closest('.accordion-item');
++        var scroll = function () { item.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
++
++        panels.forEach(function (el) {
++            if (el !== target) bootstrap.Collapse.getOrCreateInstance(el, { toggle: false }).hide();
++        });
++        if (target.classList.contains('show')) { scroll(); return; }
++        target.addEventListener('shown.bs.collapse', scroll, { once: true });
++        bootstrap.Collapse.getOrCreateInstance(target, { toggle: false }).show();
++    }
++
++    acc.addEventListener('show.bs.collapse', function (e) {
++        history.replaceState(null, '', '#' + e.target.id);
++    });
++    acc.addEventListener('hide.bs.collapse', function (e) {
++        if (location.hash === '#' + e.target.id) {
++            history.replaceState(null, '', location.pathname + location.search);
++        }
++    });
++    window.addEventListener('hashchange', openFromHash);
++    openFromHash();
++})();
++</script>
+ </body>
+ </html>
+-- 
+2.43.0
+
