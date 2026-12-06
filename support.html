@@ -165,5 +165,43 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Deep links: the address bar follows the FAQ topic you open (support.html#faq-no-popup),
+     and opening such a link opens that topic. Topic ids are the collapse div ids above. -->
+<script>
+(function () {
+    var acc = document.getElementById('faqAccordion');
+    if (!acc || !window.bootstrap) return;
+    var panels = acc.querySelectorAll('.accordion-collapse');
+
+    function openFromHash() {
+        var id = '';
+        try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+        var target = id ? document.getElementById(id) : null;
+        if (!target || !target.classList.contains('accordion-collapse') || !acc.contains(target)) return;
+
+        var item = target.closest('.accordion-item');
+        var scroll = function () { item.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+
+        panels.forEach(function (el) {
+            if (el !== target) bootstrap.Collapse.getOrCreateInstance(el, { toggle: false }).hide();
+        });
+        if (target.classList.contains('show')) { scroll(); return; }
+        target.addEventListener('shown.bs.collapse', scroll, { once: true });
+        bootstrap.Collapse.getOrCreateInstance(target, { toggle: false }).show();
+    }
+
+    acc.addEventListener('show.bs.collapse', function (e) {
+        history.replaceState(null, '', '#' + e.target.id);
+    });
+    acc.addEventListener('hide.bs.collapse', function (e) {
+        if (location.hash === '#' + e.target.id) {
+            history.replaceState(null, '', location.pathname + location.search);
+        }
+    });
+    window.addEventListener('hashchange', openFromHash);
+    openFromHash();
+})();
+</script>
 </body>
 </html>

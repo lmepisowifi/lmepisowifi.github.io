@@ -45,6 +45,7 @@ html, body {
 }
 ::selection { background-color: var(--accent-color); color: var(--accent-contrast); }
 section[id], article[id] { scroll-margin-top: 62px; }
+.accordion-item { scroll-margin-top: 70px; }
 
 /* ================= NAVBAR ================= */
 .navbar {
