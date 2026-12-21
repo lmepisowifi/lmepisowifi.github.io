@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!--
+  Page derived from the lmepisowifi www2 theme (css/style.css, js/nav.js)
+  — https://github.com/lmepisowifi/tmwipgn6401v
+  SPDX-License-Identifier: AGPL-3.0-or-later
+  Copyright (C) 2026 The lmepisowifi Project — see AUTHORS
+-->
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1e1e1e">
+    <meta name="description" content="The people who have helped TMWI.">
+    <title>TMWI — Contributors</title>
+
+    <!-- Nunito. The project ships only the 700 face, so every weight renders bold;
+         add 400;600 here if you want lighter text. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3.0 (same version as www2) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="assets/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- Menu: edit it once in assets/nav.js -->
+<script src="assets/nav.js" data-brand="Contributors"></script>
+
+<header class="hero" id="contributors">
+    <div class="container px-3" style="max-width: 860px;">
+        <h1>Contributors</h1>
+        <p class="lead-text">The people who have helped TMWI.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-hero" href="index.html">Back to TMWI</a>
+            <a class="btn btn-hero outline d-none d-sm-inline-block" href="https://github.com/lmepisowifi/tmwipgn6401v" target="_blank" rel="noopener">GitHub &nearr;</a>
+        </div>
+    </div>
+</header>
+
+<main class="container page px-3">
+    <section id="people">
+        <h2 class="section-title mb-3">Thank you</h2>
+
+        <!--
+          TO ADD SOMEONE: copy the block below, paste it just above </ul>, and change
+          the link, the name and what they did.
+
+              <li>
+                  <a href="https://github.com/USERNAME" target="_blank" rel="noopener">NAME</a>
+                  <p>What they did.</p>
+              </li>
+
+          No link for them? Replace the whole <a ...>NAME</a> line with <b>NAME</b>
+          To remove someone, delete their <li> ... </li> block. The page shows them
+          in the order they appear here.
+        -->
+        <ul class="people">
+
+            <li>
+                <a href="https://github.com/lmepisowifi" target="_blank" rel="noopener">lmepisowifi</a>
+                <p>Creator and maintainer.</p>
+            </li>
+
+            <li>
+                <a href="https://www.reddit.com/user/Most-Passenger7314" target="_blank" rel="noopener">u/Most-Passenger7314</a>
+                <p>Gave a Claude Pro 7-day guest pass.</p>
+            </li>
+
+        </ul>
+    </section>
+</main>
+
+<footer>
+    <div class="container">
+        lmepisowifi &middot; AGPLv3 &middot;
+        <a href="https://github.com/lmepisowifi/tmwipgn6401v" target="_blank" rel="noopener">Source</a>
+        <div class="mt-2">Not affiliated with, endorsed by, or sponsored by Realtek, Prolink or YOTC. All trademarks belong to their respective owners.</div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

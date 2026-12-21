@@ -488,6 +488,19 @@ footer a { color: inherit; text-decoration: underline; }
 .accordion .faq-case { color: var(--text-primary); font-size: 13px; margin: 16px 0 6px; }
 .accordion .faq-case:first-child { margin-top: 0; }
 
+/* ================= CONTRIBUTORS (one <li> per person in contributors.html) ================= */
+.people { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.people li {
+    padding: 12px 14px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+.people li > a,
+.people li > b { display: block; width: fit-content; max-width: 100%; color: #fff; font-size: 14px; margin-bottom: 2px; }
+.people li > p { margin: 0; color: var(--text-secondary); font-size: 13px; }
+
 /* ================= PAGES (TMWI / Tutorials / tutorial subpages / Support) ================= */
 /* Help strip under the TMWI page */
 .page-tail { max-width: 860px; }

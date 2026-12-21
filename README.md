@@ -6,6 +6,7 @@ One HTML file per page, shared files in `assets/`.
 index.html                         devices / install / update / help
 support.html                       support & FAQ
 nodemcu.html                       NodeMCU flasher & USB manager (Web Serial)
+contributors.html                  people who have helped
 tutorials/index.html               tutorial list
 tutorials/pgn6401v-gpon-sn.html    one tutorial
 installer/lme-install.sh           install script   (generated, ~3 MB each: payload is embedded)
@@ -16,6 +17,7 @@ assets/nodemcu.css  nodemcu.js     loaded only by nodemcu.html
 
 - **Menu:** edit `MENU` in `assets/nav.js`. Links there are relative to the site root.
 - **New tutorial:** copy `tutorials/pgn6401v-gpon-sn.html`, add it to `MENU` and to the list in `tutorials/index.html`.
+- **New contributor:** copy the block in the comment inside `contributors.html` and paste it above `</ul>`.
 - **Run locally:** `python3 -m http.server` in this folder, then open http://localhost:8000
 - Search for `TODO` to find the details only you can fill in (NodeMCU firmware URL).
 - **Install scripts:** `installer/` holds two generated files (built by `build.sh` from the installer sources, which are not in this repo). Replace both together when you rebuild; the pages link to them as `https://lmepisowifi.github.io/installer/<name>`.

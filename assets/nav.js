@@ -35,6 +35,7 @@
         { label: 'NodeMCU', note: 'USB', href: 'nodemcu.html' },
         'divider',
         { label: 'Help', href: 'index.html#help' },
+        { label: 'Contributors', href: 'contributors.html' },
         { label: 'GitHub &nearr;', href: 'https://github.com/lmepisowifi/tmwipgn6401v' }
     ];
 
