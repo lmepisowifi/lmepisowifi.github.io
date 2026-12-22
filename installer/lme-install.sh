@@ -7,7 +7,7 @@
 # ---------------------------------------------------------------------------------------------
 export LC_ALL=C
 shopt -s extglob
-LME_VERSION="1.0"
+LME_VERSION="1.1"
 
 if [ -t 1 ]; then
   C_R=$'\033[31m'; C_G=$'\033[32m'; C_Y=$'\033[33m'; C_B=$'\033[34m'; C_D=$'\033[2m'; C_0=$'\033[0m'
@@ -351,13 +351,14 @@ device_connect() {
       ssh_setup
       rx "echo LME_OK"
       if [ "$RX_RC" != 0 ] || [[ $RX_OUT != *LME_OK* ]]; then
-        if [[ $RX_OUT == *"no matching"* || $RX_OUT == *"nable to negotiate"* || $RX_OUT == *"Bad key"* || $RX_OUT == *"ncorrect"* ]]; then
+        # an empty message counts too: OpenSSH 9 does not print "Unable to negotiate" at LogLevel=ERROR (sshpass answers 5 for a wrong password)
+        if [[ -z $RX_OUT && $RX_RC != 5 || $RX_OUT == *"no matching"* || $RX_OUT == *"nable to negotiate"* || $RX_OUT == *"Bad key"* || $RX_OUT == *"ncorrect"* ]]; then
           warn "old SSH server - retrying with legacy algorithms"; SSH_LEGACY=1; rx "echo LME_OK"
         fi
       fi
       if [ "$RX_RC" != 0 ] || [[ $RX_OUT != *LME_OK* ]]; then
-        [[ $RX_OUT == *"ermission denied"* ]] && die "ssh login rejected - wrong username/password"
-        die "ssh failed: ${RX_OUT:0:300}"
+        [[ $RX_RC = 5 || $RX_OUT == *"ermission denied"* ]] && die "ssh login rejected - wrong username/password"
+        die "ssh failed: ${RX_OUT:-no message from ssh (exit $RX_RC) - ssh may be off on the device, or the password is wrong}"
       fi;;
   esac
   ok "logged in"
@@ -579,8 +580,12 @@ _lme_ins_before() {
   awk -v a="$a" -v blk="$blk" '!d && $0 == a { print blk; d = 1 } { print } END { exit !d }' "$f" > "$f.new" || { rm -f "$f.new"; return 1; }
   mv "$f.new" "$f"
 }
-patch_init_files() {  # tree
-  local t=$1 f
+# How telnet, ssh, ftp and tftp start. M2-2050-G40: inittab no longer runs /bin/inetd; rc35 runs /etc/scripts/loadinetdconf.sh,
+# which starts each service only if the MIB ACC_TBL entry allows it. PGN6401V: the stock way is kept - inittab keeps
+# '::respawn:/bin/inetd', rc35 does not call loadinetdconf.sh, and the stock /bin/inetd (it reads /etc/inetd.conf) is not replaced.
+# The model comes from the image (detect_model), not from --model (that only sets the login banner). Same as lme-rebuild.sh 0.5.8.
+patch_init_files() {  # tree model
+  local t=$1 svc=${2:-M2-2050-G40} f
   f=$t/etc/init.d/rc2
   grep -q 'lmepisowifi' "$f" || _lme_ins_after "$f" 'mount -t ubifs ubi0:ubi_Config /var/config' \
     '# lmepisowifi: create the UBI volume on first boot, then mount it' \
@@ -596,15 +601,30 @@ patch_init_files() {  # tree
   if ! grep -q 'startup.sh' "$f"; then
     awk 'NR == 1 && $0 == "fw_loaded.sh" { print "/bin/sh /etc/scripts/fw_loaded.sh"; next } { print }' "$f" > "$f.new" && mv "$f.new" "$f"
     _lme_nl "$f"
-    printf '%s\n' '/etc/scripts/loadinetdconf.sh' 'chmod +x /lmepisowifi/startup.sh' '/lmepisowifi/startup.sh >/dev/null 2>&1' >> "$f"
+    [ "$svc" = PGN6401V ] || echo '/etc/scripts/loadinetdconf.sh' >> "$f"
+    printf '%s\n' 'chmod +x /lmepisowifi/startup.sh' '/lmepisowifi/startup.sh >/dev/null 2>&1' >> "$f"
+  elif [ "$svc" = PGN6401V ] && grep -qx '/etc/scripts/loadinetdconf.sh' "$f"; then
+    grep -v -x -e '/etc/scripts/loadinetdconf.sh' "$f" > "$f.new"; mv "$f.new" "$f"   # a reinstall over an older PGN install
   fi
   f=$t/etc/inittab
   if ! grep -q '^ttyS0::respawn:-/bin/sh' "$f"; then
-    grep -v -x -e 'ttyS0::respawn:/bin/login -p' -e 'ttyS0:linux:/bin/sh' -e '::respawn:/bin/inetd' "$f" > "$f.new"; mv "$f.new" "$f"
+    if [ "$svc" = PGN6401V ]; then
+      grep -v -x -e 'ttyS0::respawn:/bin/login -p' -e 'ttyS0:linux:/bin/sh' "$f" > "$f.new"; mv "$f.new" "$f"
+    else
+      grep -v -x -e 'ttyS0::respawn:/bin/login -p' -e 'ttyS0:linux:/bin/sh' -e '::respawn:/bin/inetd' "$f" > "$f.new"; mv "$f.new" "$f"
+    fi
     _lme_nl "$f"; echo 'ttyS0::respawn:-/bin/sh' >> "$f"
+  fi
+  if [ "$svc" = PGN6401V ] && ! grep -qx '::respawn:/bin/inetd' "$f"; then
+    _lme_nl "$f"; echo '::respawn:/bin/inetd' >> "$f"   # a reinstall over an older PGN install
   fi
   return 0
 }
+
+# BusyBox applets that get a bin/ link to busybox when the image has no command of that name in bin, usr/bin or usr/sbin (a file or
+# a link, to anything; nothing that exists is replaced). The stock PGN6401V image and the payload have none for these, although the
+# payload's busybox has the applets. Same as lme-rebuild.sh 0.5.10. Each added link: an "A" row in the bundle (the uninstaller removes it).
+LINK_APPLETS="sync passwd dumpleases"
 
 detect_model() {  # tree -> label shown in the login banner
   if grep -qsa 'PGN6401V' "$1/etc/swver" "$1/etc/config_default_hs.xml" 2>/dev/null; then echo PGN6401V; else echo M2-2050-G40; fi
@@ -612,8 +632,9 @@ detect_model() {  # tree -> label shown in the login banner
 
 apply_install() {  # tree orig_img
   local tree=$1 orig=$2 re=0 p m t mf="$1/$BUNDLE/MANIFEST" now
-  local pl="$PAYLOAD/payload"
+  local pl="$PAYLOAD/payload" svc
   tree_is_modded "$tree" && re=1
+  svc=$(detect_model "$tree"); rm -f "$WORK/links.added"
   PF_EXCL="$WORK/pf.excl"; : > "$PF_EXCL"
   EXP_ADD="$WORK/exp.add"; EXP_REM="$WORK/exp.rem"; : > "$EXP_ADD"; : > "$EXP_REM"
   ( umask 0
@@ -651,9 +672,22 @@ apply_install() {  # tree orig_img
     ( cd "$pl/root" && find . -mindepth 1 \( -type f -o -type l \) ) | while IFS= read -r p; do
       p=${p#./}
       grep -qxF -- "$p" "$pl/patch.list" && continue          # patched in place below, not replaced
+      [ "$svc" = PGN6401V ] && [ "$p" = bin/inetd ] && continue  # the PGN6401V keeps its stock inetd (see patch_init_files)
       rm -f "$tree/$p"; mkdir -p "$tree/$(dirname "$p")"; cp -a "$pl/root/$p" "$tree/$p"
     done
-    patch_init_files "$tree" || exit 1
+    # a reinstall over an older PGN6401V install: put the stock inetd back from the bundle
+    if [ "$svc" = PGN6401V ] && [ -L "$tree/bin/inetd" ] && [ -f "$tree/$BUNDLE/files/bin/inetd" ]; then
+      rm -f "$tree/bin/inetd"; cp -a "$tree/$BUNDLE/files/bin/inetd" "$tree/bin/inetd" || exit 1
+    fi
+    for a in $LINK_APPLETS; do
+      if [ ! -e "$tree/bin/$a" ] && [ ! -L "$tree/bin/$a" ] && [ ! -e "$tree/usr/bin/$a" ] && [ ! -L "$tree/usr/bin/$a" ] \
+         && [ ! -e "$tree/usr/sbin/$a" ] && [ ! -L "$tree/usr/sbin/$a" ]; then
+        ln -s busybox "$tree/bin/$a" || exit 1
+        echo "bin/$a" >> "$WORK/links.added"
+        [ -f "$mf" ] && echo "A bin/$a" >> "$mf"
+      fi
+    done
+    patch_init_files "$tree" "$svc" || exit 1
     sed -i "s/M2-2050-G40/${MODEL:-$(detect_model "$tree")}/" "$tree/bin/login"
     # chmod-only changes
     while read -r m p; do [ -e "$tree/$p" ] && chmod "$m" "$tree/$p"; done < "$pl/mode.list"
@@ -664,6 +698,7 @@ apply_install() {  # tree orig_img
   ) || return 1
   cat "$pl/replaced.list" > "$PF_EXCL"
   { cat "$pl/added.list" "$pl/replaced.list"; echo "$MARKER"; echo "$BUNDLE"; } > "$EXP_ADD"
+  [ ! -f "$WORK/links.added" ] || cat "$WORK/links.added" >> "$EXP_ADD"
   cat "$pl/removed.list" > "$EXP_REM"
   return 0
 }
