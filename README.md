@@ -4,6 +4,7 @@ One HTML file per page, shared files in `assets/`.
 
 ```
 index.html                         devices / install / update / help
+docs.html                          docs: every page of the web interface
 support.html                       support & FAQ
 nodemcu.html                       NodeMCU flasher & USB manager (Web Serial)
 contributors.html                  people who have helped
@@ -14,6 +15,7 @@ installer/lme-uninstall.sh         uninstall script
 installer/lme-ont.tar.gz           installer that runs on the ONT itself (built by mk-ont.sh)
 assets/style.css  nav.js  logo.png shared by every page
 assets/nodemcu.css  nodemcu.js     loaded only by nodemcu.html
+assets/docs.css                    loaded only by docs.html
 ```
 
 - **Menu:** edit `MENU` in `assets/nav.js`. Links there are relative to the site root.

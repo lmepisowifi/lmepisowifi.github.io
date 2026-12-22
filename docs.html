@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<!--
+  Page derived from the lmepisowifi www2 theme (css/style.css, js/nav.js)
+  — https://github.com/lmepisowifi/tmwipgn6401v
+  SPDX-License-Identifier: AGPL-3.0-or-later
+  Copyright (C) 2026 The lmepisowifi Project — see AUTHORS
+
+  Changes: install / supported-devices site split into one HTML file per page, CDN assets,
+  orange hero with white accents, shared menu (assets/nav.js) with groups as dropdowns,
+  tutorials on their own pages with each tutorial in its own file, support / FAQ page with
+  collapsible troubleshooting topics, NodeMCU flasher & USB manager page (Web Serial) with the
+  flasher in a modal and a serial port picker.
+  See LICENSE and PROVENANCE.md in the source repository.
+
+  Search for "TODO" to find the details only you can fill in.
+-->
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1e1e1e">
+    <meta name="description" content="What every page of the modded web interface does: hotspot, WiFi, internet, system, Telegram and updates.">
+    <title>TMWI — Docs</title>
+
+    <!-- Nunito, with the 400 face: this page is long to read -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3.0 (same version as www2) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="assets/style.css" rel="stylesheet">
+    <link href="assets/docs.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- Menu: edit it once in assets/nav.js -->
+<script src="assets/nav.js" data-brand="Docs"></script>
+
+<!-- To add a page: copy an <article>, give it a new id, and add a link with that id to the list in .docs-toc. -->
+
+<header class="hero" id="docs">
+    <div class="container px-3" style="max-width: 1140px;">
+        <h1>Docs</h1>
+        <p class="lead-text">What every page of the web interface does, and what happens when you save.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-hero" href="#hs-start">Set up the hotspot</a>
+            <a class="btn btn-hero" href="index.html#install">Install guide</a>
+            <a class="btn btn-hero" href="support.html">Troubleshooting</a>
+        </div>
+    </div>
+</header>
+
+<main class="container docs-page px-3">
+    <div class="docs-tools" role="search">
+        <input class="form-control" type="search" id="docs-q" placeholder="Search, e.g. voucher" aria-label="Search the docs" autocomplete="off">
+        <button class="btn btn-primary" type="button" id="docs-toc-btn" aria-expanded="false" aria-controls="docs-toc">Contents</button>
+    </div>
+    <div class="docs-grid">
+        <nav class="docs-toc" id="docs-toc" aria-label="Contents">
+            <strong><a href="#hs-start">Hotspot: first setup</a></strong>
+            <strong><a href="#hotspot">Hotspot pages</a></strong>
+            <a href="#hs-controls">Controls</a>
+            <a href="#hs-interfaces">Interfaces</a>
+            <a href="#hs-dhcp">DHCP Settings</a>
+            <a href="#hs-leases">DHCP Leases</a>
+            <a href="#hs-income">Income</a>
+            <a href="#hs-portal">Portal</a>
+            <a href="#hs-rates">Internet Rates</a>
+            <a href="#hs-nodemcus">NodeMCUs</a>
+            <a href="#hs-sessions">Sessions</a>
+            <a href="#hs-vouchers">Vouchers</a>
+            <a href="#hs-whitelist">Whitelist</a>
+            <strong><a href="#hs-how">How it works</a></strong>
+            <a href="#hs-how-coin">How a coin becomes time</a>
+            <a href="#hs-how-count">Counting and pausing</a>
+            <a href="#hs-how-power">Power cut or restart</a>
+            <a href="#hs-how-mac">Random MAC addresses</a>
+            <strong><a href="#net-home-section">Home page</a></strong>
+            <a href="#net-home">Home</a>
+            <strong><a href="#net-wifi">WLAN</a></strong>
+            <a href="#net-wifi-basic">WiFi Basic</a>
+            <a href="#net-wifi-security">Security</a>
+            <a href="#net-wifi-wps">WPS</a>
+            <a href="#net-wifi-advanced">Advanced</a>
+            <a href="#net-wifi-survey">Site Survey</a>
+            <a href="#net-wifi-mac">MAC Filter</a>
+            <a href="#net-wifi-sta">STA Info</a>
+            <a href="#net-wifi-limit">Access Limit (M2 only)</a>
+            <strong><a href="#net-lan-wan">LAN and Internet</a></strong>
+            <a href="#net-lan">LAN Settings</a>
+            <a href="#net-lan-leases">DHCP Leases</a>
+            <a href="#net-arp">ARP Table</a>
+            <a href="#net-wan">WAN Profiles</a>
+            <a href="#net-dhcp-client">DHCP Client</a>
+            <a href="#net-domains">Domain Blocking</a>
+            <strong><a href="#sys">System</a></strong>
+            <a href="#sys-settings">System Settings</a>
+            <a href="#sys-timezone">Timezone</a>
+            <a href="#sys-accounts">Accounts</a>
+            <a href="#sys-gpon">GPON Settings</a>
+            <a href="#sys-omci">OMCI Settings</a>
+            <a href="#sys-epon">EPON Settings</a>
+            <a href="#sys-tailscale">Tailscale</a>
+            <a href="#sys-tr069">TR-069</a>
+            <a href="#sys-mib">MIB Configuration</a>
+            <a href="#sys-reboot">Reboot</a>
+            <a href="#sys-services">Services</a>
+            <a href="#sys-terminal">Terminal</a>
+            <strong><a href="#sys-firmware">Firmware</a></strong>
+            <a href="#sys-bootpart">Boot Partitions</a>
+            <a href="#sys-fwupload">Firmware Upload</a>
+            <strong><a href="#sys-tmwi">TMWI</a></strong>
+            <a href="#sys-dashboard">Dashboard Layout</a>
+            <a href="#sys-modules">Modules</a>
+            <a href="#sys-assistant">Assistant</a>
+            <a href="#sys-telegram">Telegram</a>
+            <a href="#sys-update">Software Update</a>
+        </nav>
+        <div>
+            <p id="docs-count" role="status"></p>
+            <div class="docs-body" id="docs-body">
+
+<section id="hs-start">
+<h2 class="section-title">Hotspot: first setup</h2>
+<p>To sell WiFi by coin you need four things:</p>
+<ul>
+<li>the Hotspot module, installed under <a href="#sys-modules">TMWI &rsaquo; Modules</a>;</li>
+<li>an interface (a WiFi network or a LAN port) for customers;</li>
+<li>rates: how much time or data each amount buys;</li>
+<li>a NodeMCU, the small board that counts the coins.</li>
+</ul>
+<ol>
+<li><strong>Install the module.</strong></li>
+<li><strong>Name your WiFi</strong> in <a href="#net-wifi-basic">WiFi Basic</a>. Keep a 2.4 GHz network for the hotspot: the NodeMCU cannot use 5 GHz.</li>
+<li><strong>Choose where customers connect</strong> on <a href="#hs-interfaces">Interfaces</a>. A new install uses LAN port 1, 2.4 GHz and 5 GHz.</li>
+<li><strong>Check the addresses</strong> in <a href="#hs-dhcp">DHCP Settings</a>. Most shops can leave them.</li>
+<li><strong>Set your prices</strong> on <a href="#hs-rates">Internet Rates</a>.</li>
+<li><strong>Prepare the NodeMCU</strong> over USB on the <a href="nodemcu.html">NodeMCU page</a>. Enter your WiFi name and password, a PSK (secret key) of your own, the hotspot gateway and the portal port. Note its MAC address.</li>
+<li><strong>Add the NodeMCU to the router</strong> on <a href="#hs-nodemcus">NodeMCUs</a>, with the same MAC and PSK.</li>
+<li><strong>Look at</strong> <a href="#hs-controls">Controls</a>: the status must be <strong>Running</strong> and the label must say <strong>Coin: On</strong>.</li>
+<li><strong>Test it.</strong> Connect a phone to the WiFi, tap <strong>Insert Coin</strong> on the portal (the page customers see), and drop one coin. The phone must get internet, and the coin must show on <a href="#hs-income">Income</a>. If not, see <a href="support.html">Support</a>.</li>
+</ol>
+<div class="note">When your own phone is on the hotspot WiFi, open the admin page at <code>http://10.0.0.1:8080</code> (use your own gateway if you changed it).</div>
+</section>
+
+<section id="hotspot">
+<h2 class="section-title">Hotspot pages</h2>
+<p>While the hotspot is stopped, the menu shows only Controls, Interfaces, DHCP Settings, Income and Portal. The other pages come back when it runs.</p>
+
+<article id="hs-controls">
+<h3>Controls</h3>
+<p class="where">Hotspot &rsaquo; Controls</p>
+<p>The main switch and the general settings. Switches with an On/Off label work at once; the others need the save button of their card. Saving does not disconnect customers.</p>
+
+<p><strong>Hotspot Service</strong> starts and stops the hotspot. A stop stays in force after a restart and after a software update.</p>
+<div class="note warn">While the hotspot is stopped, its WiFi and ports go back to your home LAN. Anyone who can join that WiFi gets internet without paying. The time of customers who were online also keeps running down.</div>
+
+<p><strong>Protections</strong> (all on by default)</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Setting</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><strong>Anti-Tethering</strong></td><td>Stops customers from sharing the internet through the phone&rsquo;s own hotspot.</td></tr>
+<tr><td><strong>LAN Isolation</strong></td><td>Keeps customers away from the devices on your home LAN. The admin login page stays reachable, so use a strong admin password.</td></tr>
+<tr><td><strong>MAC Randomization Fix</strong></td><td>Lets customers keep their time when the phone changes its address. See <a href="#hs-how-mac">Random MAC addresses</a>.</td></tr>
+<tr><td><strong>Hotspot Client Isolation</strong></td><td>Keeps customers from reaching each other&rsquo;s devices.</td></tr>
+<tr><td><strong>Pause Active Users on Boot</strong></td><td>After a restart, customers who were online are paused with their time kept. When off, this happens a few minutes later.</td></tr>
+</tbody></table></div>
+
+<p><strong>Bandwidth &amp; QoS.</strong> Press <strong>Save &amp; Apply</strong> after a change.</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Global Cap</strong></td><td>50 Mbit/s</td><td data-h="Meaning">The most that all customers together can use, counted separately for download and upload.</td></tr>
+<tr><td><strong>Per-User Rate</strong></td><td>5 Mbit/s</td><td data-h="Meaning">The share each online customer gets when the line is busy. It is not a maximum: one customer alone can reach the Global Cap.</td></tr>
+<tr><td><strong>Unauthenticated Rate</strong></td><td>1000 Kbit/s</td><td data-h="Meaning">The share for devices that have not paid, and for whitelisted devices.</td></tr>
+<tr><td><strong>Equal Sharing</strong></td><td>Off</td><td data-h="Meaning">Divides the Global Cap equally among online customers and ignores Per-User Rate.</td></tr>
+<tr><td><strong>Queue Discipline</strong></td><td>Auto</td><td data-h="Meaning">How waiting traffic is sorted. Keep Auto, and leave <strong>Per-User Burst</strong> as it is.</td></tr>
+</tbody></table></div>
+
+<p><strong>Session Settings</strong></p>
+<ul>
+<li><strong>Auto-Pause Session</strong> (on, 300 seconds) pauses a customer&rsquo;s time when the phone sends nothing for that long and no longer answers the router. It works for time, not for data.</li>
+<li><strong>Auto-Resume on Reconnect</strong> (off) continues the time when the customer comes back and the portal opens. It works only after an automatic pause, not after <strong>Pause Time</strong> or a kick.</li>
+<li><strong>Auto-Switch Time/Data</strong> (off) moves a customer to the other balance when one runs out. It shows only when you sell both.</li>
+<li><strong>Reload Page After Success</strong> (on for new installs) reloads the portal after a payment, so that the phone checks for internet again.</li>
+</ul>
+
+<p><strong>Coin Acceptor</strong></p>
+<ul>
+<li><strong>Coin Session Timeout</strong> (30 seconds) is how long the slot waits for a coin. Each coin starts the countdown again.</li>
+<li><strong>Anti-Troll Suspension</strong> (on) blocks a device from the coin slot after 3 empty tries, for 60 seconds.</li>
+<li><strong>Require Internet</strong> (off) refuses new coins while the router has no internet.</li>
+<li><strong>Insert Coin Queue</strong> (on) puts customers in line while the slot is in use.</li>
+</ul>
+
+<p><strong>Voucher Input</strong> has similar settings: <strong>Wrong-Code Suspension</strong> (3 wrong codes, 60 seconds) and <strong>Require Internet</strong>. Wrong-Code Suspension is on by default on the PGN6401V and off on the M2-2050-G40.</p>
+
+<p><strong>Free WiFi</strong> (off) adds a free button to the portal. The defaults are 10 minutes, once every 24 hours for each device. <strong>Free Time Expiry</strong> removes unused free time after a period you choose. <strong>Reset Claims</strong> lets every device use the button again.</p>
+<div class="note">While the hotspot runs, the router turns off hardware NAT, because it would skip the data counter and the speed limits.</div>
+</article>
+
+<article id="hs-interfaces">
+<h3>Interfaces</h3>
+<p class="where">Hotspot &rsaquo; Interfaces</p>
+<p>Here you choose which WiFi networks and LAN ports belong to the hotspot. Tap an interface to add or remove it, then press <strong>Save Interface Config</strong>.</p>
+<ul>
+<li><code>wlan0</code> is the 5 GHz WiFi and <code>wlan1</code> the 2.4 GHz WiFi. Names with <code>-vap</code> are extra WiFi networks. <code>eth0.2.0</code> is LAN port 1, <code>eth0.3.0</code> is LAN port 2, and so on.</li>
+<li>A port marked <strong>WAN port</strong> brings in your internet and cannot be used.</li>
+<li>For a separate access point on a LAN port, add that port.</li>
+</ul>
+<p><strong>What happens on save.</strong> A running hotspot takes the change within seconds. If you added or removed an interface, everyone on the hotspot&rsquo;s WiFi is disconnected for a moment. Their time is kept.</p>
+<p>Leave <strong>Bridge Device Name</strong> as it is (<code>br1</code>). <strong>Portal Port</strong> is normally 80. Do not use 8080, the admin page uses it. A new port also matters <a href="#hs-dhcp-nodemcu">for the NodeMCUs</a>.</p>
+<div class="note warn">An interface that you add leaves your home LAN. An interface that you remove goes back to the home LAN, where nobody has to pay.</div>
+</article>
+
+<article id="hs-dhcp">
+<h3>DHCP Settings</h3>
+<p class="where">Hotspot &rsaquo; DHCP Settings</p>
+<p>The addresses of the hotspot. For your home LAN, see <a href="#net-lan">LAN</a>.</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Gateway IP</strong></td><td>10.0.0.1</td><td data-h="Meaning">The router&rsquo;s address on the hotspot. The portal opens here.</td></tr>
+<tr><td><strong>Subnet mask</strong></td><td>255.255.255.0</td><td data-h="Meaning">The size of the network: 254, 510 or 1022 addresses.</td></tr>
+<tr><td><strong>DHCP Range Start</strong></td><td>10.0.0.5</td><td data-h="Meaning">The first address for customers. The addresses between the gateway and this one are for NodeMCUs.</td></tr>
+<tr><td><strong>DHCP Range End</strong></td><td>10.0.0.254</td><td data-h="Meaning">The last address for customers.</td></tr>
+<tr><td><strong>DNS Servers</strong></td><td>1.1.1.1</td><td data-h="Meaning">One or more, separated by spaces or commas.</td></tr>
+</tbody></table></div>
+<p>With a bigger mask, use the first address of the network as the gateway, or some addresses stay unused. A network that overlaps with your home LAN is refused.</p>
+
+<p><strong>What happens on save</strong></p>
+<ul>
+<li><strong>New gateway or mask:</strong> everyone on the hotspot&rsquo;s WiFi is disconnected for a moment and gets a new address. Their time is kept. If you are on the hotspot too, reopen the admin page at the new gateway.</li>
+<li><strong>New range:</strong> only customers whose address is outside the new range are disconnected.</li>
+<li><strong>New DNS:</strong> nobody is disconnected. Customers get it when they reconnect.</li>
+</ul>
+<p>The router can disconnect only devices on its own WiFi. Others may have to reconnect by themselves.</p>
+
+<p id="hs-dhcp-nodemcu"><strong>NodeMCUs after a new gateway or portal port.</strong> Each NodeMCU remembers the address it sends its coins to. The router now corrects this by itself, normally within a minute, if the NodeMCU has firmware 1.4.1 or newer. A unit that is switched off gets the new address when it is back. Before the change, the page lists units that are offline or too old.</p>
+<div class="note warn">A NodeMCU with firmware older than 1.4.1 stops taking coins after this change. The router updates its NodeMCUs after a <a href="#sys-update">software update</a>. If the page still lists a unit as too old, update it on the <a href="nodemcu.html">NodeMCU page</a> first, or enter the new portal IP and port there by hand.</div>
+
+<p><strong>Make room for more NodeMCUs</strong></p>
+<ol>
+<li>The default range leaves three addresses: 10.0.0.2 to 10.0.0.4.</li>
+<li>Raise <strong>DHCP Range Start</strong>, for example to 10.0.0.11 for nine units.</li>
+<li>Press <strong>Save DHCP Settings</strong>. NodeMCUs whose address is still allowed keep it.</li>
+</ol>
+</article>
+
+<article id="hs-leases">
+<h3>DHCP Leases</h3>
+<p class="where">Hotspot &rsaquo; DHCP Leases</p>
+<p>The devices that have an address from the hotspot, paid or not. NodeMCUs are not in this list.</p>
+<ul>
+<li><strong>&hellip;</strong> &rsaquo; <strong>Renew</strong> gives the address a new end time. It does not add internet time.</li>
+<li><strong>&hellip;</strong> &rsaquo; <strong>Delete</strong> frees the address and disconnects the device, which must connect again. Paid time is not touched.</li>
+</ul>
+</article>
+
+<article id="hs-income">
+<h3>Income</h3>
+<p class="where">Hotspot &rsaquo; Income</p>
+<p>The coins inserted today, this month, this year and in total. A coin counts when it is inserted, even if the customer has not used it yet. Vouchers, Free WiFi and time you add by hand are not counted.</p>
+<p>The day, month and year counters go back to zero by themselves when a new period starts. If the page says <strong>Clock not synced</strong>, they wait until the router has the correct time. No income is lost.</p>
+<p><strong>Reset</strong> clears only its own counter.</p>
+<p>Sales alerts and daily reports are on <a href="#sys-telegram">TMWI &rsaquo; Telegram</a>.</p>
+</article>
+
+<article id="hs-portal">
+<h3>Portal</h3>
+<p class="where">Hotspot &rsaquo; Portal</p>
+<p>The look and sound of the page your customers see. They see a change the next time the page loads.</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Card</th><th>What you can do</th></tr></thead>
+<tbody>
+<tr><td><strong>Branding</strong></td><td>Title, label, footer text and currency symbol. The symbol is also used on the admin pages and in Telegram messages.</td></tr>
+<tr><td><strong>Logo / Icon</strong></td><td>One small picture, 32&times;32 or 64&times;64 pixels.</td></tr>
+<tr><td><strong>Carousel Slides</strong></td><td>Up to five pictures, live as soon as they are uploaded.</td></tr>
+<tr><td><strong>Portal Audio</strong></td><td>Background music, a sound for each coin and music while coins are inserted (MP3, OGG or WAV). <strong>Library</strong> offers ready sounds.</td></tr>
+<tr><td><strong>Theme</strong></td><td>A ready-made look. Tap one for a preview, then press <strong>Use this theme</strong>.</td></tr>
+<tr><td><strong>Custom CSS</strong></td><td>Your own styles, for people who know CSS. <strong>Undo last save</strong> brings back the version before.</td></tr>
+</tbody></table></div>
+<p>Uploads are refused when less than 3 MB of storage would stay free.</p>
+<div class="note">If your CSS hides something important, open the portal address with <code>?nocss=1</code> at the end to see the normal look.</div>
+</article>
+
+<article id="hs-rates">
+<h3>Internet Rates</h3>
+<p class="where">Hotspot &rsaquo; Internet Rates</p>
+<p>What each amount buys. There are two tabs, <strong>Time</strong> and <strong>Data</strong>. Each has its own save button. New prices apply at once; time already bought does not change.</p>
+<p><strong>How coins are counted.</strong> The router uses your biggest rates first. With the default rates &#8369;1 = 15 minutes, &#8369;5 = 1 hour 30 minutes and &#8369;10 = 3 hours 30 minutes, a customer who inserts &#8369;12 gets 4 hours. Coins that are too few for any rate are saved for that device and added to its next coins.</p>
+<p><strong>Data rates.</strong> There are none by default. 1 GB is 1,000 MB. When you have both time and data rates, the customer inserts coins first and then taps <strong>Convert to Time</strong> or <strong>Convert to Data</strong>. The portal asks for a Yes first, because coins cannot be changed back.</p>
+<p><strong>Valid</strong> is a time limit for using what was bought. Blank means no limit.</p>
+<ul>
+<li><strong>Time:</strong> a customer who pauses and does not come back before the limit loses the unused part. A customer who stays online loses nothing.</li>
+<li><strong>Data:</strong> the limit also runs while the customer is online on time instead of data.</li>
+<li>If the router restarts or loses power, the limit stands still until the customer comes back. Then it goes on with the time that was left.</li>
+</ul>
+<p>After <strong>Import</strong>, press the save button on each tab.</p>
+<div class="note">Fill in every row, or remove it. If one is half filled, nothing is saved and the message names the row.</div>
+</article>
+
+<article id="hs-nodemcus">
+<h3>NodeMCUs</h3>
+<p class="where">Hotspot &rsaquo; NodeMCUs</p>
+<p>The coin slots this router accepts. The router knows a unit by its MAC address and its PSK. Both must match, or its coins are refused. If the list shows a unit that you do not own, delete it.</p>
+
+<p><strong>Add a NodeMCU</strong></p>
+<ol>
+<li>Set it up over USB on the <a href="nodemcu.html">NodeMCU page</a> and note the <strong>MAC</strong> and the PSK.</li>
+<li>Press <strong>+ Add</strong>.</li>
+<li>Type a title that customers understand, then the MAC address and the PSK.</li>
+<li>Keep <strong>In service</strong> ticked and press <strong>Add NodeMCU</strong>. The router chooses the IP address.</li>
+<li>Test it with one coin.</li>
+</ol>
+<p>With two or more units, customers first choose a coin slot. The order in the list is the order they see; change it with <strong>Move up</strong> and <strong>Move down</strong>. If <strong>+ Add</strong> says that the maximum is reached, <a href="#hs-dhcp">make room</a> for more addresses first.</p>
+
+<p><strong>Replace a broken NodeMCU</strong></p>
+<ol>
+<li>Give the new board the same settings and the same PSK over USB.</li>
+<li>Press the <strong>...</strong> button of the old unit, then <strong>Edit</strong>, and type the MAC address of the new board.</li>
+<li>Press <strong>Save Changes</strong>.</li>
+</ol>
+
+<p>Each unit shows its firmware version, or <strong>Not answering</strong> when the router cannot reach it. The <strong>...</strong> button of a unit has the actions below.</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Control</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><strong>In service</strong></td><td>In the <strong>Edit</strong> window. Untick it to hide a unit from customers.</td></tr>
+<tr><td><strong>Reboot</strong></td><td>Restarts the unit. It is refused while a customer inserts coins.</td></tr>
+<tr><td><strong>Reset</strong></td><td>Erases all settings of the unit. You must then set it up again.</td></tr>
+<tr><td><strong>CPU frequency</strong></td><td>Leave it at 80 MHz. A change restarts the unit.</td></tr>
+<tr><td><strong>Delete</strong></td><td>Removes the unit. If you delete the <strong>Primary</strong>, the next unit takes its place.</td></tr>
+<tr><td><strong>Pick the coin slot by interface</strong></td><td>Offers a customer only the units on the same WiFi network or port. NodeMCUs are on 2.4 GHz, so for 5 GHz customers also tick that WiFi under <strong>Interface group</strong> in the unit&rsquo;s <strong>Edit</strong> window.</td></tr>
+</tbody></table></div>
+<div class="note warn">Use a PSK of your own, not a default or example one. If you change it, change it here and on the unit.</div>
+</article>
+
+<article id="hs-sessions">
+<h3>Sessions</h3>
+<p class="where">Hotspot &rsaquo; Sessions</p>
+<p>Every customer who has time, data or saved coins. <strong>Coins Only</strong> means saved coins, but no time or data.</p>
+<p>The <strong>...</strong> button of a customer has these actions:</p>
+<ul>
+<li><strong>+Time</strong> and <strong>&minus;Time</strong>, <strong>+Data</strong> and <strong>&minus;Data</strong> change the balance. Removing always leaves at least 1 minute or 1 MB.</li>
+<li><strong>Kick</strong> cuts the internet and pauses the balance. The customer can resume.</li>
+<li><strong>Remove</strong> deletes the customer with all time, data and saved coins. It cannot be undone.</li>
+</ul>
+<p>The <strong>...</strong> button at the top has <strong>+ Add User</strong>, <strong>Export</strong>, <strong>Import</strong> and <strong>Kick All</strong>. A user you add starts at once: the time runs even if the device is not there yet.</p>
+<div class="note warn"><strong>Export</strong> saves time, data and saved coins in one file. Imported customers are paused. <strong>Overwrite all</strong> deletes the balances of every current customer and replaces them with the file. An export from TMWI 1.6.7 or older has only time, and then only the time is replaced.</div>
+</article>
+
+<article id="hs-vouchers">
+<h3>Vouchers</h3>
+<p class="where">Hotspot &rsaquo; Vouchers</p>
+<p>Codes that customers type on the portal instead of inserting coins. A code works once and then leaves the list.</p>
+<ol>
+<li>For one fast code, tap an amount under <strong>Quick Generate</strong>. The router adds a random code with 8 characters.</li>
+<li>For your own code, type up to 20 letters and numbers, enter the minutes and press <strong>Add</strong>.</li>
+</ol>
+<ul>
+<li>An unused voucher does not expire. <strong>Use-by window</strong> starts when the customer enters the code. Time or data that is left when it ends is removed.</li>
+<li>If a code already exists, the new voucher replaces the old one.</li>
+<li>Sold vouchers are not counted on <a href="#hs-income">Income</a>.</li>
+</ul>
+</article>
+
+<article id="hs-whitelist">
+<h3>Whitelist</h3>
+<p class="where">Hotspot &rsaquo; Whitelist</p>
+<p>Devices that get internet without coins, a voucher or the portal, such as your own phone. Type the MAC address and press <strong>Add</strong>. It works at once and stays after a restart.</p>
+<ul>
+<li>A whitelisted device is not guaranteed the speed of a paying customer. On a busy line it shares the <strong>Unauthenticated Rate</strong> of <a href="#hs-controls">Controls</a>.</li>
+<li>The list works by MAC address. A phone that changes its MAC is no longer on it.</li>
+</ul>
+</article>
+</section>
+
+<section id="hs-how">
+<h2 class="section-title">How it works</h2>
+
+<article id="hs-how-coin">
+<h3>How a coin becomes time</h3>
+<ol>
+<li>The customer connects to your WiFi and the portal opens. The internet is blocked until they pay.</li>
+<li>They tap <strong>Insert Coin</strong>. The router tells the NodeMCU to open the slot for this device.</li>
+<li>The NodeMCU counts the coins, and the portal shows the amount.</li>
+<li>When the customer taps <strong>Done</strong> or the countdown ends, the NodeMCU reports the total.</li>
+<li>The router checks the report with the PSK, applies your rates and opens the internet.</li>
+</ol>
+</article>
+
+<article id="hs-how-count">
+<h3>Counting and pausing</h3>
+<ul>
+<li><strong>Time</strong> runs while the customer is active, even if they use nothing.</li>
+<li><strong>Data</strong> counts download and upload together.</li>
+<li>A customer uses time or data, never both at once. The other balance waits.</li>
+<li><strong>Pause</strong> stops the counting and the internet. The balance is kept until the customer resumes, unless it has a <strong>Valid</strong> limit.</li>
+</ul>
+</article>
+
+<article id="hs-how-power">
+<h3>Power cut or restart</h3>
+<ul>
+<li>Balances are saved in the router at every payment and pause, and every 5 minutes. After a power cut a customer can get back up to about 5 minutes that were already used. They do not lose any.</li>
+<li>Time does not run while the router is off.</li>
+<li>Afterwards customers are paused and must tap <strong>Resume Time</strong> or <strong>Resume Data</strong> on the portal. <strong>Auto-Resume on Reconnect</strong> does not cover this case.</li>
+<li>Coins that were on the portal screen when the power failed are credited after the start.</li>
+</ul>
+</article>
+
+<article id="hs-how-mac">
+<h3>Random MAC addresses</h3>
+<p>The router knows a device by its MAC address. Many phones change this address, so a customer can look like a new device. With <strong>MAC Randomization Fix</strong> on, the portal gives the browser a signed cookie. When the phone comes back with a new address, the customer opens the portal once in the same browser, and time, data and saved coins move to the new address.</p>
+<p>This does not work when:</p>
+<ul>
+<li>the customer uses another browser or has deleted the cookies;</li>
+<li>they stay away for longer than about 30 days;</li>
+<li>the old address is still connected, because then it looks like two devices;</li>
+<li>both addresses have a data balance. Sessions then shows <strong>conflict</strong>.</li>
+</ul>
+<p>To help such a customer, open <a href="#hs-sessions">Sessions</a>, add the old balance to the new address and remove the old one.</p>
+</article>
+</section>
+
+<section id="net-home-section">
+<h2 class="section-title">Home page</h2>
+
+<article id="net-home">
+<h3>Home</h3>
+<p class="where">Home</p>
+<p>Shows the state of the router. It refreshes by itself.</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Card</th><th>What to look at</th></tr></thead>
+<tbody>
+<tr><td><strong>System</strong></td><td>Firmware, <strong>Uptime</strong>, CPU, RAM and <strong>Used Storage</strong>.</td></tr>
+<tr><td><strong>LAN Ports</strong></td><td>Tap a port to see its speed and live traffic. The PGN has four ports, the M2 has two.</td></tr>
+<tr><td><strong>WLAN Interfaces</strong></td><td>Tap a band, then a tile, to see its name, channel and clients. The small number on a band is the count of connected devices.</td></tr>
+<tr><td><strong>PON Transceiver</strong></td><td>Fiber signal. <strong>No Signal</strong> means no light is received. More: <a href="#sys-gpon">GPON settings</a>.</td></tr>
+<tr><td><strong>Hotspot Statistics</strong></td><td>Active sessions and sales. Shown only when the Hotspot module is installed.</td></tr>
+</tbody></table></div>
+<p>A warning at the top means the login password or the coin slot PSK is still a public default. Change it with the button in the warning.</p>
+<p>To hide or reorder cards, open <strong>TMWI &rsaquo; Dashboard Layout</strong>.</p>
+
+<p><strong>Quick Setup</strong> is a button in the top menu of every page. Nothing changes until you press <strong>Apply</strong> on the last step. The choices are:</p>
+<ul>
+<li><strong>Router</strong>: this device connects to your ISP and gives out addresses.</li>
+<li><strong>Bridge WAN / Access Point</strong>: another router handles the internet.</li>
+<li><strong>WiFi Bridge / Extender</strong>: joins an existing WiFi and shares it.</li>
+</ul>
+<div class="note warn"><strong>Set up a new connection</strong> deletes all existing WAN profiles, including the ISP's management profile. Choose <strong>Keep the current connection</strong> if your internet already works.</div>
+<p>When it applies, WiFi restarts and your page disconnects for a short time. If you changed the internet source, the router reboots (about two minutes). If you changed the LAN address, open the new address. The settings from before are kept. You can restore them in <a href="#sys-mib">MIB Configuration</a>.</p>
+</article>
+</section>
+
+<section id="net-wifi">
+<h2 class="section-title">WLAN</h2>
+<p>Each page has the tabs <strong>2.4 GHz</strong> and <strong>5 GHz</strong>. Check them first: the two have separate settings.</p>
+
+<article id="net-wifi-basic">
+<h3>WiFi Basic</h3>
+<p class="where">WLAN &rsaquo; WiFi Basic</p>
+<p>WiFi names, channels and power. Each band has one <strong>Main Access Point</strong>, four extra WiFi names (<strong>VAP 1</strong> to <strong>VAP 4</strong>) and one <strong>VXD &mdash; Repeater / Client</strong>, which joins another WiFi.</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Setting</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Mode</strong></td><td><strong>AP Mode</strong> is normal. <strong>Client / WDS</strong> makes the whole band join another WiFi, so the extra names on that band cannot be turned on.</td></tr>
+<tr><td><strong>Channel</strong></td><td><strong>Auto</strong> lets the router choose. <a href="#net-wifi-survey">Site Survey</a> recommends free channels.</td></tr>
+<tr><td><strong>Channel Width</strong></td><td>On 2.4 GHz, <strong>20/40 MHz (Auto)</strong> falls back to 20 MHz when neighbors are near.</td></tr>
+<tr><td><strong>Unified SSID</strong></td><td>Keeps the name and security the same on both bands. Turning it on copies the 2.4 GHz settings to 5 GHz and restarts WiFi. Later changes go to both.</td></tr>
+<tr><td><strong>Coin Slot WiFi Sync</strong></td><td>Shown when a NodeMCU is set up. Choose the WiFi that each coin slot uses. The router then sends a new name or password to the coin slot before it changes the WiFi.</td></tr>
+</tbody></table></div>
+<p><strong>What Apply does.</strong> A new name, channel or width is applied without a full restart, but a channel or width change drops that band for a moment. Turning the band on or off, TX power, <strong>Mode</strong> or an Auto width restarts that band only.</p>
+<p><strong>If you are connected over the WiFi you rename:</strong></p>
+<ol>
+<li>Press <strong>Apply</strong> and keep the page open.</li>
+<li>Join the new WiFi name on your phone.</li>
+<li>Wait for <strong>Changes Applied.</strong> If it does not appear, open WiFi Basic again and choose the same band.</li>
+</ol>
+<p>For the Main Access Point you have 90 seconds. If the page cannot reach the router in that time, the old settings come back, so join the old name again. The extra names (VAP) have no such safety.</p>
+<div class="note warn">Without Coin Slot WiFi Sync, a new WiFi name or password disconnects the coin slot, and it stops accepting coins until you <a href="nodemcu.html">change its WiFi too</a>. With sync on, an offline coin slot stops the change and you see an error. Turn the unit on and try again.</div>
+</article>
+
+<article id="net-wifi-security">
+<h3>Security</h3>
+<p class="where">WLAN &rsaquo; Security</p>
+<p>Password and encryption for each WiFi name. Passwords need 8 to 63 characters. <strong>Open (None)</strong> means no password.</p>
+<p><strong>WPA2</strong> with the <strong>AES</strong> cipher also works with WPS.</p>
+<p><strong>Save</strong> on a WiFi name that is on restarts WiFi on both bands, so all WiFi customers disconnect for a moment. If the name is off, nothing restarts. If you use that WiFi yourself, join it again with the new password within 90 seconds and keep the page open. Otherwise the old password comes back.</p>
+<div class="note warn">Do not choose <strong>WEP (Legacy)</strong>. It is old and can be broken in minutes, and a coin slot cannot use it. In TMWI 1.6.7 and older on the PGN6401V, and 1.6.4 and older on the M2-2050-G40, it even saved the network without a password.</div>
+</article>
+
+<article id="net-wifi-wps">
+<h3>WPS</h3>
+<p class="where">WLAN &rsaquo; WPS</p>
+<p>Connects a device without typing the password.</p>
+<ol>
+<li>Choose the band and turn the <strong>WPS</strong> switch on. That band restarts and its devices disconnect for a few seconds.</li>
+<li>Press <strong>Start PBC</strong>.</li>
+<li>Press the WPS button on your device within 2 minutes.</li>
+<li>Turn WPS off again.</li>
+</ol>
+<p>If the device shows its own PIN, type it under <strong>Device PIN</strong> and press <strong>Connect</strong>. If it asks for the router's PIN, press <strong>Open PIN window</strong> and enter the <strong>AP Pin</strong> on the device. If the page warns that the PIN is the default one, press <strong>Generate</strong>, then <strong>Save</strong>.</p>
+<p>WPS does not run if the band is off, or if its security is WEP or WPA only. The page shows the reason. Do not leave WPS on: a PIN can be guessed.</p>
+</article>
+
+<article id="net-wifi-advanced">
+<h3>Advanced</h3>
+<p class="where">WLAN &rsaquo; Advanced</p>
+<p>If your WiFi works well, leave this page as it is.</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Setting</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Band Steering</strong></td><td>Moves devices to the band you prefer. Needs <strong>Unified SSID</strong> on the WiFi Basic page. A change restarts both bands, except when you change only the RSSI values.</td></tr>
+<tr><td><strong>Regulatory Domain</strong></td><td>Sets the allowed channels and power. Restarts the bands whose domain changes.</td></tr>
+<tr><td><strong>TX Rate Limit</strong> / <strong>RX Rate Limit</strong></td><td>Speed limit of this WiFi name in Mbps. 0 = no limit. For limits per customer, use <a href="#hs-controls">Hotspot &rsaquo; Controls</a>.</td></tr>
+</tbody></table></div>
+<p><strong>Apply</strong> does not restart WiFi for TX Beamforming, Multicast to Unicast and Short Guard Interval. Other changes restart that WiFi name, or the whole band when you change the <strong>Main AP</strong>. As on the Security page, reconnect within 90 seconds or the old settings come back.</p>
+</article>
+
+<article id="net-wifi-survey">
+<h3>Site Survey</h3>
+<p class="where">WLAN &rsaquo; Site Survey</p>
+<p>Shows the WiFi networks near you and recommends channels. Press <strong>Refresh</strong> to scan. It repeats until you press <strong>Stop Refreshing</strong>. The band must be on.</p>
+<p><strong>Use the router as a WiFi client</strong></p>
+<ol>
+<li>In <strong>WLAN &rsaquo; WiFi Basic</strong>, choose the band, open <strong>VXD &mdash; Repeater / Client</strong>, turn it on and press <strong>Apply</strong>.</li>
+<li>In Site Survey, choose the same band and press <strong>Refresh</strong>.</li>
+<li>Press <strong>Connect</strong> next to the network and type its password. For a hidden network, use <strong>Connect Manually</strong>.</li>
+<li>Wait until the top of the page shows <strong>Connected</strong>.</li>
+<li>To use this WiFi as the internet source, add it on the <a href="#net-dhcp-client">DHCP Client</a> page.</li>
+</ol>
+<p>The <strong>Connect</strong> buttons appear only when the repeater, or Client / WDS mode, is on for that band. Connecting restarts only the repeater, or the whole band in Client / WDS mode.</p>
+<p><strong>Lock BSSID</strong> keeps the router on one access point. You see it only if your firmware supports it. For an old WEP network, use <strong>Connect Manually</strong>.</p>
+</article>
+
+<article id="net-wifi-mac">
+<h3>MAC Filter</h3>
+<p class="where">WLAN &rsaquo; MAC Filter</p>
+<p><strong>Whitelist</strong> allows only the listed devices. <strong>Blacklist</strong> blocks the listed devices. The filter covers all WiFi names of the band. It does not cover LAN cables.</p>
+<ol>
+<li>Choose the band, or <strong>Both</strong>.</li>
+<li>Type the address under <strong>Add MAC Address</strong> and press <strong>Add</strong>.</li>
+<li>Turn the switch on, choose the mode and press <strong>Apply</strong>.</li>
+</ol>
+<p>Changes work at once. Only devices that are no longer allowed disconnect.</p>
+<div class="note warn">A whitelist also blocks your hotspot customers and any NodeMCU that is not on the list. If you lock yourself out, connect with a LAN cable and turn the filter off. There is no automatic undo.</div>
+<p>Many phones change their MAC address by themselves, so a blocked phone can come back with a new one.</p>
+</article>
+
+<article id="net-wifi-sta">
+<h3>STA Info</h3>
+<p class="where">WLAN &rsaquo; STA Info</p>
+<p>Lists the devices connected over WiFi, with signal, speed and traffic. A signal closer to 0 is stronger: -55 dBm is excellent, below -77 dBm is weak.</p>
+<p>To remove a device, select it and press <strong>Disconnect</strong>. It can join again. To keep it out, use the <a href="#net-wifi-mac">MAC Filter</a>.</p>
+</article>
+
+<article id="net-wifi-limit">
+<h3>Access Limit (M2 only)</h3>
+<p class="where">WLAN &rsaquo; Access Limit</p>
+<p><strong>Maximum Connected Clients</strong> limits how many devices can use the WiFi. Enter 1 to 64, or 0 for no limit.</p>
+<p><strong>Save</strong> restarts WiFi on both bands and disconnects everyone for a moment.</p>
+</article>
+</section>
+
+<section id="net-lan-wan">
+<h2 class="section-title">LAN and Internet</h2>
+
+<article id="net-lan">
+<h3>LAN Settings</h3>
+<p class="where">LAN &rsaquo; LAN Settings</p>
+<p>The router's address, the DHCP service for LAN devices, and the cable ports. Hotspot customers have a separate network: see <a href="#hs-dhcp">Hotspot &rsaquo; DHCP Settings</a>.</p>
+<p><strong>LAN IP Configuration.</strong> <strong>Save</strong> changes the address at once and cuts your connection. There is no automatic undo. The DHCP range and gateway move to the new network with it, and the page shows them. After a few seconds it opens the new address. If that fails, reconnect your cable or WiFi, then open <code>http://NEW-ADDRESS:8080/</code>.</p>
+<div class="note">The hotspot's network (10.0.0.x by default) is refused, because the router cannot use one network twice.</div>
+<p><strong>DHCP Mode</strong></p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Mode</th><th>Use it when</th></tr></thead>
+<tbody>
+<tr><td><strong>DHCP Server</strong></td><td>This router gives addresses to LAN devices. Normal choice.</td></tr>
+<tr><td><strong>DHCP Relay</strong></td><td>Another server gives the addresses. Enter it in <strong>Relay Server</strong>.</td></tr>
+<tr><td><strong>DHCP Client</strong></td><td>This router gets its LAN address from your main router. Its address changes.</td></tr>
+<tr><td><strong>Disabled</strong></td><td>LAN devices need fixed addresses.</td></tr>
+</tbody></table></div>
+<p>After you choose <strong>DHCP Client</strong>, find the new address in the client list of your main router and open the LAN page there within 90 seconds. Otherwise the old mode comes back.</p>
+<p><strong>LAN Options</strong></p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Switch</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>IGMP Snooping</strong></td><td>Sends IPTV and other multicast video only to the devices that watch it. Normally on.</td></tr>
+<tr><td><strong>Ethernet to Wireless Blocking</strong></td><td>WiFi and cable devices cannot reach each other. Both keep the router and its internet. Leave it off if the internet or the DHCP server is on a LAN port.</td></tr>
+</tbody></table></div>
+<p><strong>LAN Ports.</strong> Tap a port to turn it on or off or to set its speed. If you switch off the port you are using, the change is undone after 90 seconds. Only the speed is saved for the next start, so check a port that you turned off again after a reboot.</p>
+</article>
+
+<article id="net-lan-leases">
+<h3>DHCP Leases</h3>
+<p class="where">LAN &rsaquo; DHCP Leases</p>
+<p>The devices that got their address from this router's LAN, with their name, WiFi or cable, and the time left. Hotspot customers are on <a href="#hs-leases">Hotspot &rsaquo; DHCP Leases</a>.</p>
+<p>The list needs the mode <strong>DHCP Server</strong> in <a href="#net-lan">LAN Settings</a>. After a restart of the DHCP service or the router, a device is listed again when it reconnects or renews its address. Until then, look in the <a href="#net-arp">ARP Table</a>.</p>
+</article>
+
+<article id="net-arp">
+<h3>ARP Table</h3>
+<p class="where">LAN &rsaquo; ARP Table</p>
+<p>Every device the router has recently talked to, on all its networks. Devices with a fixed address are here too.</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Active</strong></td><td>It answered a moment ago.</td></tr>
+<tr><td><strong>Idle</strong></td><td>No traffic for a while. It may still be connected.</td></tr>
+<tr><td><strong>Fixed</strong></td><td>Set by hand, never expires.</td></tr>
+<tr><td><strong>No reply</strong></td><td>The router asked for this address and got no answer.</td></tr>
+<tr><td><strong>Known</strong></td><td>In the list, but the router gives no more detail.</td></tr>
+</tbody></table></div>
+</article>
+
+<article id="net-wan">
+<h3>WAN Profiles</h3>
+<p class="where">Interfaces &rsaquo; WAN Profiles</p>
+<p>The connections to your ISP, up to 8.</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Setting</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Connection type</strong></td><td><strong>IPoE</strong>: automatic or fixed address. <strong>PPPoE</strong>: user name and password from the ISP. <strong>Bridge</strong>: another router makes the connection.</td></tr>
+<tr><td><strong>Service type</strong></td><td><strong>Internet</strong> for normal use. <strong>TR-069</strong> is for management by the ISP.</td></tr>
+<tr><td><strong>VLAN ID</strong></td><td>Only if your ISP uses one. Ask for the number.</td></tr>
+<tr><td><strong>Port binding</strong></td><td>Ties LAN ports or WiFi names to this profile. A port can belong to one profile only.</td></tr>
+<tr><td><strong>NAPT</strong></td><td>Lets many devices share the connection. Keep it on, except for Bridge.</td></tr>
+<tr><td><strong>Default route</strong></td><td>Sends internet traffic through this profile. Only one profile can have it.</td></tr>
+</tbody></table></div>
+<p><strong>Add a PPPoE connection</strong></p>
+<ol>
+<li>If another profile has <strong>Default</strong> = Yes, edit it, turn <strong>Default route</strong> off and save.</li>
+<li>Press <strong>+ New profile</strong> and choose <strong>PPPoE</strong>.</li>
+<li>Enter the user name, the password and, if needed, the VLAN ID.</li>
+<li>Turn <strong>Default route</strong> on. It is off for new profiles.</li>
+<li>Press <strong>Create</strong>.</li>
+</ol>
+<p>Saving drops the internet for a few seconds. If you see <strong>Reboot now</strong>, the change starts only after a reboot. You cannot change a profile to or from PPPoE; make a new one.</p>
+<div class="note warn"><strong>Delete</strong> cannot be undone. Before you create or edit a profile, the router keeps a copy of the configuration. You can restore it in <a href="#sys-mib">MIB Configuration</a>.</div>
+</article>
+
+<article id="net-dhcp-client">
+<h3>DHCP Client</h3>
+<p class="where">Interfaces &rsaquo; DHCP Client</p>
+<p>Uses a LAN port or a WiFi connection as the internet source.</p>
+<ol>
+<li><strong>LAN port:</strong> if the port belongs to the hotspot, remove it in <a href="#hs-interfaces">Hotspot &rsaquo; Interfaces</a> first and restart the hotspot. The port must be on. <strong>WiFi:</strong> connect it first in <a href="#net-wifi-survey">Site Survey</a>.</li>
+<li>Choose it under <strong>Interface</strong>.</li>
+<li>Turn on <strong>Use as default route</strong>. Without it, the port gets an address but carries no internet for your devices.</li>
+<li>Press <strong>Add Interface</strong> and wait for <strong>Connected</strong>.</li>
+</ol>
+<p>It works without a reboot and stays after one. Only one interface can be the default route.</p>
+<div class="note warn">Do not choose the port your computer is plugged into. It leaves the LAN and you lose the page. Use another port or WiFi to get back in.</div>
+<p><strong>It stays on &ldquo;Obtaining IP&hellip;&rdquo;.</strong> Check the cable or WiFi password. Also check that the other router does not have the same address as this router's LAN address. Change one of them if it does.</p>
+<p><strong>LAN devices without internet.</strong> In older versions, saving a WAN profile or a fiber reconnect could cut the internet of devices on the main LAN (br0), while the hotspot kept working. Newer versions check this every 15 seconds and repair it. If you see the problem, <a href="#sys-update">update</a>.</p>
+<p><strong>Remove</strong> returns the interface to the main LAN. If your old internet connection does not come back, <a href="#sys-reboot">reboot</a>.</p>
+</article>
+
+<article id="net-domains">
+<h3>Domain Blocking</h3>
+<p class="where">Domain Blocking</p>
+<p>Blocks websites by name. Turn the switch on, type a domain such as <code>facebook.com</code> (without <code>https://</code>) and press <strong>Block</strong>. It works at once and stays after a reboot.</p>
+<p>It works only for devices that ask this router for names (DNS). By default the hotspot gives customers the DNS server 1.1.1.1, so <strong>blocking does not affect hotspot customers</strong>. The DNS server is set in <a href="#hs-dhcp">Hotspot &rsaquo; DHCP Settings</a>. For LAN devices, leave <strong>Use custom DNS servers</strong> off on the <a href="#net-lan">LAN</a> page.</p>
+</article>
+</section>
+
+<section id="sys">
+<h2 class="section-title">System</h2>
+
+<article id="sys-settings">
+<h3>System Settings</h3>
+<p class="where">System &rsaquo; Settings</p>
+<p>The router's name, its identity numbers, and where its internet comes in.</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Setting</th><th>What to know</th></tr></thead>
+<tbody>
+<tr><td><strong>Hostname</strong></td><td>1 to 30 letters, digits or hyphens. Works at once. Leave it blank to keep the current name.</td></tr>
+<tr><td><strong>Hardware Serial Number</strong></td><td>4 to 32 letters, digits or hyphens.</td></tr>
+<tr><td><strong>System MAC Address</strong></td><td>It is saved, but not applied to the running router. Plan a reboot.</td></tr>
+<tr><td><strong>Auto PON Mode Detection</strong></td><td>On: the router finds the fiber type by itself. Off: you choose the <strong>PON Mode</strong>.</td></tr>
+<tr><td><strong>PON Mode</strong></td><td><strong>GPON</strong>, <strong>EPON</strong> or <strong>Fiber Ethernet (SFP)</strong> for fiber, <strong>RJ45 Ethernet</strong> for internet from another modem by cable.</td></tr>
+<tr><td><strong>Ethernet WAN Port</strong></td><td>Only with <strong>RJ45 Ethernet</strong>. LAN 1 to 4 on the PGN6401V, LAN 1 or 2 on the M2-2050-G40.</td></tr>
+</tbody></table></div>
+<p>The router reboots by itself after <strong>Apply</strong> if the PON mode or the WAN port changed, or if you turned detection on. Other changes do not reboot it.</p>
+<div class="note warn">The port you choose as WAN stops working as a LAN port. Do not choose the port your computer, access point or coin slot uses. If you turn detection on while in <strong>RJ45 Ethernet</strong> mode, the router goes back to fiber.</div>
+</article>
+
+<article id="sys-timezone">
+<h3>Timezone</h3>
+<p class="where">System &rsaquo; Timezone (PGN6401V only)</p>
+<p>Choose your <strong>Region</strong> and press <strong>Apply</strong>. For the Philippines, choose <strong>Philippines (UTC+8)</strong>. It works at once, without a reboot, and stays after a reboot.</p>
+<p>The time matters: it decides when a new day starts for <a href="#hs-income">Income</a> and when a scheduled reboot runs. TMWI sets the clock from the internet only while the hotspot is running.</p>
+<p>The M2-2050-G40 has no such page, and TMWI does not change its time zone. To see its time, look at <strong>Device time</strong> on the <a href="#sys-reboot">Reboot</a> page.</p>
+</article>
+
+<article id="sys-accounts">
+<h3>Accounts</h3>
+<p class="where">System &rsaquo; Accounts</p>
+<p>Change the username and password of this interface. You must type your <strong>Current Password</strong> for every change. A new password has 4 to 32 characters and no spaces. Leave <strong>New Password</strong> blank to change only the username.</p>
+<p>If the <a href="#net-home">Home</a> page warns that the password is still the factory default, change it now: anyone who can reach the router can log in.</p>
+<ul>
+<li>After 5 wrong passwords, login is blocked for 60 seconds, for everyone, also for you.</li>
+<li>A login ends after 10 minutes without use. An open page keeps it alive.</li>
+<li>Browsers that are already logged in stay logged in after you change the password. Press <strong>Logout</strong> on shared devices.</li>
+</ul>
+</article>
+
+<article id="sys-gpon">
+<h3>GPON Settings</h3>
+<p class="where">System &rsaquo; GPON Settings (only in GPON mode)</p>
+<p>The numbers your provider uses to recognize your fiber line. Get them from your provider or your old modem.</p>
+<ul>
+<li><strong>GPON Serial Number</strong>: 4 letters, then 8 characters from 0&ndash;9 and A&ndash;F.</li>
+<li><strong>LOID</strong> and <strong>LOID Password</strong>: only if your provider gave you them.</li>
+<li><strong>PLOAM Password</strong>: only 0&ndash;9 and A&ndash;F. It can be blank.</li>
+</ul>
+<p><strong>Apply</strong> restarts the fiber connection, so the internet stops for a moment. No reboot.</p>
+<div class="note warn">With wrong values your provider can refuse the line and you have no internet. Write down the old values first.</div>
+</article>
+
+<article id="sys-omci">
+<h3>OMCI Settings</h3>
+<p class="where">System &rsaquo; OMCI Settings (only in GPON mode)</p>
+<p>What the router tells the provider's equipment about itself. Leave this page alone if your internet works. Wrong values can cut your fiber line. Write down the old ones and change one thing at a time. <strong>Apply</strong> can interrupt the internet for a short while. If you change only <strong>Debug level</strong>, nothing restarts. Grey settings do not exist in your firmware.</p>
+</article>
+
+<article id="sys-epon">
+<h3>EPON Settings</h3>
+<p class="where">System &rsaquo; EPON Settings (only in EPON mode)</p>
+<p>The same for EPON lines. <strong>LOID</strong> is required (up to 24 characters); <strong>LOID Password</strong> has up to 12. In the <strong>LLID MAC Mapping Table</strong>, <strong>Status</strong> shows if the line is registered with the provider. No reboot is needed.</p>
+</article>
+
+<article id="sys-tailscale">
+<h3>Tailscale</h3>
+<p class="where">System &rsaquo; Tailscale (after you install the module)</p>
+<p>A private network (VPN) to open this router from another place. You need a Tailscale account.</p>
+<ol>
+<li>Install <strong>Tailscale VPN</strong> in <a href="#sys-modules">Modules</a>.</li>
+<li>Open this page and turn the switch at the top on.</li>
+<li>Open the link under <strong>Finish setup</strong> and log in.</li>
+<li>To reach other devices behind the router, add their network under <strong>Add subnet route</strong> and press <strong>Save &amp; Apply</strong>. Then approve the route in the Tailscale admin console.</li>
+</ol>
+<p><strong>Advertise as exit node</strong> also needs approval there. While the switch is on, Tailscale also starts after a reboot. <strong>Log out</strong> disconnects the router until someone logs in again.</p>
+</article>
+
+<article id="sys-tr069">
+<h3>TR-069</h3>
+<p class="where">System &rsaquo; TR-069</p>
+<p>TR-069 lets a server, normally your provider's, manage the router from far away. Turn <strong>TR-069 daemon</strong> off if you do not want that. Your provider can then no longer change settings remotely.</p>
+<p>If you keep it on, the <strong>URL</strong> and login under <strong>ACS</strong> must come from your provider. <strong>Apply</strong> restarts only the TR-069 client. Customers are not disconnected.</p>
+</article>
+
+<article id="sys-mib">
+<h3>MIB Configuration</h3>
+<p class="where">System &rsaquo; MIB Configuration</p>
+<p>Backup and restore of the router's own settings, for example WiFi, internet and the admin login.</p>
+<ul>
+<li><strong>Current Configuration</strong>: the settings in use. This is the one to back up.</li>
+<li><strong>Hardware Configuration</strong>: the hardware settings of this router.</li>
+<li><strong>Default Configuration</strong>: for download only.</li>
+</ul>
+<p><strong>Upload</strong> replaces the file and reboots the router at once.</p>
+<p><strong>Copies kept on this router.</strong> The router keeps a copy before a change in WAN Profiles, before Quick Setup and before an upload. <strong>Restore</strong> puts it back and reboots. All router settings go back, also the WiFi names and passwords and the login password. The hotspot's customers, vouchers, income and rates stay. A restore can be undone: the settings it replaces are listed as <strong>Before the last upload or restore</strong>. Only the newest copy of each kind is kept, so also download one now and then.</p>
+<div class="note warn">Upload only a file from this same router. The page checks only that it looks like a configuration file, not that it is for your model. A damaged file can stop the router from starting correctly. The files can contain passwords: do not share them.</div>
+<p>There is no single backup for everything. The hotspot's data is not in these files:</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>What</th><th>Where to back it up</th></tr></thead>
+<tbody>
+<tr><td>Customers: time, data and saved coins</td><td>Hotspot &rsaquo; Sessions, <strong>...</strong> menu: <strong>Export</strong> and <strong>Import</strong></td></tr>
+<tr><td>Time and data rates</td><td>Hotspot &rsaquo; Internet Rates: <strong>Export</strong> and <strong>Import</strong></td></tr>
+<tr><td>Vouchers, income, Telegram settings</td><td>No export. Write down what you need.</td></tr>
+</tbody></table></div>
+</article>
+
+<article id="sys-reboot">
+<h3>Reboot</h3>
+<p class="where">System &rsaquo; Reboot</p>
+<p><strong>Reboot Now</strong> restarts the router. Everyone is disconnected for about a minute. Customers keep their time. By default their sessions are paused, so they must resume on the portal (<strong>Pause Active Users on Boot</strong> in <a href="#hs-controls">Controls</a>).</p>
+<p><strong>Auto-reboot Schedule</strong> has two types:</p>
+<ul>
+<li><strong>Uptime trigger</strong>: reboot after the router has been on for the time you set (at least 1 minute; the form suggests 7 days).</li>
+<li><strong>Time of day</strong>: reboot at a fixed time (the form suggests 04:00). With no day ticked, it runs every day. Check <strong>Device time</strong> first. It waits while the clock is not set (no internet since the start) and skips the first 10 minutes after a start. If your internet is often down, use the uptime trigger: it does not need the clock.</li>
+</ul>
+<div class="note warn">In TMWI 1.6.7 and older on the PGN6401V, and 1.6.4 and older on the M2-2050-G40, do not choose 08:00 or the minutes after it (with UTC+8). The clock starts there after every start, so the router can reboot again and again.</div>
+<p>Press <strong>Save Schedule</strong> to start it and <strong>Clear</strong> to stop it. Saving does not reboot the router.</p>
+</article>
+
+<article id="sys-services">
+<h3>Services</h3>
+<p class="where">Services (M2-2050-G40 only)</p>
+<p>Who can reach the router's own services, such as Telnet, FTP and SSH. WAN is the internet side, LAN is your own network.</p>
+<p>Choose <strong>Blocked</strong>, <strong>WAN only</strong>, <strong>LAN only</strong> or <strong>WAN + LAN</strong>, then press <strong>Save</strong> on that same row. It works at once and stays after a reboot. <strong>Blocked</strong> on SSH also stops the SSH service. Only SSH can get another port. TMWI itself uses port 8080, which is not in this list.</p>
+<div class="note warn">Do not choose <strong>WAN only</strong> or <strong>WAN + LAN</strong> unless you really need it. It lets people on the internet try to log in to your router. <a href="#sys-tailscale">Tailscale</a> is safer.</div>
+</article>
+
+<article id="sys-terminal">
+<h3>Terminal</h3>
+<p class="where">Terminal</p>
+<p>A command line on the router, in your browser. You do not need it for daily work. It closes when you log out.</p>
+<div class="note warn">Commands run at once, without a question first. Do not paste a command you do not understand.</div>
+</article>
+</section>
+
+<section id="sys-firmware">
+<h2 class="section-title">Firmware</h2>
+<p>This is the router's system software, not TMWI. For a new TMWI version, use <a href="#sys-update">Software Update</a>.</p>
+<p>The router has two places for firmware, slot 0 and slot 1. One is running; the other is a spare.</p>
+
+<article id="sys-bootpart">
+<h3>Boot Partitions</h3>
+<p class="where">Firmware &rsaquo; Boot Partitions</p>
+<p>Shows both slots and lets you choose which one starts. Changes work at the next reboot.</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><strong>Boot once &amp; keep</strong></td><td>Tries the slot at the next reboot. If it starts well, it becomes the default. If not, the next start uses the old default again. Best choice for new firmware.</td></tr>
+<tr><td><strong>Boot once</strong></td><td>Tries the slot one time. The reboot after that goes back to the default slot.</td></tr>
+<tr><td><strong>Make default</strong></td><td>Always starts this slot from now on, without a test.</td></tr>
+<tr><td><strong>Cancel trial boot</strong></td><td>Cancels a planned try before you reboot.</td></tr>
+</tbody></table></div>
+<div class="note warn"><strong>What can make the router unbootable:</strong> <strong>Make default</strong> on a slot whose firmware does not work. The page checks only that something was written there, not that it starts. Use it only for a slot that has already started well on this router.</div>
+<p><strong>Download firmware from a URL</strong> gets the file from an <code>https://</code> address. After that it works like Firmware Upload.</p>
+</article>
+
+<article id="sys-fwupload">
+<h3>Firmware Upload</h3>
+<p class="where">Firmware &rsaquo; Firmware Upload</p>
+<p>Writes a firmware <code>.tar</code> file (up to 64 MiB) to the spare slot.</p>
+<ol>
+<li>Choose the file and press <strong>Upload &amp; verify</strong>.</li>
+<li>Read the <strong>Firmware</strong> and <strong>Hardware version</strong> lines, and any yellow warning.</li>
+<li>Press <strong>Flash to slot</strong>. Do not cut the power.</li>
+<li>Press <strong>Go to Boot Partitions</strong>, then <strong>Boot once &amp; keep</strong>, then <strong>Reboot now</strong>.</li>
+</ol>
+<p><strong>What the page protects against:</strong></p>
+<ul>
+<li>The running slot and the default slot are never overwritten. If writing fails, the router can still start from the default slot.</li>
+<li>A damaged or incomplete file is refused.</li>
+<li>A file made for another hardware version is refused.</li>
+<li>After writing, the slot is read back and compared.</li>
+</ul>
+<p><strong>What it does not protect against:</strong> a file without a hardware version gets only a warning, and nothing checks that the firmware really starts or that it still starts TMWI. The old firmware in the spare slot is erased.</p>
+<p>If you see "No slot can be overwritten right now", a trial boot is planned, or the running slot is not the default one.</p>
+</article>
+</section>
+
+<section id="sys-tmwi">
+<h2 class="section-title">TMWI</h2>
+
+<article id="sys-dashboard">
+<h3>Dashboard Layout</h3>
+<p class="where">TMWI &rsaquo; Dashboard Layout</p>
+<p>Choose which cards the <a href="#net-home">Home</a> page shows and in what order. Drag them or use the arrows. Every change is saved by itself. <strong>Reset to Default</strong> asks no question and shows all cards again.</p>
+</article>
+
+<article id="sys-modules">
+<h3>Modules</h3>
+<p class="where">TMWI &rsaquo; Modules</p>
+<p>Install or remove two parts of TMWI: <strong>Hotspot / Piso-Wifi</strong> and <strong>Tailscale VPN</strong>. Installing needs internet.</p>
+<ul>
+<li><strong>Uninstall</strong> on the hotspot stops sales: the portal, the coin slots and the Hotspot menu go away. Customers, vouchers, income and settings stay on the router and come back when you install it again.</li>
+<li><strong>Automatic module updates</strong> is on by default. It checks at the 6-hour update check. An update of the hotspot waits while someone is inserting coins.</li>
+</ul>
+</article>
+
+<article id="sys-assistant">
+<h3>Assistant</h3>
+<p class="where">TMWI &rsaquo; Assistant</p>
+<p>A chat that answers questions about your router and can do small jobs. It uses Google's Gemini with your own key, and it is off by default.</p>
+<ol>
+<li>Get a key at <strong>aistudio.google.com/apikey</strong> and paste it in <strong>Google AI Studio API key</strong>.</li>
+<li>Press <strong>Save settings</strong> and turn the switch on.</li>
+<li>Open the chat with the <strong>Assistant</strong> button in the top bar.</li>
+</ol>
+<p>It can read sessions, income, WiFi devices, coin slots and the router's status. It can change only three things: add time, kick a customer (their time is kept) and create a voucher. You must press <strong>Approve</strong> for each change. Choose <strong>Read-only</strong> in the chat to block all changes.</p>
+<div class="note">Your messages and what the Assistant reads, such as income totals, go to Google.</div>
+</article>
+
+<article id="sys-telegram">
+<h3>Telegram</h3>
+<p class="where">TMWI &rsaquo; Telegram</p>
+<p>The router can send alerts and sales reports to Telegram, to Discord, or to both. A Telegram bot can also answer your commands.</p>
+
+<p><strong>Set up alerts</strong></p>
+<ol>
+<li>In Telegram, make a bot with <strong>@BotFather</strong>. Copy the token it gives you into <strong>Bot Token</strong>.</li>
+<li>Open a chat with your new bot and send it a message, or add it to your group. The bot must be allowed to write to you.</li>
+<li>Fill in <strong>Chat ID</strong>: your user ID, a group ID or a channel ID. The page cannot look it up for you. A user ID has only digits. A group ID starts with a minus sign.</li>
+<li>Turn on <strong>Telegram</strong> and <strong>Enable alerts</strong>.</li>
+<li>Press <strong>Send Test</strong>. It also saves the form. Look in Telegram: the page cannot tell you if the message arrived.</li>
+</ol>
+<div class="note warn">Keep the token secret. Anyone who has it controls your bot. The page shows it in plain text, so cover it in screenshots.</div>
+<p>For Discord, paste a <strong>Webhook URL</strong> from your Discord server settings.</p>
+
+<p><strong>Which alerts to send</strong></p>
+<p>There is a switch for each alert, for example <strong>New Sale</strong>, <strong>Session Expired</strong> or <strong>Daily Income Report</strong>. Only the alert about too many wrong voucher codes has no switch. <strong>Rapid pause/resume cooldown</strong> (30 seconds by default) stops repeated alerts from the same device.</p>
+<p>An income report comes when the day, month or year has ended, and only if there were sales. If the internet is down, alerts wait on the router and are sent later.</p>
+
+<p><strong>Change the text of an alert or report</strong></p>
+<ol>
+<li>Under <strong>Message Templates</strong>, choose the <strong>Event</strong>, for example <strong>Daily Income Report</strong>.</li>
+<li>Edit the text. Tap a button above it to insert a variable. The <strong>Preview</strong> uses example values.</li>
+<li>Press <strong>Save All</strong>.</li>
+</ol>
+<p>The router replaces each variable with the real value. Keep both stars. An empty text means the default text. Quotation marks, <code>$</code> and backslashes are removed when you save.</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Variable</th><th>Meaning</th><th>Works in</th></tr></thead>
+<tbody>
+<tr><td><code>*currency*</code></td><td>Your currency symbol (peso sign unless you changed it)</td><td data-h="Works in">All texts</td></tr>
+<tr><td><code>*estmonthlyamt*</code></td><td>Estimated sales of this month (see below)</td><td data-h="Works in">All texts</td></tr>
+<tr><td><code>*ramusage*</code></td><td>Memory in use, with "MB"</td><td data-h="Works in">All texts</td></tr>
+<tr><td><code>*cpuusage*</code></td><td>Processor load, with "%"</td><td data-h="Works in">All texts</td></tr>
+<tr><td><code>*label*</code></td><td>The day, month or year of the report</td><td data-h="Works in">Income reports</td></tr>
+<tr><td><code>*amount*</code></td><td>Sales in that period</td><td data-h="Works in">Income reports</td></tr>
+<tr><td><code>*insertcoinamt*</code></td><td>Amount of this sale, or the coins inserted</td><td data-h="Works in">New Sale, Coins Inserted</td></tr>
+<tr><td><code>*nodemcu*</code></td><td>Name of the coin slot</td><td data-h="Works in">New Sale, Coins Inserted</td></tr>
+<tr><td><code>*dailyamt*</code> <code>*monthlyamt*</code> <code>*yearlyamt*</code></td><td>Sales so far today, this month, this year</td><td data-h="Works in">New Sale</td></tr>
+<tr><td><code>*date*</code></td><td>Date and time of the sale</td><td data-h="Works in">New Sale</td></tr>
+<tr><td><code>*mac*</code></td><td>The customer's device address</td><td data-h="Works in">All except reports and test</td></tr>
+<tr><td><code>*activeusrcount*</code></td><td>Customers online now</td><td data-h="Works in">New Sale; session expired, paused, resumed</td></tr>
+<tr><td><code>*addedtime*</code> <code>*addeddata*</code></td><td>Time or data just added</td><td data-h="Works in">New Sale, Voucher Redeemed</td></tr>
+<tr><td><code>*remainingtime*</code> <code>*remainingdata*</code></td><td>Time or data left</td><td data-h="Works in">New Sale, Voucher Redeemed, paused, resumed</td></tr>
+<tr><td><code>*totaltime*</code> <code>*totaldata*</code></td><td>All time or data of this customer, used and left</td><td data-h="Works in">Same; <code>*totaldata*</code> also in Data: Session Expired</td></tr>
+<tr><td><code>*voucher*</code></td><td>The voucher code</td><td data-h="Works in">Voucher Redeemed</td></tr>
+<tr><td><code>*reason*</code></td><td>"Automatically" or "Manually"</td><td data-h="Works in">Session Paused</td></tr>
+<tr><td><code>*strikes*</code> <code>*strikemax*</code></td><td>Failed tries, and how many are allowed</td><td data-h="Works in">Anti-Troll Suspension, Voucher Suspension</td></tr>
+<tr><td><code>*cooldownmins*</code></td><td>Minutes the device is suspended</td><td data-h="Works in">Anti-Troll Suspension, Voucher Suspension</td></tr>
+</tbody></table></div>
+<p>Use the data variables only in the events that start with <strong>Data:</strong>, and the time variables in the others.</p>
+
+<p><strong>How the estimated monthly sales are calculated</strong></p>
+<p>Sales so far + (average sales per day so far &times; days left in the month), rounded to a whole number.</p>
+<ul>
+<li>Example: 3,000 in sales after exactly 10 days of a 30-day month. The average is 300 per day and 20 days are left: 3,000 + 6,000 = 9,000.</li>
+<li>Days are counted from the 1st, or from the moment the monthly counter first started or was reset this month. Hours count as parts of a day.</li>
+<li>In the first 24 hours the router counts one full day, so the estimate is not too high.</li>
+<li>In the monthly report, and in the daily report of the last day of a month, it is the real total of that month.</li>
+<li>While the clock is not yet right, it can be only the sales so far. Without the hotspot module it is <code>-</code>.</li>
+</ul>
+<p>To add it to a report, put this line in the text: <code>Estimated this month: *currency**estmonthlyamt*</code></p>
+
+<p><strong>Bot commands</strong></p>
+<p>Turn on <strong>Enable Commands</strong>. The bot then also starts after a reboot. It does not need <strong>Enable alerts</strong>.</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Command</th><th>What it does</th><th>Without the hotspot module</th></tr></thead>
+<tbody>
+<tr><td><code>/status</code></td><td>Shows how long the router has been on, and its load</td><td data-h="Without the hotspot module">Works</td></tr>
+<tr><td><code>/reboot</code></td><td>Reboots the router at once, without asking</td><td data-h="Without the hotspot module">Works</td></tr>
+<tr><td><code>/hotspotstats</code></td><td>Hotspot status, sessions and income</td><td data-h="Without the hotspot module">No</td></tr>
+<tr><td><code>/activeusers</code></td><td>Customers online and what they have left</td><td data-h="Without the hotspot module">No</td></tr>
+<tr><td><code>/users</code></td><td>Online and paused customers</td><td data-h="Without the hotspot module">No</td></tr>
+<tr><td><code>/kick &lt;mac&gt;</code></td><td>Pauses a customer; the balance is kept</td><td data-h="Without the hotspot module">No</td></tr>
+<tr><td><code>/addtime &lt;mac&gt; &lt;minutes&gt;</code></td><td>Adds time; an unknown device gets a new session</td><td data-h="Without the hotspot module">No</td></tr>
+<tr><td><code>/removetime &lt;mac&gt; &lt;minutes&gt;</code></td><td>Removes time, but always leaves at least 1 minute</td><td data-h="Without the hotspot module">No</td></tr>
+</tbody></table></div>
+<p>Without the module, the last six answer that it is not installed. Update alerts and <strong>Send Test</strong> still work, and your hotspot alert settings are kept.</p>
+<div class="note"><strong>The bot says "Unauthorized user"?</strong> It obeys only the <strong>Chat ID</strong> of a person (digits only). With a group or channel ID, alerts work but nobody can give commands, unless a list of allowed users was set by hand on the router.</div>
+<p>After you save a new token, Chat ID, command switch or a text in <strong>Bot Command Responses</strong>, the bot restarts by itself. Those replies have their own variables, shown as buttons there.</p>
+</article>
+
+<article id="sys-update">
+<h3>Software Update</h3>
+<p class="where">TMWI &rsaquo; Software Update</p>
+<p>Updates TMWI over the internet. It does not touch the router's firmware. To install or remove TMWI, see <a href="index.html">the main page</a>.</p>
+<ol>
+<li>Press <strong>Check for updates</strong>.</li>
+<li>If there is a new version, press <strong>Update now</strong> and wait. Do not cut the power.</li>
+</ol>
+<p>The portal and this interface restart for a short time, so choose a quiet hour. If a customer is inserting coins, the update waits for up to 5 minutes. The router itself does not reboot. If this interface does not answer after the update, the old version is put back by itself. Coin slots with older software are updated too (see <a href="#hs-nodemcus">NodeMCUs</a>).</p>
+<ul>
+<li><strong>Automatic updates</strong> is on by default. The router checks about 15 minutes after it starts and then every 6 hours, and installs what it finds. Turn it off if you want to choose the time. You then get one alert per new version, if alerts are set up.</li>
+<li><strong>Skip certificate check</strong> (under <strong>More</strong>): leave it off. If updates fail with a certificate error, correct the clock first.</li>
+<li><strong>Roll back to previous version</strong> returns to the version before the last update. Turn <strong>Automatic updates</strong> off first, or the router installs the new version again at the next check.</li>
+</ul>
+<p><strong>What stays after an update:</strong> customers, vouchers, income, rates, hotspot settings, portal pictures and sounds, the dashboard layout, Telegram and Assistant settings, the reboot schedule and the time zone. WiFi, internet and login settings are not touched.</p>
+<p><strong>What does not stay:</strong> changes you made by hand to TMWI's own files.</p>
+<p>Problems afterwards? See <a href="support.html">Support</a>.</p>
+</article>
+</section>
+
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <div class="container">
+        lmepisowifi &middot; AGPLv3 &middot;
+        <a href="https://github.com/lmepisowifi/tmwipgn6401v" target="_blank" rel="noopener">Source</a>
+        <div class="mt-2">Not affiliated with, endorsed by, or sponsored by Realtek, Prolink or YOTC. All trademarks belong to their respective owners.</div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function () {
+    var q = document.getElementById('docs-q'), toc = document.getElementById('docs-toc'), btn = document.getElementById('docs-toc-btn');
+    var count = document.getElementById('docs-count'), body = document.getElementById('docs-body');
+    var arts = Array.prototype.slice.call(body.querySelectorAll('article')), secs = Array.prototype.slice.call(body.querySelectorAll('section'));
+    var text = arts.map(function (a) { return a.textContent.toLowerCase(); });
+    var links = {};
+    toc.querySelectorAll('a').forEach(function (a) { links[a.hash.slice(1)] = a; });
+
+    var tools = document.querySelector('.docs-tools');
+    function place() {   // phones: the list hangs under the search bar
+        var y = Math.max(tools.getBoundingClientRect().bottom + 6, 46);
+        toc.style.top = btn.offsetParent ? y + 'px' : '';
+        toc.style.maxHeight = btn.offsetParent ? 'calc(100vh - ' + (y + 12) + 'px)' : '';
+    }
+    function openToc(on) { toc.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); place(); }
+    window.addEventListener('resize', place);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') openToc(false); });
+    btn.addEventListener('click', function () { openToc(!toc.classList.contains('open')); });
+
+    // Every word must be in the article
+    function search() {
+        var words = q.value.toLowerCase().split(/\s+/).filter(Boolean), n = 0;
+        arts.forEach(function (a, i) {
+            var hit = words.every(function (w) { return text[i].indexOf(w) >= 0; });
+            a.hidden = !hit; if (hit) n++;
+            if (links[a.id]) links[a.id].hidden = !hit;
+        });
+        secs.forEach(function (s) {
+            var any = !words.length || s.querySelector('article:not([hidden])');
+            s.hidden = !any;
+            if (links[s.id]) links[s.id].parentNode.hidden = !any;
+        });
+        count.textContent = !words.length ? '' : n ? n + (n === 1 ? ' topic found' : ' topics found') : 'Nothing found. Try another word, or look in Support & FAQ.';
+    }
+    q.addEventListener('input', function () {
+        search();
+        var top = body.getBoundingClientRect().top;
+        if (q.value && top < 0) window.scrollTo({ top: window.scrollY + top - 160, behavior: 'instant' });
+    });
+
+    // A link to a topic that the search hides shows everything again
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest('a[href^="#"]');
+        if (!a || a.hash.length < 2) return;
+        var t = document.getElementById(a.hash.slice(1));
+        if (t && body.contains(t) && !t.getClientRects().length) { q.value = ''; search(); }
+        openToc(false);
+    });
+
+    // Mark the topic on screen in the contents list
+    var now = null, wait = false;
+    function mark() {
+        wait = false;
+        if (toc.classList.contains('open')) place();
+        var cur = null;
+        arts.forEach(function (a) { if (!a.hidden && a.getBoundingClientRect().top < 170) cur = a; });
+        if (cur === now) return;
+        if (now && links[now.id]) links[now.id].classList.remove('active');
+        now = cur;
+        if (!now || !links[now.id]) return;
+        links[now.id].classList.add('active');
+        var l = links[now.id].getBoundingClientRect(), b = toc.getBoundingClientRect();
+        if (l.top < b.top || l.bottom > b.bottom) toc.scrollTop += l.top - b.top - b.height / 2;
+    }
+    window.addEventListener('scroll', function () { if (!wait) { wait = true; requestAnimationFrame(mark); } }, { passive: true });
+    mark();
+})();
+</script>
+</body>
+</html>

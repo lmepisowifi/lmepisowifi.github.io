@@ -31,6 +31,11 @@
             { label: 'All tutorials', href: 'tutorials/index.html' },
             { label: 'Change PGN6401V GPON SN', href: 'tutorials/pgn6401v-gpon-sn.html' }
         ] },
+        { label: 'Docs', items: [
+            { label: 'All pages', href: 'docs.html' },
+            { label: 'Hotspot setup', href: 'docs.html#hs-start' },
+            { label: 'Telegram', href: 'docs.html#sys-telegram' }
+        ] },
         { label: 'Support &amp; FAQ', href: 'support.html' },
         { label: 'NodeMCU', note: 'USB', href: 'nodemcu.html' },
         'divider',

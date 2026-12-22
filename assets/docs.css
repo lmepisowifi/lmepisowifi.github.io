@@ -1,0 +1,75 @@
+/*
+ * Derived from the lmepisowifi www2 theme — https://github.com/lmepisowifi/tmwipgn6401v
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * Copyright (C) 2026 The lmepisowifi Project — see AUTHORS
+ */
+
+/* ================= docs.html ================= */
+.docs-page { max-width: 1140px; margin-top: -48px; position: relative; }
+.docs-tools {
+    position: sticky; top: 46px; z-index: 1020;
+    background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px;
+    padding: 10px; display: flex; gap: 8px; align-items: center;
+}
+.docs-tools .form-control {
+    background-color: var(--bg-input); border-color: var(--border-color); color: var(--text-primary);
+    font-size: 16px; border-radius: 4px; min-width: 0;
+}
+.docs-tools .form-control::placeholder { color: var(--text-secondary); }
+#docs-toc-btn { white-space: nowrap; }
+#docs-count { font-size: 13px; color: var(--text-secondary); margin: 14px 0 0; }
+#docs-count:empty { display: none; }
+
+.docs-toc { font-size: 14px; }
+.docs-toc strong { display: block; margin: 14px 0 4px; font-size: 13px; color: var(--text-secondary); }
+.docs-toc strong:first-child { margin-top: 0; }
+.docs-toc strong a { color: inherit; }
+.docs-toc a { display: block; padding: 5px 10px; border-radius: 4px; color: var(--text-primary); text-decoration: none; }
+.docs-toc strong a { padding: 5px 0; }
+.docs-toc a:hover { background: var(--bg-surface-hover); }
+.docs-toc a.active { background: var(--bg-surface-hover); color: #ffb74d; }
+
+.docs-body { font-size: 15px; line-height: 1.65; min-width: 0; }
+.docs-body section[id], .docs-body article[id] { scroll-margin-top: 116px; }
+.docs-body h2.section-title { margin: 40px 0 10px; }
+.docs-body section:first-child h2.section-title { margin-top: 24px; }
+.docs-body article {
+    background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px;
+    padding: 18px; margin-bottom: 14px; overflow-wrap: break-word;
+}
+.docs-body h3 { font-size: 1.1rem; margin: 0; color: #fff; }
+.docs-body h4 { font-size: 1rem; margin: 20px 0 6px; color: #fff; }
+.docs-body .where { font-size: 13px; color: var(--text-secondary); margin: 2px 0 12px; }
+.docs-body article > :last-child, .docs-body .note > :last-child { margin-bottom: 0; }
+.docs-body li { margin-bottom: 5px; }
+.docs-body ul, .docs-body ol { padding-left: 1.4rem; }
+.docs-body code { color: #ffb74d; font-size: .9em; }
+.docs-body .note {
+    border: 1px solid var(--border-color); background: var(--bg-surface-hover);
+    border-radius: 6px; padding: 10px 14px; margin: 0 0 1rem; font-size: 14px;
+}
+.docs-body .note.warn { border-color: rgba(255, 152, 0, .55); }
+.docs-body .table-responsive { border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 1rem; }
+.docs-body .table { font-size: 14px; }
+.docs-body .table tr:last-child td { border-bottom: 0; }
+
+@media (min-width: 992px) {
+    .docs-grid { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 28px; align-items: start; }
+    .docs-toc { position: sticky; top: 118px; max-height: calc(100vh - 134px); overflow-y: auto; margin-top: 28px; }
+    #docs-toc-btn { display: none; }
+}
+@media (max-width: 991.98px) {
+    /* Opens over the text, right under the search bar (docs.html sets top and max-height) */
+    .docs-toc { display: none; position: fixed; left: 12px; right: 12px; z-index: 1019; overflow-y: auto; overscroll-behavior: contain; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; padding: 14px; box-shadow: 0 8px 24px var(--shadow-lg); }
+    .docs-toc.open { display: block; }
+    .docs-toc a { padding: 9px 10px; }
+}
+/* style.css stacks the device table on phones ("Chipset: ..."); the tables here get their own form */
+@media (max-width: 575.98px) {
+    .docs-body article { padding: 14px; }
+    .docs-body .table tr { display: block; }
+    .docs-body .table td { display: block; color: var(--text-secondary); font-size: 14px; margin: 0; justify-self: auto; }
+    .docs-body .table td:nth-child(1) { color: #fff; }
+    .docs-body .table td:nth-child(2)::before { content: none; }
+    .docs-body .table td[data-h]::before { content: attr(data-h) ": "; color: var(--text-primary); }
+}
