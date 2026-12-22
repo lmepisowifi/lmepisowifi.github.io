@@ -317,6 +317,7 @@
         $('nm-setup-note').hidden = i.mode !== 'setup';
     }
     function fillForm(c) {
+        $('nm-nets').hidden = true;
         FIELDS.forEach(function (k) { $('nm-f-' + k).value = c[k]; });
     }
     async function refresh(loadCfg) {
@@ -395,14 +396,10 @@
             var seen = {}, nets = r.nets.filter(function (n) { return n.ssid && !seen[n.ssid] && (seen[n.ssid] = 1); })
                 .sort(function (a, b) { return b.rssi - a.rssi; });
             var box = $('nm-nets'); box.textContent = '';
-            nets.forEach(function (n) {
-                var b = document.createElement('button');
-                b.type = 'button'; b.className = 'btn btn-outline-secondary btn-sm';
-                b.textContent = n.ssid + ' (' + n.rssi + ' dBm' + (n.enc ? '' : ', open') + ')';
-                b.addEventListener('click', function () { $('nm-f-ssid').value = n.ssid; });
-                box.appendChild(b);
-            });
-            msg(nets.length ? 'Found ' + nets.length + ' network' + (nets.length === 1 ? '' : 's') + '. Tap one to use it.' : 'No networks found.', nets.length ? 'ok' : 'err');
+            box.add(new Option('Choose a network\u2026 (' + nets.length + ' found)', ''));
+            nets.forEach(function (n) { box.add(new Option(n.ssid + (n.enc ? '' : ' (open)') + ', ' + n.rssi + ' dBm', n.ssid)); });
+            box.hidden = !nets.length;
+            msg(nets.length ? '' : 'No networks found.', 'err');
         } catch (e) { msg(e.message, 'err'); }
         finally { busy(false); }
     }
@@ -550,6 +547,7 @@
     $('nm-save').addEventListener('click', onSave);
     $('nm-read').addEventListener('click', function () { msg(''); busy(true); refresh(true).then(function () { busy(false); }); });
     $('nm-scan').addEventListener('click', onScan);
+    $('nm-nets').addEventListener('change', function () { if (this.value) $('nm-f-ssid').value = this.value; });
     $('nm-reboot').addEventListener('click', onReboot);
     $('nm-factory').addEventListener('click', onFactory);
     $('nm-raw-send').addEventListener('click', onRaw);
