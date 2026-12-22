@@ -19,13 +19,19 @@
 //   → Reboots and connects to your hotspot network as STA
 //
 // FACTORY RESET (hardware):
-//   → Wire a momentary button between D1 (GPIO5) and GND
-//   → Hold it during power-on for 3+ seconds
+//   → Connect D5 (GPIO14) to the G pin right next to it, e.g. with the tip of
+//     a screwdriver (or D1 (GPIO5) to GND with a button or a wire, as before)
+//   → Power on, or press RST, and hold it for 3+ seconds: the blue LED is on
+//   → Let go when the LED blinks quickly: the saved settings are wiped
 //
 // FACTORY RESET (software, no extra hardware):
 //   → From the portal machine, curl or wget:
 //      http://<nodemcu-ip>:8080/reset
 //   → Only accepts connections from PORTAL_IP (set in config)
+//
+// SETUP OVER USB (no WiFi needed):
+//   → The NodeMCU page of https://lmepisowifi.github.io (Chrome / Edge), or type
+//     @HELP in a serial monitor at 115200 baud. See "USB SERIAL MANAGER" below.
 
 
 #include <ESP8266WiFi.h>
@@ -40,6 +46,8 @@
 const int COIN_PIN        = D6;  // GPIO12  pulse input from coin acceptor
 const int COIN_ENABLE_PIN = D7;  // GPIO13  inhibit line
 const int RESET_PIN       = D1;  // GPIO5   external button to GND → hold 3s on boot
+const int RESET_PIN_2     = D5;  // GPIO14  same, next to a G pin: a screwdriver tip bridges the two
+const int STATUS_LED_PIN  = D4;  // GPIO2   on-board blue LED, LOW = on
 
 // Most PH coin acceptors: HIGH=accept, LOW=block. Flip if yours is inverted.
 const int COIN_ENABLE_ACTIVE = HIGH;
@@ -52,13 +60,14 @@ const int COIN_ENABLE_ACTIVE = HIGH;
 #define DEFAULT_TIMEOUT     30    // coin session seconds
 #define DEFAULT_CPU_FREQ_MHZ 80   // 80 (stock, most stable) or 160 (faster, more heat/power)
 #define CONFIG_PATH         "/cfg.txt"
+#define CONFIG_TMP_PATH     "/cfg.tmp"   // written then renamed over CONFIG_PATH (atomic)
 #define AP_SSID             "PisoWifi-Setup"
 
 // Firmware version — bump ONLY when THIS sketch actually changes. The portal's
 // ota.sh compares it against the release manifest's nodemcu_version and pushes a
 // self-flash ONLY when they differ, so a portal-only update (www2/hotspot files)
 // never needlessly reflashes the coin slot.
-#define FW_VERSION          "1.3.4"
+#define FW_VERSION          "1.4.0"
 // No AP password — open so owner can connect immediately on first setup
 
 // ── CONFIG STRUCT ─────────────────────────────────────────────────────
@@ -98,7 +107,7 @@ IPAddress        portalIPAddr;
 
 // ── COIN SESSION STATE ────────────────────────────────────────────────
 volatile int           coinPesos        = 0;
-bool                   sessionActive    = false;
+volatile bool                   sessionActive    = false;
 volatile bool          finalizing       = false;  // True when waiting for pulses to settle
 char                   activeSid[17]    = "";      // sid is always exactly 16 chars (validated
                                                      // in handle_coin_start) + NUL. Was a String;
@@ -152,9 +161,28 @@ volatile bool          pulseInProgress = false;
 // --- NEW VARIABLES FOR AUTO-DETECT ---
 volatile unsigned long lastEdgeMs = 0;
 volatile int           activeState = LOW; // Assumes NO by default
-bool   pendingResult  = false;
-char   pendingBody[96] = "";   // "sid="+16 + "&amount="+~10digits + "&sig="+32, +headroom
-int    pendingRetries = 0;
+// ── UNDELIVERED-RESULT QUEUE ───────────────────────────────────────────
+// Replaces the old single pendingBody/pendingRetries slot. That slot (a) was
+// overwritten if a second session ended before the first result was delivered,
+// (b) burned its 10 retries while WiFi was down (post_result() returned early
+// but the counter still ticked), and (c) was ignored by every reboot path.
+// Results now queue (oldest first); only REAL attempts count; reboot/update/
+// setfreq wait for the queue to drain (bounded by RESULT_MAX_AGE_MS).
+#define RESULT_QUEUE_LEN     4
+#define RESULT_NORMAL_TRIES  3      // normal end-of-session POSTs before falling back to the signed recovery grant
+#define RESULT_FAST_TRIES    6      // retry every 5 s for this many real attempts, then every 20 s
+const unsigned long RESULT_MAX_AGE_MS = 10UL * 60UL * 1000UL;
+struct PendingResult {
+    char          body[96];          // "sid="+16 + "&amount="+~10 + "&sig="+32
+    char          recoverBody[128];  // signed recovery grant (see endSession); "" when not applicable
+    uint8_t       tries;             // real delivery attempts so far
+    bool          coins;             // the session ended with coins in it (finalAmount > 0): worth retrying a refusal that can clear
+    unsigned long queuedMs;
+};
+PendingResult resultQ[RESULT_QUEUE_LEN];
+uint8_t       resultQCount    = 0;
+unsigned long lastResultTryMs = 0;
+char          activeMac[18]   = "";  // client MAC from /start (shape-checked) — only used to sign a recovery grant
 
 // One-time, short-lived nonce backing the signed /reset flow (see coin.sh).
 String        resetNonce    = "";
@@ -264,19 +292,15 @@ String dbgMask(const char* s) {
 // PSK. Any invisible passenger — a trailing 0x20 (space), 0x0D (CR), 0x0A
 // (newline), 0xC2A0 (non-breaking space) or a smart-quote — shows up here as an
 // extra/unexpected byte even though the PSK "looks" correct on screen.
+// Helps spot invisible-character PSK problems WITHOUT printing the key. It used
+// to dump the whole PSK in hex on every boot — readable by anyone with the
+// USB/serial header.
 void dbgHexPsk() {
 #if DEBUG_SERIAL
-    size_t n = strlen(cfg.psk);
-    Serial.printf("[PSK] stored length = %u byte(s)\n", n);
-    Serial.print("[PSK] hex =");
-    for (size_t i = 0; i < n; i++) Serial.printf(" %02X", (uint8_t)cfg.psk[i]);
-    Serial.println();
-    // Flag the usual invisible offenders explicitly.
-    if (n > 0) {
-        uint8_t last = (uint8_t)cfg.psk[n - 1];
-        if (last == 0x20 || last == 0x0D || last == 0x0A)
-            Serial.printf("[PSK] WARNING: trailing byte 0x%02X (whitespace/CR/LF) — likely bad!\n", last);
-    }
+    size_t n = strlen(cfg.psk), odd = 0;
+    for (size_t i = 0; i < n; i++) { uint8_t c = (uint8_t)cfg.psk[i]; if (c < 0x21 || c > 0x7E) odd++; }
+    Serial.printf("[PSK] stored length = %u byte(s), %u space/control byte(s)\n", (unsigned)n, (unsigned)odd);
+    if (odd) Serial.println("[PSK] WARNING: PSK contains spaces/control bytes - compare it with the portal's PSK carefully");
 #endif
 }
 
@@ -337,7 +361,6 @@ bool sig_ok_buf(const char* sig, const char* plain) {
         // (expected hash truncated) rather than a real bad signature.
         DBG("[SIG] LEN MISMATCH recv_len=%u exp_len=32\n", (unsigned)sigLen);
         DBG("[SIG]   recv=%s\n", sig);
-        DBG("[SIG]   exp =%s\n", expected);
         dbgHeap("sig_len_fail");
         return false;
     }
@@ -350,7 +373,6 @@ bool sig_ok_buf(const char* sig, const char* plain) {
         // SURVIVES a reboot: check the [BOOT] PSK line against the portal.
         DBG("[SIG] HASH MISMATCH — stored PSK likely differs from portal PSK\n");
         DBG("[SIG]   recv=%s\n", sig);
-        DBG("[SIG]   exp =%s\n", expected);
         DBG("[SIG]   psk =%s\n", dbgMask(cfg.psk).c_str());
     }
     return diff == 0;
@@ -434,10 +456,13 @@ void setConfigDefaults() {
 }
 
 // Returns true only if config exists and has a valid SSID
+static long clampOr(long v, long lo, long hi, long def) { return (v >= lo && v <= hi) ? v : def; }
+
 bool loadConfig() {
     if (!LittleFS.exists(CONFIG_PATH)) return false;
     File f = LittleFS.open(CONFIG_PATH, "r");
     if (!f) return false;
+    bool sawPsk = false;
 
     while (f.available()) {
         String line = f.readStringUntil('\n');
@@ -449,36 +474,50 @@ bool loadConfig() {
 
         if      (k == "SSID")    v.toCharArray(cfg.ssid,      sizeof(cfg.ssid));
         else if (k == "PASS")    v.toCharArray(cfg.pass,      sizeof(cfg.pass));
-        else if (k == "PSK")     v.toCharArray(cfg.psk,       sizeof(cfg.psk));
+        else if (k == "PSK")     { v.toCharArray(cfg.psk, sizeof(cfg.psk)); sawPsk = true; }
         else if (k == "IP")      v.toCharArray(cfg.portal_ip, sizeof(cfg.portal_ip));
-        else if (k == "PORT")    cfg.portal_port = (uint16_t)v.toInt();
-        else if (k == "COINVAL") cfg.coin_value  = (uint8_t)v.toInt();
-        else if (k == "TIMEOUT") cfg.timeout_sec = (uint8_t)v.toInt();
+        else if (k == "PORT")    cfg.portal_port = (uint16_t)clampOr(v.toInt(), 1, 65535, cfg.portal_port);
+        else if (k == "COINVAL") cfg.coin_value  = (uint8_t)clampOr(v.toInt(), 1, 255, cfg.coin_value);
+        else if (k == "TIMEOUT") cfg.timeout_sec = (uint8_t)clampOr(v.toInt(), 1, 255, cfg.timeout_sec);
         else if (k == "CPUFREQ") cfg.cpu_freq_mhz = (v.toInt() == 160) ? 160 : 80;
         // No "else" needed for a missing CPUFREQ key: setConfigDefaults() already
         // seeded cfg.cpu_freq_mhz before this runs, so a config saved by an older
         // firmware version (pre-CPUFREQ) just keeps loading fine at 80MHz.
     }
     f.close();
-    return strlen(cfg.ssid) > 0;
-}
-
-bool saveConfig() {
-    File f = LittleFS.open(CONFIG_PATH, "w");
-    if (!f) return false;
-    f.println("SSID="    + String(cfg.ssid));
-    f.println("PASS="    + String(cfg.pass));
-    f.println("PSK="     + String(cfg.psk));
-    f.println("IP="      + String(cfg.portal_ip));
-    f.println("PORT="    + String(cfg.portal_port));
-    f.println("COINVAL=" + String(cfg.coin_value));
-    f.println("TIMEOUT=" + String(cfg.timeout_sec));
-    f.println("CPUFREQ=" + String(cfg.cpu_freq_mhz));
-    f.close();
+    if (strlen(cfg.ssid) == 0) return false;
+    // A missing or blank PSK must NOT leave the compile-time DEFAULT_PSK (public,
+    // in the source) silently in force — that would accept forgeable signatures.
+    // Treat it as "not configured": the unit comes up in setup mode instead.
+    if (!sawPsk || strlen(cfg.psk) == 0) {
+        DBGLN("[BOOT] cfg has no PSK — refusing to run with the default; entering setup AP mode");
+        return false;
+    }
     return true;
 }
 
+bool saveConfig() {
+    // Build the whole file in RAM, write it in ONE call to a temp file, then
+    // rename it over /cfg.txt. LittleFS renames are atomic, so a power cut (the
+    // coin slot shares a brick with the unit) leaves either the old or the new
+    // config — never a truncated one that falls back to defaults.
+    char buf[512];
+    int n = snprintf(buf, sizeof(buf),
+        "SSID=%s\nPASS=%s\nPSK=%s\nIP=%s\nPORT=%u\nCOINVAL=%u\nTIMEOUT=%u\nCPUFREQ=%u\n",
+        cfg.ssid, cfg.pass, cfg.psk, cfg.portal_ip,
+        (unsigned)cfg.portal_port, (unsigned)cfg.coin_value,
+        (unsigned)cfg.timeout_sec, (unsigned)cfg.cpu_freq_mhz);
+    if (n <= 0 || n >= (int)sizeof(buf)) return false;
+    File f = LittleFS.open(CONFIG_TMP_PATH, "w");
+    if (!f) return false;
+    size_t wrote = f.write((const uint8_t*)buf, (size_t)n);
+    f.close();
+    if (wrote != (size_t)n) { LittleFS.remove(CONFIG_TMP_PATH); return false; }
+    return LittleFS.rename(CONFIG_TMP_PATH, CONFIG_PATH);
+}
+
 void wipeConfig() {
+    LittleFS.remove(CONFIG_TMP_PATH);
     LittleFS.remove(CONFIG_PATH);
 }
 // Coins are kept only in RAM (coinPesos). We no longer mirror the session to
@@ -698,14 +737,28 @@ void handle_save() {
         return;
     }
     if (ip.length() == 0) ip = DEFAULT_PORTAL_IP;
+    {
+        // An unparsable IP leaves portalIPAddr at 0.0.0.0, after which the WiFi
+        // watchdog sees the gateway as "wrong" forever and keeps re-associating.
+        IPAddress testIp;
+        if (ip.length() > 15 || !testIp.fromString(ip)) {
+            setupServer.send(200, "application/json", "{\"ok\":false,\"error\":\"Invalid portal IP\"}");
+            return;
+        }
+    }
+    if (psk == DEFAULT_PSK) {
+        setupServer.send(200, "application/json",
+            "{\"ok\":false,\"error\":\"Choose your own PSK - the example value is public\"}");
+        return;
+    }
 
     ssid.toCharArray(cfg.ssid,      sizeof(cfg.ssid));
     pass.toCharArray(cfg.pass,      sizeof(cfg.pass));
     psk.toCharArray(cfg.psk,        sizeof(cfg.psk));
     ip.toCharArray(cfg.portal_ip,   sizeof(cfg.portal_ip));
-    cfg.portal_port = port.toInt()    > 0 ? (uint16_t)port.toInt()    : DEFAULT_PORTAL_PORT;
-    cfg.coin_value  = coinval.toInt() > 0 ? (uint8_t)coinval.toInt()  : DEFAULT_COIN_VALUE;
-    cfg.timeout_sec = timeout.toInt() > 0 ? (uint8_t)timeout.toInt()  : DEFAULT_TIMEOUT;
+    cfg.portal_port = (uint16_t)clampOr(port.toInt(),    1, 65535, DEFAULT_PORTAL_PORT);
+    cfg.coin_value  = (uint8_t) clampOr(coinval.toInt(), 1, 255,   DEFAULT_COIN_VALUE);
+    cfg.timeout_sec = (uint8_t) clampOr(timeout.toInt(), 1, 255,   DEFAULT_TIMEOUT);
     cfg.cpu_freq_mhz = (cpufreq.toInt() == 160) ? 160 : 80;   // anything else (blank, garbage) → safe 80MHz default
 
     if (saveConfig()) {
@@ -740,32 +793,79 @@ void startSetupMode() {
 // NORMAL MODE — Coin slot + admin, server on port 8080
 // ══════════════════════════════════════════════════════════════════════
 
+// Drop the oldest queued result.
+static void resultQPop() {
+    if (resultQCount == 0) return;
+    for (uint8_t i = 1; i < resultQCount; i++) resultQ[i - 1] = resultQ[i];
+    resultQCount--;
+}
+
+// A refusal that no retry can turn into an "ok": the router rejected the REQUEST itself
+// (signature, shape of sid / amount / mac, a missing field), or, for a normal end-of-session
+// POST with no recovery grant behind it, the session is gone ("Session expired" / "Session not
+// found"; the recovery grant needs no session, so it never gets those). Every other error
+// coin_result.sh sends describes the MOMENT and can clear: "try_again" (a failed data grant;
+// the coins were put back), "MAC mismatch" (the ARP entry for this unit is not resolved yet or
+// is still the old unit's), "Forbidden" (this address is not in the node registry yet, e.g. just
+// after a DHCP save moved it), "POST required" / "Empty body" (a garbled request).
+static bool resultRefusalIsFinal(const String& resp) {
+    return resp.indexOf("Bad sig")         >= 0 || resp.indexOf("Invalid sid")     >= 0 ||
+           resp.indexOf("Invalid amount")  >= 0 || resp.indexOf("Invalid mac")     >= 0 ||
+           resp.indexOf("Missing params")  >= 0 || resp.indexOf("Session expired") >= 0 ||
+           resp.indexOf("Session not found") >= 0;
+}
+
+// One delivery attempt for the OLDEST queued result.
+// - No attempt (and nothing consumed) while WiFi is down.
+// - The first RESULT_NORMAL_TRIES go out as the normal end-of-session POST. The
+//   router only accepts that while the session is still live (about COIN_TIMEOUT+30 s
+//   after its last poll) and answers {"error":"Session expired"/"Session not found"}
+//   afterwards. After that (or on a refusal) we send the SAME coins as the signed
+//   recovery grant coin_result.sh already supports (md5(PSK:SID:AMOUNT:MAC:recover)) —
+//   it needs no live session and is idempotent via the router's .result file, so a
+//   result that was in fact delivered (reply lost) or already rescued is not paid twice.
+// - A refusal of the recovery grant (or of a normal POST when there is no grant to fall back
+//   to) drops the result only when it is final (resultRefusalIsFinal) or the session had no
+//   coins. Any other refusal keeps it queued: it is retried every 5 s for the first
+//   RESULT_FAST_TRIES real attempts and every 20 s after that, until RESULT_MAX_AGE_MS
+//   (loop()), the same patience as a router that does not answer.
 void post_result() {
+    if (resultQCount == 0) return;
     if (WiFi.status() != WL_CONNECTED) return;
+    PendingResult& r = resultQ[0];
+    bool useRecover = (r.recoverBody[0] != '\0') && (r.tries >= RESULT_NORMAL_TRIES);
+    const char* body = useRecover ? r.recoverBody : r.body;
+    if (r.tries < 255) r.tries++;
+    lastResultTryMs = millis();
+
     HTTPClient http;
     char url[64];
     snprintf(url, sizeof(url), "http://%s:%u/cgi-bin/coin_result.sh",
              cfg.portal_ip, cfg.portal_port);
     http.begin(wifiClient, url);
-    // Kept comfortably under the portal's own 2s wget timeout on /status
-    // (both the resume-check and each poll attempt) — this call blocks
-    // loop() (and therefore coinServer.handleClient()) for up to this long
-    // on every session finalize, so anything above ~2s risks the portal
-    // seeing "no response" from a unit that's simply busy reporting its
-    // own result. A failed attempt just falls back to the existing 5s/10x
-    // retry loop in loop(), so shortening this costs nothing on a healthy
-    // LAN and only bounds the worst case.
+    // Kept comfortably under the portal's own 2s wget timeout on /status: this
+    // call blocks loop() (and coinServer.handleClient()) for up to this long.
     http.setTimeout(1500);
     http.addHeader("Content-Type", "application/x-www-form-urlencoded");
-    // Post the fixed buffer directly by length — no String wrapper needed.
-    if (http.POST((uint8_t*)pendingBody, strlen(pendingBody)) > 0) {
-        if (http.getString().indexOf("\"ok\":true") >= 0) {
-            pendingResult  = false;
-            pendingBody[0] = '\0';
-            pendingRetries = 0;
-        }
+    bool delivered = false, refused = false, refusedFinal = false;
+    if (http.POST((uint8_t*)body, strlen(body)) > 0) {
+        String resp = http.getString();
+        if      (resp.indexOf("\"ok\":true") >= 0)                                  delivered = true;
+        else if (resp.indexOf("\"error\"") >= 0 || resp.indexOf("\"ok\":false") >= 0) { refused = true; refusedFinal = resultRefusalIsFinal(resp); }
     }
     http.end();
+
+    if (delivered) {
+        resultQPop();
+    } else if (refused) {
+        if (!useRecover && r.recoverBody[0] != '\0') {
+            r.tries = RESULT_NORMAL_TRIES;      // go straight to the recovery grant
+        } else if (refusedFinal || !r.coins) {
+            resultQPop();                       // the router will never take it, or there was nothing to protect
+        }
+        // else: the refusal can clear (see resultRefusalIsFinal). Keep the entry; tries was counted above, so
+        // loop() sends it again after 5 s (first RESULT_FAST_TRIES attempts) or 20 s, until RESULT_MAX_AGE_MS.
+    }
 }
 
 void endSession() {
@@ -778,14 +878,28 @@ void endSession() {
     int finalAmount = coinPesos;
     coinPesos = 0;
 
+    // Queue slot (drop the OLDEST if full — it is the least deliverable by now).
+    if (resultQCount >= RESULT_QUEUE_LEN) resultQPop();
+    PendingResult& e = resultQ[resultQCount];
+    memset(&e, 0, sizeof(e));
+    e.queuedMs = millis();
+    e.coins    = (finalAmount > 0);
+
     char plain[SIG_PLAIN_LEN], sig[33];
     snprintf(plain, sizeof(plain), "%s:%s:%d:end", cfg.psk, activeSid, finalAmount);
     md5_hex_buf(plain, sig);
-    snprintf(pendingBody, sizeof(pendingBody), "sid=%s&amount=%d&sig=%s",
-             activeSid, finalAmount, sig);
-    pendingRetries = 0;
-    pendingResult  = true;
+    snprintf(e.body, sizeof(e.body), "sid=%s&amount=%d&sig=%s", activeSid, finalAmount, sig);
+
+    // Recovery grant: only when there are coins to protect and we know whose they are.
+    if (finalAmount > 0 && activeMac[0] != '\0') {
+        snprintf(plain, sizeof(plain), "%s:%s:%d:%s:recover", cfg.psk, activeSid, finalAmount, activeMac);
+        md5_hex_buf(plain, sig);
+        snprintf(e.recoverBody, sizeof(e.recoverBody),
+                 "sid=%s&amount=%d&sig=%s&recover=1&mac=%s", activeSid, finalAmount, sig, activeMac);
+    }
+    resultQCount++;
     activeSid[0]   = '\0';
+    activeMac[0]   = '\0';
     lastSessionEndMs = millis();   // start the post-session grace clock for any queued reboot
     post_result();
 }
@@ -846,6 +960,7 @@ void serviceReboot() {
 
     // 2) A reboot is queued — but never cut off a paying customer.
     if (sessionActive || finalizing) return;                          // coins being inserted → wait
+    if (resultQCount > 0) return;   // a restart would lose an undelivered result (bounded by RESULT_MAX_AGE_MS)
     if ((millis() - lastSessionEndMs) < POST_SESSION_WAIT_MS) return; // grace minute not up, or a new session just started
 
     // Idle, grace minute elapsed, no new session → safe to reboot now.
@@ -853,6 +968,16 @@ void serviceReboot() {
     setCoinAcceptor(false);   // make sure the slot is blocked across the reboot
     delay(50);
     ESP.restart();
+}
+
+// sids are minted by coin.sh as 16 lowercase hex chars.
+static bool sidShapeOk(const String& s) {
+    if (s.length() != 16) return false;
+    for (size_t i = 0; i < 16; i++) {
+        char c = s[i];
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return false;
+    }
+    return true;
 }
 
 void handle_coin_start() {
@@ -868,6 +993,7 @@ void handle_coin_start() {
     String sid = coinServer.arg("sid");
     String sig = coinServer.arg("sig");
     String to  = coinServer.arg("timeout");
+    String mac = coinServer.arg("mac");   // client MAC from coin.sh; only used to sign a recovery grant
 
     DBG("[START] sid=%s sig=%s\n", sid.c_str(), sig.c_str());
     dbgHeap("start_req");
@@ -907,6 +1033,15 @@ sessionActive    = true;
     finalizing       = false;
     cancelRequested  = false;
     sid.toCharArray(activeSid, sizeof(activeSid));  // sid.length()==16, validated above
+    activeMac[0] = '\0';
+    if (mac.length() == 17) {              // same shape coin_result.sh requires: ^[0-9a-f:]{17}$
+        bool macOk = true;
+        for (size_t i = 0; i < 17; i++) {
+            char c = mac[i];
+            if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || c == ':')) { macOk = false; break; }
+        }
+        if (macOk) mac.toCharArray(activeMac, sizeof(activeMac));
+    }
     coinPesos        = 0;
     sessionStartMs   = millis();
     // Back-dated, not "now": onCoinPulse()'s 15ms debounce guard below
@@ -981,6 +1116,14 @@ void handle_coin_cancel() {
 void handle_coin_status() {
     String sid = coinServer.arg("sid");
     String sig = coinServer.arg("sig");
+
+    // The "unknown/finished sid" branch below signs whatever sid it is given
+    // WITHOUT checking a signature. Accept only the shape coin.sh really mints,
+    // so that branch can't be used as a signing oracle for attacker-chosen text.
+    if (!sidShapeOk(sid)) {
+        coinServer.send(400, "application/json", "{\"ok\":false,\"error\":\"bad_sid\"}");
+        return;
+    }
 
     if (sid != activeSid || !sessionActive) {
         // The portal's wget only ever reads a 2xx response body — a 404
@@ -1127,9 +1270,16 @@ void handle_set_wifi() {
     // Persist the new credentials now, but keep the current link up until we
     // ACK. The actual re-association is deferred to loop() so this response is
     // delivered and the portal can switch the AP over first.
+    char oldSsid[sizeof(cfg.ssid)], oldPass[sizeof(cfg.pass)];
+    memcpy(oldSsid, cfg.ssid, sizeof(oldSsid));
+    memcpy(oldPass, cfg.pass, sizeof(oldPass));
     newSsid.toCharArray(cfg.ssid, sizeof(cfg.ssid));
     newPass.toCharArray(cfg.pass, sizeof(cfg.pass));
     bool saved = saveConfig();
+    if (!saved) {   // keep RAM == flash: the watchdog reconnects with cfg.*, so don't leave unsaved creds in force
+        memcpy(cfg.ssid, oldSsid, sizeof(oldSsid));
+        memcpy(cfg.pass, oldPass, sizeof(oldPass));
+    }
     char resp[96];
     snprintf(resp, sizeof(resp),
              "{\"ok\":%s,\"msg\":\"credentials accepted, switching shortly\"}",
@@ -1180,7 +1330,7 @@ void handle_set_freq() {
     // Refuse mid-session: same reasoning as /update's "busy" gate — a reboot
     // right now would drop a customer's coin session and lose any pulses
     // still in flight, so make the caller retry once the unit is idle.
-    if (sessionActive) {
+    if (sessionActive || resultQCount > 0) {
         coinServer.send(200, "application/json", "{\"ok\":false,\"error\":\"busy\"}");
         return;
     }
@@ -1265,7 +1415,7 @@ void handle_update() {
         return;
     }
     // Never interrupt a paying customer — the portal retries on its next run.
-    if (sessionActive || finalizing) {
+    if (sessionActive || finalizing || resultQCount > 0) {
         coinServer.send(200, "application/json", "{\"ok\":false,\"error\":\"busy\"}");
         return;
     }
@@ -1306,7 +1456,7 @@ void handle_update() {
     if (len <= 0) { http.end(); return; }
 
     if (!Update.begin((size_t)len)) {
-        Serial.printf("Update.begin failed: %s\n", Update.getErrorString());
+        Serial.printf("Update.begin failed: %s\n", Update.getErrorString().c_str());
         http.end();
         return;
     }
@@ -1353,7 +1503,7 @@ void handle_update() {
             delay(200);
             ESP.restart(); // Boot into the new image
         } else {
-            Serial.printf("Update.end failed: %s\n", Update.getErrorString());
+            Serial.printf("Update.end failed: %s\n", Update.getErrorString().c_str());
         }
     } else {
         Serial.println("Update aborted: File size mismatch.");
@@ -1361,6 +1511,218 @@ void handle_update() {
     }
 }
 
+
+// ══════════════════════════════════════════════════════════════════════
+// USB SERIAL MANAGER — settings, scan, reboot and factory reset over the USB
+// cable. The other side is assets/nodemcu.js of lmepisowifi.github.io.
+//
+// One command per line, 115200 baud, first character '@'. Every command gets
+// exactly one closing answer (@OK, @ERR <code> or the tag in brackets):
+//   @PING                 [@PONG <version>]
+//   @INFO                 [@INFO {json}]   state of the unit
+//   @GET                  [@CFG {json}]    the saved settings
+//   @SET <key> <value>    stage one setting: ssid pass psk ip port coinval timeout cpufreq
+//   @SAVE [force]         write the staged settings to flash and reboot
+//   @DISCARD              forget the staged settings
+//   @SCAN                 @NET {json} per network [@SCANDONE <count>]
+//   @REBOOT [force]
+//   @FACTORY YES [force]  delete the settings, reboot into the setup AP
+// After a start the unit says @READY {json} on its own.
+//
+// Reboots answer @ERR session_active while a customer inserts coins or a coin
+// result is not delivered yet; "force" overrides that.
+// @GET shows the WiFi password and the PSK. That gives nothing away: whoever has
+// the USB port can read the whole flash anyway. Keep the box locked.
+// ══════════════════════════════════════════════════════════════════════
+#define USBF(fmt, ...) Serial.printf_P(PSTR(fmt), ##__VA_ARGS__)   // texts stay in flash, RAM is scarce
+Config usbStaged;                 // copy of cfg that @SET changes; cfg itself only changes in @SAVE
+bool   usbHasStaged = false;
+
+static void usbErr(const char* code) { Serial.print("@ERR "); Serial.println(code); }
+static bool usbBusy() { return sessionActive || finalizing || resultQCount > 0; }
+
+// "key":"value" with everything escaped that JSON wants escaped. No heap.
+static void usbJsonStr(const char* key, const char* v) {
+    USBF("\"%s\":\"", key);
+    for (; *v; v++) {
+        uint8_t c = (uint8_t)*v;
+        if (c == '"' || c == '\\') { Serial.write('\\'); Serial.write(c); }
+        else if (c < 0x20)         USBF("\\u%04x", c);
+        else                       Serial.write(c);
+    }
+    Serial.write('"');
+}
+
+static void usbInfo(const char* tag) {
+    bool linked = !isSetupMode && WiFi.status() == WL_CONNECTED;
+    IPAddress ip = isSetupMode ? WiFi.softAPIP() : WiFi.localIP();
+    USBF("@%s {\"fw\":\"%s\",\"mode\":\"%s\",", tag, FW_VERSION, isSetupMode ? "setup" : "normal");
+    USBF("\"chip\":\"%06x\",\"flash\":%u,", ESP.getChipId(), ESP.getFlashChipRealSize());
+    usbJsonStr("mac", WiFi.macAddress().c_str());
+    USBF(",\"cpu\":%u,\"heap\":%u,", (unsigned)(cfg.cpu_freq_mhz == 160 ? 160 : 80), ESP.getFreeHeap());
+    USBF("\"uptime\":%lu,", millis() / 1000UL);
+    usbJsonStr("reset", ESP.getResetReason().c_str());
+    USBF(",\"wifi\":\"%s\",", isSetupMode ? "ap" : linked ? "connected" : "disconnected");
+    if (isSetupMode || linked) USBF("\"ip\":\"%u.%u.%u.%u\",", ip[0], ip[1], ip[2], ip[3]);
+    else                       Serial.print("\"ip\":\"\",");
+    USBF("\"rssi\":%d,", linked ? (int)WiFi.RSSI() : 0);
+    USBF("\"session\":%d,\"pesos\":%d}\r\n", sessionActive ? 1 : 0, (int)coinPesos);
+}
+
+static void usbGet() {
+    Serial.print("@CFG {");
+    usbJsonStr("ssid", cfg.ssid); Serial.write(',');
+    usbJsonStr("pass", cfg.pass); Serial.write(',');
+    // the example PSK of a unit that is not set up is no setting: show an empty field
+    usbJsonStr("psk", strcmp(cfg.psk, DEFAULT_PSK) == 0 ? "" : cfg.psk); Serial.write(',');
+    usbJsonStr("ip", cfg.portal_ip);
+    USBF(",\"port\":%u,\"coinval\":%u,", (unsigned)cfg.portal_port, (unsigned)cfg.coin_value);
+    USBF("\"timeout\":%u,\"cpufreq\":%u}\r\n", (unsigned)cfg.timeout_sec, (unsigned)(cfg.cpu_freq_mhz == 160 ? 160 : 80));
+}
+
+// Whole number lo..hi, digits only. -1 = not that.
+static long usbNum(const char* v, long lo, long hi) {
+    size_t n = strlen(v);
+    if (n == 0 || n > 5) return -1;
+    for (size_t i = 0; i < n; i++) if (v[i] < '0' || v[i] > '9') return -1;
+    long x = atol(v);
+    return (x >= lo && x <= hi) ? x : -1;
+}
+
+// Cuts spaces at both ends (PSK and IP: see handle_save on pasted PSKs).
+static char* usbTrim(char* v) {
+    while (*v == ' ' || *v == '\t') v++;
+    size_t n = strlen(v);
+    while (n && (v[n - 1] == ' ' || v[n - 1] == '\t')) v[--n] = '\0';
+    return v;
+}
+
+static void usbSet(char* arg) {
+    char* v = strchr(arg, ' ');
+    if (v) *v++ = '\0'; else v = arg + strlen(arg);
+    if (!usbHasStaged) { usbStaged = cfg; usbHasStaged = true; }
+    long x;
+    if (!strcmp(arg, "ssid")) {
+        if (!*v)                               return usbErr("ssid_required");
+        if (strlen(v) >= sizeof(cfg.ssid))     return usbErr("ssid_too_long");
+        strcpy(usbStaged.ssid, v);
+    } else if (!strcmp(arg, "pass")) {
+        if (strlen(v) >= sizeof(cfg.pass))     return usbErr("pass_too_long");
+        strcpy(usbStaged.pass, v);
+    } else if (!strcmp(arg, "psk")) {
+        v = usbTrim(v);
+        if (!*v || strlen(v) >= sizeof(cfg.psk)) return usbErr("psk_length_1_127");
+        if (!strcmp(v, DEFAULT_PSK))           return usbErr("psk_is_example");
+        strcpy(usbStaged.psk, v);
+    } else if (!strcmp(arg, "ip")) {
+        IPAddress t;
+        v = usbTrim(v);
+        if (strlen(v) >= sizeof(cfg.portal_ip) || !t.fromString(v)) return usbErr("ip_invalid");
+        strcpy(usbStaged.portal_ip, v);
+    } else if (!strcmp(arg, "port")) {
+        if ((x = usbNum(v, 1, 65535)) < 0)     return usbErr("port_range_1_65535");
+        usbStaged.portal_port = (uint16_t)x;
+    } else if (!strcmp(arg, "coinval")) {
+        if ((x = usbNum(v, 1, 255)) < 0)       return usbErr("coinval_range_1_255");
+        usbStaged.coin_value = (uint8_t)x;
+    } else if (!strcmp(arg, "timeout")) {
+        if ((x = usbNum(v, 1, 255)) < 0)       return usbErr("timeout_range_1_255");
+        usbStaged.timeout_sec = (uint8_t)x;
+    } else if (!strcmp(arg, "cpufreq")) {
+        x = usbNum(v, 80, 160);
+        if (x != 80 && x != 160)               return usbErr("cpufreq_80_or_160");
+        usbStaged.cpu_freq_mhz = (uint8_t)x;
+    } else return usbErr("unknown_key");
+    Serial.println("@OK");
+}
+
+static void usbRestart() {
+    Serial.println("@OK");
+    Serial.flush();
+    setCoinAcceptor(false);   // keep the slot blocked across the reboot
+    delay(100);
+    ESP.restart();
+}
+
+static void usbSave(bool force) {
+    if (!usbHasStaged)                                              return usbErr("nothing_staged");
+    if (!usbStaged.ssid[0])                                         return usbErr("ssid_required");
+    if (!usbStaged.psk[0] || !strcmp(usbStaged.psk, DEFAULT_PSK))   return usbErr("psk_required");
+    if (usbBusy() && !force)                                        return usbErr("session_active");
+    static Config before;     // static: 290 bytes the small stack does not need to carry
+    before = cfg;
+    cfg = usbStaged;
+    if (!saveConfig()) { cfg = before; return usbErr("littlefs_write_failed"); }   // keep RAM == flash
+    usbRestart();
+}
+
+static void usbScan() {
+    if (usbBusy()) return usbErr("session_active");    // a scan leaves the channel for about 2 s
+    // A station that keeps trying to connect makes scans fail, so pause that.
+    bool retry = !isSetupMode && WiFi.status() != WL_CONNECTED;
+    if (retry) { WiFi.disconnect(false); delay(50); }
+    int n = WiFi.scanNetworks();
+    for (int i = 0; i < n; i++) {
+        Serial.print("@NET {");
+        usbJsonStr("ssid", WiFi.SSID(i).c_str());
+        USBF(",\"rssi\":%d,\"enc\":%d}\r\n", (int)WiFi.RSSI(i), WiFi.encryptionType(i) == ENC_TYPE_NONE ? 0 : 1);
+    }
+    WiFi.scanDelete();
+    if (retry) WiFi.begin(cfg.ssid, cfg.pass);
+    if (n < 0) return usbErr("scan_failed");
+    USBF("@SCANDONE %d\r\n", n);
+}
+
+static void usbCommand(char* line) {
+    char* arg = strchr(line, ' ');
+    if (arg) *arg++ = '\0'; else arg = line + strlen(line);
+    if      (!strcmp(line, "@PING"))    { Serial.print("@PONG "); Serial.println(FW_VERSION); }
+    else if (!strcmp(line, "@INFO"))    usbInfo("INFO");
+    else if (!strcmp(line, "@GET"))     usbGet();
+    else if (!strcmp(line, "@SET"))     usbSet(arg);
+    else if (!strcmp(line, "@SAVE"))    usbSave(!strcmp(arg, "force"));
+    else if (!strcmp(line, "@DISCARD")) { usbHasStaged = false; Serial.println("@OK"); }
+    else if (!strcmp(line, "@SCAN"))    usbScan();
+    else if (!strcmp(line, "@REBOOT")) {
+        if (usbBusy() && strcmp(arg, "force")) return usbErr("session_active");
+        usbRestart();
+    }
+    else if (!strcmp(line, "@FACTORY")) {
+        bool force = !strcmp(arg, "YES force");
+        if (!force && strcmp(arg, "YES")) return usbErr("say_FACTORY_YES");
+        if (usbBusy() && !force)          return usbErr("session_active");
+        wipeConfig();
+        usbRestart();
+    }
+    else if (!strcmp(line, "@HELP"))
+        Serial.println(F("@HELP @PING @INFO @GET @SET <key> <value> @SAVE @DISCARD @SCAN @REBOOT @FACTORY YES; keys: ssid pass psk ip port coinval timeout cpufreq"));
+    else usbErr("unknown_command");
+}
+
+// Collects a line without waiting for it. Called from loop() and from every wait
+// of connectWiFi(): a unit with a wrong WiFi password is the one that needs USB most.
+void usbPoll() {
+    static char    buf[176];        // longest valid line: "@SET psk " + 127 characters
+    static uint8_t len = 0;
+    static bool    tooLong = false;
+    while (Serial.available() > 0) {
+        char c = (char)Serial.read();
+        if (c != '\n' && c != '\r') {
+            if (len < sizeof(buf) - 1) buf[len++] = c; else tooLong = true;
+            continue;
+        }
+        buf[len] = '\0';
+        bool cmd = len > 0 && buf[0] == '@', bad = tooLong;
+        len = 0; tooLong = false;
+        if (cmd) { if (bad) usbErr("line_too_long"); else usbCommand(buf); }
+    }
+}
+
+// delay() that keeps answering USB
+static void waitUsb(unsigned long ms) {
+    unsigned long t0 = millis();
+    do { usbPoll(); delay(10); } while (millis() - t0 < ms);
+}
 
 bool connectWiFi() {
     WiFi.persistent(false);
@@ -1377,11 +1739,12 @@ bool connectWiFi() {
     unsigned long lastAttemptMs = 0;
 
     while (WiFi.status() != WL_CONNECTED && (millis() - start) < MAX_BOOT_WAIT_MS) {
-        if (millis() - lastAttemptMs >= RETRY_INTERVAL_MS) {
+        // The first attempt starts at once (0 = none yet; it used to wait until 15 s after power-on).
+        if (lastAttemptMs == 0 || millis() - lastAttemptMs >= RETRY_INTERVAL_MS) {
             lastAttemptMs = millis();
             WiFi.begin(cfg.ssid, cfg.pass);
         }
-        delay(250);
+        waitUsb(250);
         yield();
     }
 
@@ -1394,7 +1757,7 @@ bool connectWiFi() {
         if (millis() - gwStart >= GW_WAIT_MS) {
             return false;
         }
-        delay(2500);
+        waitUsb(2500);
         yield();
         WiFi.disconnect(false);
         delay(100);
@@ -1402,7 +1765,7 @@ bool connectWiFi() {
         
         unsigned long rStart = millis();
         while (WiFi.status() != WL_CONNECTED && (millis() - rStart) < 8000UL) {
-            delay(250);
+            waitUsb(250);
             yield();
         }
         if (WiFi.status() != WL_CONNECTED) return false;
@@ -1432,7 +1795,7 @@ void handle_reboot() {
         return;
     }
     // Don't reboot if a customer is dropping coins
-    if (sessionActive || finalizing) {
+    if (sessionActive || finalizing || resultQCount > 0) {
         coinServer.send(200, "application/json", "{\"ok\":false,\"error\":\"busy\"}");
         return;
     }
@@ -1450,7 +1813,7 @@ void startNormalMode() {
     // saved credentials is what made the device "reset itself" into setup mode
     // during ONT boot. Instead we always start the coin server and let the
     // loop() watchdog + SDK auto-reconnect keep trying until the AP appears.
-    // Genuinely-wrong credentials are recovered via the D1 factory-reset button
+    // Genuinely-wrong credentials are recovered via the D5/D1 factory-reset pins
     // or the signed /reset endpoint — not by self-wiping on a transient miss.
     connectWiFi();
 
@@ -1503,7 +1866,58 @@ extern "C" void preloop_update_frequency() {
 // ARDUINO SETUP & LOOP
 // ══════════════════════════════════════════════════════════════════════
 
+// ── Factory reset with the pins ───────────────────────────────────────
+// Hold D5 (GPIO14, next to a G pin) or D1 (GPIO5) to GND while the board starts
+// → wipes /cfg.txt → reboots into the setup AP. Read only at boot, so nothing
+// that happens while customers use the coin slot can trigger it.
+// A screwdriver held by hand does not touch evenly: gaps up to RESET_GAP_MS
+// are ignored, but the pin must be LOW in most of the readings, so a noisy
+// input does not count as a reset.
+const unsigned long RESET_HOLD_MS = 3000;
+const unsigned long RESET_GAP_MS  = 250;
+
+bool resetPinLow() {
+    return digitalRead(RESET_PIN) == LOW || digitalRead(RESET_PIN_2) == LOW;
+}
+
+void checkResetPins() {
+    pinMode(RESET_PIN,   INPUT_PULLUP);
+    pinMode(RESET_PIN_2, INPUT_PULLUP);
+    if (!resetPinLow()) return;            // the usual start: no delay at all
+
+    // Open drain: the LED pin is only ever pulled LOW, never driven HIGH.
+    pinMode(STATUS_LED_PIN, OUTPUT_OPEN_DRAIN);
+    digitalWrite(STATUS_LED_PIN, LOW);     // on: "keep holding"
+    unsigned long start = millis(), lastLow = start, reads = 0, lows = 0;
+    while (millis() - start <= RESET_HOLD_MS) {
+        delay(10);                         // also feeds the soft watchdog (it bites at ~3.2 s)
+        reads++;
+        if (resetPinLow()) { lows++; lastLow = millis(); }
+        else if (millis() - lastLow > RESET_GAP_MS) break;   // let go too early
+    }
+    if (millis() - start <= RESET_HOLD_MS || lows * 2 < reads) {
+        pinMode(STATUS_LED_PIN, INPUT_PULLUP);
+        return;                            // normal boot, nothing wiped
+    }
+
+    if (LittleFS.begin()) wipeConfig();
+    Serial.println("[BOOT] reset pins held: settings wiped, let go to restart");
+    // Quick blinking: "done, let go". Restart only after that, or the board
+    // would find the pins held again and restart over and over.
+    lastLow = millis();
+    while (millis() - lastLow < 500) {
+        if (resetPinLow()) lastLow = millis();
+        digitalWrite(STATUS_LED_PIN, (millis() / 100) % 2 ? HIGH : LOW);
+        delay(10);
+    }
+    ESP.restart();
+}
+
 void setup() {
+    // Inhibit the coin slot BEFORE anything else: Serial.begin()/delay() below
+    // take 60 ms+ during which the enable pin would still be floating.
+    pinMode(COIN_ENABLE_PIN, OUTPUT);
+    setCoinAcceptor(false);
     // Bring up the hardware serial FIRST so every diagnostic below (and the
     // OTA prints further down) actually reach the Arduino IDE Serial Monitor.
     // Open the monitor at 115200 baud. Previously Serial was never started, so
@@ -1524,21 +1938,8 @@ void setup() {
     pinMode(COIN_ENABLE_PIN, OUTPUT);
     setCoinAcceptor(false);   // block coins on boot until a session starts
 
-    // ── Factory reset via D1 button held 3s ─────────────────────────
-    // Wire a momentary button between D1 (GPIO5) and GND.
-    // Hold during power-on → wipes /cfg.txt → reboots into setup AP.
-    pinMode(RESET_PIN, INPUT_PULLUP);
-    if (digitalRead(RESET_PIN) == LOW) {
-        unsigned long held = millis();
-        while (digitalRead(RESET_PIN) == LOW) {
-            if (millis() - held > 3000) {
-                if (LittleFS.begin()) wipeConfig();
-                delay(200);
-                ESP.restart();
-            }
-        }
-        // Released before 3s — normal boot, don't reset
-    }
+    checkResetPins();   // D5 or D1 held to GND for 3 s → wipes the settings, reboots into the setup AP
+
 
     attachInterrupt(digitalPinToInterrupt(COIN_PIN), onCoinPulse, CHANGE);
 
@@ -1548,6 +1949,7 @@ void setup() {
         // Filesystem mount failed — can't save config, go to setup mode
         // (setup page will show save error; owner should check partition table)
         startSetupMode();
+        usbInfo("READY");
         return;
     }
 
@@ -1559,14 +1961,17 @@ void setup() {
         DBG("[BOOT] config loaded: SSID=%s PSK=%s portal=%s:%u\n",
             cfg.ssid, dbgMask(cfg.psk).c_str(), cfg.portal_ip, cfg.portal_port);
         dbgHexPsk();   // byte-for-byte dump to catch invisible PSK characters
+        usbInfo("READY");      // before the WiFi wait of up to 2 minutes; USB is answered during it
         startNormalMode();
     } else {
         DBGLN("[BOOT] no valid config — entering setup AP mode");
         startSetupMode();
+        usbInfo("READY");
     }
 }
 
 void loop() {
+    usbPoll();
     if (isSetupMode) {
         setupServer.handleClient();
         return;
@@ -1650,12 +2055,14 @@ void loop() {
         }
     }
 
-    // Retry pending result POST after WiFi recovery (up to 10 attempts, 5s apart)
-    if (pendingResult && pendingRetries < 10) {
-        static unsigned long lastRetry = 0;
-        if (millis() - lastRetry > 5000) {
-            lastRetry = millis();
-            pendingRetries++;
+    // Retry undelivered results, oldest first (see the queue comment at the top).
+    // post_result() is a no-op while WiFi is down, so nothing is consumed
+    // during an outage; after RESULT_MAX_AGE_MS the router will not take it any
+    // more, so stop holding reboots/updates for it.
+    if (resultQCount > 0) {
+        if (millis() - resultQ[0].queuedMs > RESULT_MAX_AGE_MS) {
+            resultQPop();
+        } else if (millis() - lastResultTryMs > (resultQ[0].tries < RESULT_FAST_TRIES ? 5000UL : 20000UL)) {
             post_result();
         }
     }
@@ -1666,7 +2073,7 @@ void loop() {
     // a tight disconnect/reconnect storm that prevents the correct lease arriving.
 // ── DYNAMIC FAST-RECOVERY WATCHDOG ──
     // Healthy (connected with correct gateway): check every 15s (low overhead).
-    // Unhealthy (disconnected or wrong br0 gateway): check every 3s (fast recovery).
+    // Unhealthy (disconnected or wrong br0 gateway): check every 10s (fast recovery).
     static unsigned long lastWifiCheck = 0;
     static uint8_t wrongGwStrikes = 0;
 
@@ -1683,7 +2090,7 @@ void loop() {
         }
         else if (WiFi.gatewayIP() != portalIPAddr) {
             // Wrong gateway (still bridged to br0). Disconnect and re-DHCP
-            // after 2 strikes (~6 seconds instead of 45 seconds).
+            // after 2 strikes (~20 seconds).
             if (++wrongGwStrikes >= 2) {
                 wrongGwStrikes = 0;
                 WiFi.disconnect(false);

@@ -43,7 +43,7 @@
     function badge(el, text, kind) { el.textContent = text; el.className = 'status ' + (kind || 'unknown'); }
 
     var ERRORS = {
-        session_active: 'A customer is in the middle of a coin session.',
+        session_active: 'A customer is inserting coins, or the coins were not sent to the router yet.',
         ssid_too_long: 'The WiFi name is longer than 63 bytes.',
         pass_too_long: 'The WiFi password is longer than 63 bytes.',
         psk_length_1_127: 'The PSK must be 1 to 127 characters.',
@@ -55,7 +55,10 @@
         ssid_required: 'A WiFi name is required.',
         psk_required: 'A PSK is required.',
         littlefs_write_failed: 'The NodeMCU could not write its settings file (check the flash layout).',
-        nothing_staged: 'Nothing to save.'
+        nothing_staged: 'Nothing to save.',
+        psk_is_example: 'Choose your own PSK. The example one is public.',
+        scan_failed: 'The scan failed. Try again.',
+        line_too_long: 'One of the values is too long.'
     };
     function explain(code) { return ERRORS[code] || ('The NodeMCU said: ' + code); }
 
@@ -355,7 +358,7 @@
     async function restartCmd(cmd, what) {
         var r = await req(cmd, ['OK']);
         if (r.tag === 'ERR' && r.body === 'session_active') {
-            if (!confirm('A customer is in the middle of a coin session. ' + what + ' anyway? Their coins for this session could be lost.')) return false;
+            if (!confirm('A customer is inserting coins, or the coins were not sent to the router yet. ' + what + ' anyway? Those coins could be lost.')) return false;
             r = await req(cmd + ' force', ['OK']);
         }
         if (r.tag === 'ERR') throw new Error(explain(r.body));
