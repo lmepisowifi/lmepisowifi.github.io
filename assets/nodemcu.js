@@ -23,6 +23,7 @@
     var phase = 'off';            // off | open | ready | flashing
     var pending = null, chain = Promise.resolve(), readyWaiters = [], pollTimer = null;
     var working = false, esptool = null;
+    var managing = false;         // the settings are on screen: from the first answer until the port closes, so also during a reboot
     var ports = [];               // serial ports the browser has already let this page use
     var consoleEl = $('nm-console');
     var FIELDS = ['ssid', 'pass', 'psk', 'ip', 'port', 'coinval', 'timeout', 'cpufreq'];
@@ -49,7 +50,7 @@
         ip_invalid: 'The portal IP is not a valid IPv4 address.',
         port_range_1_65535: 'The portal port must be 1 to 65535.',
         coinval_range_1_255: 'Pesos per pulse must be 1 to 255.',
-        timeout_range_1_255: 'The coin window must be 1 to 255 seconds.',
+        timeout_range_1_255: 'The time to insert coins must be 1 to 255 seconds.',
         cpufreq_80_or_160: 'The CPU frequency must be 80 or 160.',
         ssid_required: 'A WiFi name is required.',
         psk_required: 'A PSK is required.',
@@ -69,7 +70,10 @@
         renderPorts();
         $('nm-manage-set').classList.toggle('nm-lock', phase !== 'ready');
         $('nm-manage-set').disabled = phase !== 'ready' || working;
-        $('nm-locked').hidden = phase === 'ready';
+        if (phase === 'ready') managing = true;
+        else if (phase !== 'open') managing = false;
+        $('nm-manage-set').hidden = !managing;
+        $('nm-locked').hidden = managing;
         badge($('nm-badge'),
             phase === 'off' ? 'Not connected' : phase === 'flashing' ? 'Flashing\u2026' : phase === 'ready' ? 'Connected' : 'Port open',
             phase === 'ready' ? 'ok' : 'unknown');
@@ -323,15 +327,16 @@
         var v = {};
         FIELDS.forEach(function (k) { v[k] = $('nm-f-' + k).value; });
         var bytes = function (s) { return enc.encode(s).length; };
-        var err = null;
+        var err = null, more = null;
         if (/[\r\n]/.test(v.ssid + v.pass + v.psk + v.ip)) err = 'Line breaks are not allowed in these fields.';
         else if (!v.ssid || bytes(v.ssid) > 63) err = 'Enter the hotspot WiFi name (up to 63 bytes).';
         else if (bytes(v.pass) > 63) err = 'The WiFi password can be at most 63 bytes.';
-        else if (!v.psk.trim() || bytes(v.psk.trim()) > 127) err = 'Enter a coin PSK (1 to 127 characters).';
+        else if (!v.psk.trim() || bytes(v.psk.trim()) > 127) err = 'Enter a PSK (1 to 127 characters).';
         else if (!/^(\d{1,3})(\.\d{1,3}){3}$/.test(v.ip.trim()) || v.ip.trim().split('.').some(function (n) { return +n > 255; })) err = 'Enter a valid portal IP such as 10.0.0.1.';
-        else if (!(+v.port >= 1 && +v.port <= 65535)) err = 'The portal port must be 1 to 65535.';
-        else if (!(+v.coinval >= 1 && +v.coinval <= 255)) err = 'Pesos per pulse must be 1 to 255.';
-        else if (!(+v.timeout >= 1 && +v.timeout <= 255)) err = 'The coin window must be 1 to 255 seconds.';
+        else if (!(+v.port >= 1 && +v.port <= 65535)) more = err = 'The portal port must be 1 to 65535.';
+        else if (!(+v.coinval >= 1 && +v.coinval <= 255)) more = err = 'Pesos per pulse must be 1 to 255.';
+        else if (!(+v.timeout >= 1 && +v.timeout <= 255)) more = err = 'The time to insert coins must be 1 to 255 seconds.';
+        if (more) $('nm-f-port').closest('details').open = true;   // the field is under "More settings"
         if (err) { msg(err, 'err'); return null; }
         v.psk = v.psk.trim(); v.ip = v.ip.trim();
         return v;
