@@ -51,6 +51,7 @@
             <a class="btn btn-hero" href="#nm-connect">Connect</a>
             <button type="button" class="btn btn-hero" data-bs-toggle="modal" data-bs-target="#nm-flash-modal">Flash firmware</button>
             <a class="btn btn-hero" href="#nm-manage">Manage</a>
+            <a class="btn btn-hero" href="#pin-reset">Reset with the pins</a>
             <a class="btn btn-hero outline" href="index.html">Back to TMWI</a>
         </div>
     </div>
@@ -228,6 +229,29 @@
                 </div>
             </div>
         </fieldset>
+    </section>
+
+    <!-- ===== Reset with the pins (no computer needed). In the sketch: checkResetPins(), D5 from 1.3.6 on, D1 in every version ===== -->
+    <section id="pin-reset">
+        <h2 class="section-title">4. Reset the settings with the pins</h2>
+        <p class="section-intro">For a NodeMCU that no longer connects. Only its own settings are deleted; your customers&rsquo; time and vouchers stay.</p>
+        <div class="card">
+            <div class="card-body">
+                <div class="pin-strip" role="img" aria-label="Part of the pin row of a NodeMCU: D3, D4, 3V, G, D5, D6, D7. Connect G and D5, which are next to each other. Do not touch the 3V pin on the other side of G.">
+                    <span>D3</span><span>D4</span><span class="no">3V</span><span class="use">G</span><span class="use">D5</span><span>D6</span><span>D7</span>
+                </div>
+                <ol>
+                    <li>Turn the NodeMCU off.</li>
+                    <li>Hold a narrow screwdriver tip across <strong>D5</strong> and <strong>G</strong>, then turn it on.</li>
+                    <li>When the blue LED <strong>blinks quickly</strong>, take the screwdriver away.</li>
+                    <li>Connect to the WiFi <strong>PisoWifi-Setup</strong>, open <code>http://192.168.4.1</code> and enter the settings again, with the same PSK as on the router.</li>
+                </ol>
+                <div class="callout">
+                    <strong>Don&rsquo;t touch 3V.</strong> Connecting it to <code>G</code> can destroy the board. Pin order can differ, so check the labels.
+                </div>
+                <p class="mb-0"><strong>Firmware 1.3.5 or older:</strong> connect <strong>D1</strong> and <strong>G</strong> with a wire instead, turn it on, and remove the wire after 5 seconds. The LED gives no signal.</p>
+            </div>
+        </div>
     </section>
 </main>
 

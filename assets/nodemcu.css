@@ -47,3 +47,9 @@
 #nm-m-msg.err { color: #ef9a9a; }
 #nm-m-msg.ok { color: var(--ok); }
 .btn-outline-danger { --bs-btn-color: #ef9a9a; --bs-btn-border-color: rgba(239, 154, 154, .5); --bs-btn-hover-bg: rgba(239, 83, 80, .15); --bs-btn-hover-color: #ffcdd2; --bs-btn-hover-border-color: #ef9a9a; }
+
+/* Pin row in "Reset the settings with the pins" */
+.pin-strip { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.pin-strip span { min-width: 38px; padding: 6px 4px; text-align: center; font-size: 13px; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-secondary); }
+.pin-strip .use { background: #198754; border-color: #198754; color: #fff; }
+.pin-strip .no { border: 1px dashed #dc3545; color: #ea868f; }
