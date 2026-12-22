@@ -7,7 +7,7 @@
 # ---------------------------------------------------------------------------------------------
 export LC_ALL=C
 shopt -s extglob
-LME_VERSION="1.1"
+LME_VERSION="1.2"
 
 if [ -t 1 ]; then
   C_R=$'\033[31m'; C_G=$'\033[32m'; C_Y=$'\033[33m'; C_B=$'\033[34m'; C_D=$'\033[2m'; C_0=$'\033[0m'
@@ -293,13 +293,13 @@ tn_run() {  # tn_run CMD [TIMEOUT]
 }
 
 # ---- ssh -----------------------------------------------------------------------------------
-SSH_BASE=(); SSH_LEGACY=0; SSH_ENVPFX=(); SSH_SOCK=""; ASKPASS=""
+SSH_BASE=(); SSH_MUX=(); SSH_LEGACY=0; SSH_ENVPFX=(); SSH_SOCK=""; ASKPASS=""
 
 ssh_setup() {
   SSH_SOCK="${TMPDIR:-/tmp}/lme-ssh-$$.sock"
   SSH_BASE=(-p "$PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR
-            -o ConnectTimeout=10 -o ServerAliveInterval=15 -o NumberOfPasswordPrompts=1
-            -o ControlMaster=auto -o ControlPath="$SSH_SOCK" -o ControlPersist=120 -T)
+            -o ConnectTimeout=10 -o ServerAliveInterval=15 -o NumberOfPasswordPrompts=1 -T)
+  SSH_MUX=(-o ControlMaster=auto -o ControlPath="$SSH_SOCK" -o ControlPersist=120)   # one login for all commands
   if [ -n "$DPASS" ]; then
     if have sshpass; then
       SSH_ENVPFX=(env "SSHPASS=$DPASS" sshpass -e)
@@ -322,7 +322,7 @@ ssh_args() {
 ssh_run() {  # ssh_run CMD [TIMEOUT]
   local cmd=$1 to=${2:-60} extra=() l
   while IFS= read -r l; do [ -n "$l" ] && extra+=("$l"); done < <(ssh_args)
-  RX_OUT=$(printf '%s\n' "$cmd" | timeout "$to" "${SSH_ENVPFX[@]}" ssh "${SSH_BASE[@]}" "${extra[@]}" "$DUSER@$HOST" sh 2>&1)
+  RX_OUT=$(printf '%s\n' "$cmd" | timeout "$to" "${SSH_ENVPFX[@]}" ssh "${SSH_BASE[@]}" "${SSH_MUX[@]}" "${extra[@]}" "$DUSER@$HOST" sh 2>&1)
   RX_RC=$?
   return 0
 }
@@ -355,6 +355,10 @@ device_connect() {
         if [[ -z $RX_OUT && $RX_RC != 5 || $RX_OUT == *"no matching"* || $RX_OUT == *"nable to negotiate"* || $RX_OUT == *"Bad key"* || $RX_OUT == *"ncorrect"* ]]; then
           warn "old SSH server - retrying with legacy algorithms"; SSH_LEGACY=1; rx "echo LME_OK"
         fi
+      fi
+      # the login worked but the shared connection did not: its socket cannot be used in Termux's proot ("Failed to connect to new control master")
+      if [ "$RX_RC" != 0 ] && [[ $RX_OUT == *"ontrol master"* || $RX_OUT == *"ontrolSocket"* || $RX_OUT == *"ontrolPath"* || $RX_OUT == *"mux"* ]]; then
+        warn "ssh cannot share one connection here - using a new one for each step (slower)"; SSH_MUX=(-o ControlMaster=no -o ControlPath=none); rx "echo LME_OK"
       fi
       if [ "$RX_RC" != 0 ] || [[ $RX_OUT != *LME_OK* ]]; then
         [[ $RX_RC = 5 || $RX_OUT == *"ermission denied"* ]] && die "ssh login rejected - wrong username/password"
@@ -634,7 +638,7 @@ apply_install() {  # tree orig_img
   local tree=$1 orig=$2 re=0 p m t mf="$1/$BUNDLE/MANIFEST" now
   local pl="$PAYLOAD/payload" svc
   tree_is_modded "$tree" && re=1
-  svc=$(detect_model "$tree"); rm -f "$WORK/links.added"
+  svc=$(detect_model "$tree"); rm -f "$WORK/links.added" "$WORK/svc.nostock"
   PF_EXCL="$WORK/pf.excl"; : > "$PF_EXCL"
   EXP_ADD="$WORK/exp.add"; EXP_REM="$WORK/exp.rem"; : > "$EXP_ADD"; : > "$EXP_REM"
   ( umask 0
@@ -679,6 +683,9 @@ apply_install() {  # tree orig_img
     if [ "$svc" = PGN6401V ] && [ -L "$tree/bin/inetd" ] && [ -f "$tree/$BUNDLE/files/bin/inetd" ]; then
       rm -f "$tree/bin/inetd"; cp -a "$tree/$BUNDLE/files/bin/inetd" "$tree/bin/inetd" || exit 1
     fi
+    # no stock copy to put back (modded without the bundle): busybox's inetd cannot run the stock way (it goes to the background, so init
+    # would restart it for ever, and it reads the stock inetd.conf differently), so the service start stays as it is. Same as lme-rebuild.sh 0.5.12.
+    if [ "$svc" = PGN6401V ] && [ -L "$tree/bin/inetd" ]; then svc=PGN6401V-nostock; : > "$WORK/svc.nostock"; fi
     for a in $LINK_APPLETS; do
       if [ ! -e "$tree/bin/$a" ] && [ ! -L "$tree/bin/$a" ] && [ ! -e "$tree/usr/bin/$a" ] && [ ! -L "$tree/usr/bin/$a" ] \
          && [ ! -e "$tree/usr/sbin/$a" ] && [ ! -L "$tree/usr/sbin/$a" ]; then
@@ -696,6 +703,7 @@ apply_install() {  # tree orig_img
     # marker
     { echo "LME_INSTALLER=$LME_VERSION"; echo "INSTALLED=$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null)"; } > "$tree/$MARKER"
   ) || return 1
+  [ ! -f "$WORK/svc.nostock" ] || warn "this image has no copy of the stock /bin/inetd: the start of telnet, ssh and ftp is left as it was"
   cat "$pl/replaced.list" > "$PF_EXCL"
   { cat "$pl/added.list" "$pl/replaced.list"; echo "$MARKER"; echo "$BUNDLE"; } > "$EXP_ADD"
   [ ! -f "$WORK/links.added" ] || cat "$WORK/links.added" >> "$EXP_ADD"
