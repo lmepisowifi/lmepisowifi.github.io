@@ -210,6 +210,31 @@
                     </div>
                 </div>
             </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#install-on-ont" aria-expanded="false" aria-controls="install-on-ont">
+                        Install on the ONT itself (advanced)
+                    </button>
+                </h3>
+                <div id="install-on-ont" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <p>Here the ONT builds its new firmware by itself, so your phone or PC needs no extra tools. Use it on the <strong>stock firmware</strong>. TMWI is included, so the ONT needs no internet.</p>
+                        <ol class="mb-0">
+                            <li>Download the package in Termux or a Linux terminal:
+                                <code class="cmd">curl -LO https://lmepisowifi.github.io/installer/lme-ont.tar.gz</code></li>
+                            <li>Log in to the ONT with telnet and run this. It waits for the file:
+                                <code class="cmd">cd /var/tmp &amp;&amp; nc -l -p 9877 &gt; lme-ont.tar.gz</code></li>
+                            <li>In a second window, send the file (change the address to your ONT&rsquo;s):
+                                <code class="cmd">bash -c 'cat lme-ont.tar.gz &gt; /dev/tcp/192.168.1.1/9877'</code></li>
+                            <li>Back on the ONT, start the installer and follow what it says:
+                                <code class="cmd">tar -xzf lme-ont.tar.gz &amp;&amp; sh lme/lme-ont.sh</code></li>
+                            <li>After the reboot wait 3 minutes, log in again and make it permanent:
+                                <code class="cmd">sh /lmepisowifi/lme-ont/lme-ont.sh</code>
+                                Until you do this, a reboot brings your old firmware back.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
