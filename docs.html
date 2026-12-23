@@ -31,6 +31,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="assets/style.css" rel="stylesheet">
     <link href="assets/docs.css" rel="stylesheet">
+    <link rel="alternate" type="text/markdown" href="docs.md" title="Docs as Markdown">
 </head>
 <body>
 
@@ -48,6 +49,7 @@
             <a class="btn btn-hero" href="index.html#install">Install guide</a>
             <a class="btn btn-hero" href="support.html">Troubleshooting</a>
         </div>
+        <p class="docs-md">For AI assistants: <a href="docs.md">docs.md</a>, <a href="llms.txt">llms.txt</a></p>
     </div>
 </header>
 
@@ -66,6 +68,8 @@
             <a href="#hs-leases">DHCP Leases</a>
             <a href="#hs-income">Income</a>
             <a href="#hs-portal">Portal</a>
+            <a href="#hs-ownpage">Your Own Page</a>
+            <a href="#hs-ownpage-api">Backend for Your Own Page</a>
             <a href="#hs-rates">Internet Rates</a>
             <a href="#hs-nodemcus">NodeMCUs</a>
             <a href="#hs-sessions">Sessions</a>
@@ -95,6 +99,7 @@
             <a href="#net-dhcp-client">DHCP Client</a>
             <a href="#net-domains">Domain Blocking</a>
             <strong><a href="#sys">System</a></strong>
+            <a href="#sys-info">System Information</a>
             <a href="#sys-settings">System Settings</a>
             <a href="#sys-timezone">Timezone</a>
             <a href="#sys-accounts">Accounts</a>
@@ -105,6 +110,7 @@
             <a href="#sys-tr069">TR-069</a>
             <a href="#sys-mib">MIB Configuration</a>
             <a href="#sys-reboot">Reboot</a>
+            <a href="#sys-syslog">System Log</a>
             <a href="#sys-services">Services</a>
             <a href="#sys-terminal">Terminal</a>
             <strong><a href="#sys-firmware">Firmware</a></strong>
@@ -138,7 +144,7 @@
 <li><strong>Set your prices</strong> on <a href="#hs-rates">Internet Rates</a>.</li>
 <li><strong>Prepare the NodeMCU</strong> over USB on the <a href="nodemcu.html">NodeMCU page</a>. Enter your WiFi name and password, a PSK (secret key) of your own, the hotspot gateway and the portal port. Note its MAC address.</li>
 <li><strong>Add the NodeMCU to the router</strong> on <a href="#hs-nodemcus">NodeMCUs</a>, with the same MAC and PSK.</li>
-<li><strong>Look at</strong> <a href="#hs-controls">Controls</a>: the status must be <strong>Running</strong> and the label must say <strong>Coin: On</strong>.</li>
+<li><strong>Look at</strong> <a href="#hs-controls">Controls</a>: the status must be <strong>Running</strong> and the switch beside <strong>Coin Acceptor</strong> must be on.</li>
 <li><strong>Test it.</strong> Connect a phone to the WiFi, tap <strong>Insert Coin</strong> on the portal (the page customers see), and drop one coin. The phone must get internet, and the coin must show on <a href="#hs-income">Income</a>. If not, see <a href="support.html">Support</a>.</li>
 </ol>
 <div class="note">When your own phone is on the hotspot WiFi, open the admin page at <code>http://10.0.0.1:8080</code> (use your own gateway if you changed it).</div>
@@ -151,7 +157,7 @@
 <article id="hs-controls">
 <h3>Controls</h3>
 <p class="where">Hotspot &rsaquo; Controls</p>
-<p>The main switch and the general settings. Switches with an On/Off label work at once; the others need the save button of their card. Saving does not disconnect customers.</p>
+<p>The main switch and the general settings. Most switches work at once. Numbers, lists and these four switches need <strong>Save</strong> on their card: Equal Sharing, Auto-Pause Session, Auto-Resume on Reconnect and Reload Page After Success. Saving does not disconnect customers.</p>
 
 <p><strong>Hotspot Service</strong> starts and stops the hotspot. A stop stays in force after a restart and after a software update.</p>
 <div class="note warn">While the hotspot is stopped, its WiFi and ports go back to your home LAN. Anyone who can join that WiFi gets internet without paying. The time of customers who were online also keeps running down.</div>
@@ -167,14 +173,14 @@
 <tr><td><strong>Pause Active Users on Boot</strong></td><td>After a restart, customers who were online are paused with their time kept. When off, this happens a few minutes later.</td></tr>
 </tbody></table></div>
 
-<p><strong>Bandwidth &amp; QoS.</strong> Press <strong>Save &amp; Apply</strong> after a change.</p>
+<p><strong>Bandwidth &amp; QoS.</strong> Press <strong>Save</strong> after a change.</p>
 <div class="table-responsive"><table class="table">
 <thead><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr></thead>
 <tbody>
 <tr><td><strong>Global Cap</strong></td><td>50 Mbit/s</td><td data-h="Meaning">The most that all customers together can use, counted separately for download and upload.</td></tr>
 <tr><td><strong>Per-User Rate</strong></td><td>5 Mbit/s</td><td data-h="Meaning">The share each online customer gets when the line is busy. It is not a maximum: one customer alone can reach the Global Cap.</td></tr>
 <tr><td><strong>Unauthenticated Rate</strong></td><td>1000 Kbit/s</td><td data-h="Meaning">The share for devices that have not paid, and for whitelisted devices.</td></tr>
-<tr><td><strong>Equal Sharing</strong></td><td>Off</td><td data-h="Meaning">Divides the Global Cap equally among online customers and ignores Per-User Rate.</td></tr>
+<tr><td><strong>Equal Sharing</strong></td><td>On</td><td data-h="Meaning">Divides the Global Cap equally among online customers and ignores Per-User Rate.</td></tr>
 <tr><td><strong>Queue Discipline</strong></td><td>Auto</td><td data-h="Meaning">How waiting traffic is sorted. Keep Auto, and leave <strong>Per-User Burst</strong> as it is.</td></tr>
 </tbody></table></div>
 
@@ -263,6 +269,7 @@
 <p class="where">Hotspot &rsaquo; Income</p>
 <p>The coins inserted today, this month, this year and in total. A coin counts when it is inserted, even if the customer has not used it yet. Vouchers, Free WiFi and time you add by hand are not counted.</p>
 <p>The day, month and year counters go back to zero by themselves when a new period starts. If the page says <strong>Clock not synced</strong>, they wait until the router has the correct time. No income is lost.</p>
+<p>The <strong>Sales</strong> chart shows the last 7 days, a month, or one date with its sales per hour. Tap a day to see its hours. The router records the days from the update that added the chart; older days cannot be shown.</p>
 <p><strong>Reset</strong> clears only its own counter.</p>
 <p>Sales alerts and daily reports are on <a href="#sys-telegram">TMWI &rsaquo; Telegram</a>.</p>
 </article>
@@ -280,9 +287,99 @@
 <tr><td><strong>Portal Audio</strong></td><td>Background music, a sound for each coin and music while coins are inserted (MP3, OGG or WAV). <strong>Library</strong> offers ready sounds.</td></tr>
 <tr><td><strong>Theme</strong></td><td>A ready-made look. Tap one for a preview, then press <strong>Use this theme</strong>.</td></tr>
 <tr><td><strong>Custom CSS</strong></td><td>Your own styles, for people who know CSS. <strong>Undo last save</strong> brings back the version before.</td></tr>
+<tr><td><strong>Your Own Page</strong></td><td>Your own HTML page instead of the portal. See <a href="#hs-ownpage">Your Own Page</a>.</td></tr>
 </tbody></table></div>
 <p>Uploads are refused when less than 3 MB of storage would stay free.</p>
 <div class="note">If your CSS hides something important, open the portal address with <code>?nocss=1</code> at the end to see the normal look.</div>
+</article>
+
+<article id="hs-ownpage">
+<h3>Your Own Page</h3>
+<p class="where">Hotspot &rsaquo; Portal, the last card</p>
+<p>Replaces the whole portal with an HTML page you made. For a new logo, colors or pictures you don't need this: use <a href="#hs-portal">Portal</a>.</p>
+<p><strong>1. Get a page to edit</strong></p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Page</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><strong>Standard page</strong><br><a href="portal/portal-pgn6401v.html" download>PGN6401V</a>, <a href="portal/portal-m2-2050-g40.html" download>M2-2050-G40</a></td><td>The portal your customers see now, with every function. Large: for changes here and there.</td></tr>
+<tr><td><strong>Simple page</strong><br><a href="portal/simple-portal.html" download>Download</a></td><td>Time left, Insert Coin, vouchers, pause and prices, in one short file with comments. The best start for your own design.</td></tr>
+</tbody></table></div>
+<p>The buttons on the card give you the same pages in the version of your router. Prefer those if your router is not up to date.</p>
+<p><strong>2. Edit it</strong></p>
+<ul>
+<li>Open the file in a text editor such as Notepad++ or VS Code. Change texts, colors and layout.</li>
+<li>Keep the <code>id="&hellip;"</code> of the parts you keep. The script finds them by it.</li>
+<li>Put pictures, fonts, styles and scripts in the same folder and use only their name: <code>&lt;img src="logo.png"&gt;</code>. No subfolders.</li>
+<li>Nothing from the internet: customers are not online yet, so Google Fonts, CDN scripts and pictures from other sites do not load.</li>
+<li>File names have only letters, digits, dots, dashes and underscores. One file can be 4 MB, but keep the page small: it opens faster.</li>
+</ul>
+<p><strong>3. Upload and test it</strong></p>
+<ol>
+<li>Press <strong>Upload files</strong> and choose the page and its files together. One HTML file becomes <code>index.html</code> by itself.</li>
+<li>Read the yellow box. It names what is missing or can't load.</li>
+<li>Connect a phone to the hotspot and press <strong>Open my page</strong>, or type <code>http://10.0.0.1/custom/index.html</code> (your portal address). Insert one coin, use a voucher, pause and resume.</li>
+<li>Turn on <strong>Use on portal</strong>. Customers get your page the next time the portal opens.</li>
+</ol>
+<div class="note warn">If your page does not work, turn <strong>Use on portal</strong> off: the built-in page is back at once. On a phone it is always at <code>http://10.0.0.1/index.html?builtin=1</code>.</div>
+<p>Your files stay after an update. New portal functions of an update are only in the built-in page, until you add them to yours. Theme and Custom CSS work only on the standard page.</p>
+<p>Both pages are under the AGPLv3 license, like the rest of TMWI. Keep the notice at the top, and keep the <strong>Source</strong> link or link to your own changed page.</p>
+</article>
+
+<article id="hs-ownpage-api">
+<h3>Backend for Your Own Page</h3>
+<p class="where">For people who write the script themselves</p>
+<p>The page talks to the router with these addresses. All answers are JSON. Start every address with a slash, and use the same address the page came from: the router knows the customer by the device and a cookie, so there is no login to send.</p>
+<pre>// ask
+fetch('/cgi-bin/status.sh', { cache: 'no-store' })
+  .then(r =&gt; r.json()).then(d =&gt; console.log(d.remaining));
+
+// send
+fetch('/cgi-bin/login.sh', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+  body: 'voucher=' + encodeURIComponent(code)
+}).then(r =&gt; r.json()).then(d =&gt; d.ok ? online() : show(d.error));</pre>
+<p><strong>Session</strong></p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Address</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>GET /cgi-bin/status.sh</code></td><td>What this device has. Ask when the page opens, when it becomes visible again, and about every 30 seconds. Count down in the page in between.</td></tr>
+<tr><td><code>POST /cgi-bin/login.sh</code><br><code>voucher=CODE</code></td><td>Uses a voucher.</td></tr>
+<tr><td><code>POST /cgi-bin/login.sh</code><br><code>resume=1</code></td><td>Resumes a paused session. With <code>&amp;mode=time</code> or <code>&amp;mode=data</code> you choose which balance runs.</td></tr>
+<tr><td><code>POST /cgi-bin/login.sh</code><br><code>free=1</code></td><td>Claims Free WiFi.</td></tr>
+<tr><td><code>POST /cgi-bin/logout.sh</code></td><td>Pauses. The time or data is kept.</td></tr>
+</tbody></table></div>
+<p>login.sh answers <code>{"ok":true, "remaining":seconds, &hellip;}</code> or <code>{"ok":false, "error":"&hellip;"}</code>. Errors: <code>invalid</code>, <code>expired</code>, <code>no_voucher</code>, <code>voucher_disabled</code>, <code>voucher_suspended</code> (with <code>wait_minutes</code>), <code>no_internet</code>, <code>no_mac</code>, <code>cooldown</code> (try again in a second), <code>try_again</code>, <code>no_paused_session</code>, <code>no_data_balance</code>, <code>already_online</code>, <code>free_disabled</code>, <code>free_wait</code> (with <code>wait</code> in seconds, -1 = never again), <code>clock_not_ready</code>.</p>
+<p><strong>What status.sh answers</strong></p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>logged_in</code></td><td><code>true</code>: the device is online.</td></tr>
+<tr><td><code>has_paused</code></td><td><code>true</code>: there is something to resume.</td></tr>
+<tr><td><code>remaining</code>, <code>total</code></td><td>Time left and bought, in seconds.</td></tr>
+<tr><td><code>expiring_remaining</code>, <code>expiring_deadline_secs</code></td><td>The part of it that expires, and in how many seconds. 0 = nothing expires.</td></tr>
+<tr><td><code>available_coins</code></td><td>Pesos saved from earlier. Only there when there are some.</td></tr>
+<tr><td><code>auto_resume</code></td><td><code>true</code>: send <code>resume=1</code> without waiting for a tap.</td></tr>
+<tr><td><code>reload_after_time_added</code></td><td><code>true</code>: reload the page after time was added. Some phones close their sign-in window only then.</td></tr>
+<tr><td><code>free_minutes</code>, <code>free_wait</code></td><td>Only while Free WiFi is on. <code>free_wait</code>: 0 = can be claimed now, more = seconds to wait, -1 = already used.</td></tr>
+<tr><td><code>mode</code>, <code>resume_mode</code></td><td><code>time</code> or <code>data</code>: what runs, or what would run after Resume. Only when you sell data.</td></tr>
+<tr><td><code>data_remaining</code>, <code>data_total</code></td><td>Data in bytes (1 MB = 1,000,000). Only when you sell data.</td></tr>
+<tr><td><code>mac</code>, <code>ip</code>, <code>connection</code>, <code>band</code>, <code>rssi</code></td><td>The device and its connection.</td></tr>
+</tbody></table></div>
+<p><strong>Coins</strong></p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Address</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>GET /cgi-bin/coin.sh?action=config</code></td><td><code>enabled</code>, <code>nodemcus</code> (the coin slots, each with <code>id</code> and <code>title</code>), <code>rates</code>, <code>data_rates</code>, <code>voucher_enabled</code>, <code>suspended</code> with <code>cooldown_remaining</code>. <code>resume</code> true: this device has a coin session open, start it again with <code>resume_nodemcu</code>.</td></tr>
+<tr><td><code>&hellip;?action=start&amp;nodemcu=ID</code></td><td>Opens the coin slot. The answer has <code>sid</code> and <code>timeout</code>, or <code>queued</code> with <code>position</code> (somebody else is at the slot: ask again every 3 seconds), or <code>error</code>.</td></tr>
+<tr><td><code>&hellip;?action=poll&amp;sid=SID</code></td><td>Ask every second. <code>status</code>: <code>active</code>, <code>reconnecting</code>, <code>complete</code> or <code>expired</code>, with <code>amount</code> (pesos), <code>minutes</code>, <code>data_bytes</code> and <code>remaining</code> (seconds left to insert).</td></tr>
+<tr><td><code>&hellip;?action=cancel&amp;sid=SID</code></td><td>For both Done and Cancel: ends the session and counts the coins. Keep polling until <code>complete</code> or <code>expired</code>. Without <code>sid</code> it leaves the waiting line.</td></tr>
+<tr><td><code>&hellip;?action=convert&amp;to=time</code> or <code>data</code></td><td>Only when you sell both: spends saved pesos. <code>&amp;amount=5</code> spends only that many. When <code>poll</code> answers <code>complete</code> with <code>choose</code> true, show both choices.</td></tr>
+</tbody></table></div>
+<p>The errors of coin.sh are sentences you can show to the customer, except those of <code>convert</code>: <code>no_coins</code>, <code>not_enough</code>, <code>below_minimum</code>, <code>type_disabled</code>, <code>busy</code>.</p>
+<p><strong>Rates</strong> are one line of text: <code>1:10 5:60:1440</code> means &#8369;1 = 10 minutes, and &#8369;5 = 60 minutes that must be used within 1,440 minutes. In <code>data_rates</code> the second number is megabytes.</p>
+<p><strong>Title, logo and more:</strong> <code>GET /cgi-bin/portal_config.sh</code> has <code>title</code>, <code>brand</code>, <code>logo</code>, <code>footer</code>, <code>currency</code>, <code>promos</code> (the carousel pictures), <code>bg_music</code>, <code>coin_sound</code> and <code>insert_bg_music</code> from the Portal page.</p>
+<div class="note">Do not work out the time from the coins in your page. Show what the router answers: it counts the rates, limits and saved coins.</div>
 </article>
 
 <article id="hs-rates">
@@ -290,7 +387,7 @@
 <p class="where">Hotspot &rsaquo; Internet Rates</p>
 <p>What each amount buys. There are two tabs, <strong>Time</strong> and <strong>Data</strong>. Each has its own save button. New prices apply at once; time already bought does not change.</p>
 <p><strong>How coins are counted.</strong> The router uses your biggest rates first. With the default rates &#8369;1 = 15 minutes, &#8369;5 = 1 hour 30 minutes and &#8369;10 = 3 hours 30 minutes, a customer who inserts &#8369;12 gets 4 hours. Coins that are too few for any rate are saved for that device and added to its next coins.</p>
-<p><strong>Data rates.</strong> There are none by default. 1 GB is 1,000 MB. When you have both time and data rates, the customer inserts coins first and then taps <strong>Convert to Time</strong> or <strong>Convert to Data</strong>. The portal asks for a Yes first, because coins cannot be changed back.</p>
+<p><strong>Data rates.</strong> There are none by default. 1 GB is 1,000 MB. When you have both time and data rates, the customer inserts coins first and then taps <strong>Convert to Time</strong> or <strong>Convert to Data</strong>. With <strong>&minus;</strong> and <strong>+</strong> they choose how many pesos to convert, for example 5 of 20 to time and the rest to data. The portal asks for a Yes first, because coins cannot be changed back.</p>
 <p><strong>Valid</strong> is a time limit for using what was bought. Blank means no limit.</p>
 <ul>
 <li><strong>Time:</strong> a customer who pauses and does not come back before the limit loses the unused part. A customer who stays online loses nothing.</li>
@@ -356,11 +453,11 @@
 <p class="where">Hotspot &rsaquo; Vouchers</p>
 <p>Codes that customers type on the portal instead of inserting coins. A code works once and then leaves the list.</p>
 <ol>
-<li>For one fast code, tap an amount under <strong>Quick Generate</strong>. The router adds a random code with 8 characters.</li>
-<li>For your own code, type up to 20 letters and numbers, enter the minutes and press <strong>Add</strong>.</li>
+<li>For one fast code, tap one of the amounts at the top. The router adds a random code with 8 characters.</li>
+<li>For your own code, type up to 20 letters and numbers, enter the time and press <strong>Add</strong>.</li>
 </ol>
 <ul>
-<li>An unused voucher does not expire. <strong>Use-by window</strong> starts when the customer enters the code. Time or data that is left when it ends is removed.</li>
+<li>An unused voucher does not expire. <strong>Must be used within</strong> starts when the customer enters the code. Time or data that is left when it ends is removed.</li>
 <li>If a code already exists, the new voucher replaces the old one.</li>
 <li>Sold vouchers are not counted on <a href="#hs-income">Income</a>.</li>
 </ul>
@@ -490,6 +587,16 @@
 <p><strong>WPA2</strong> with the <strong>AES</strong> cipher also works with WPS.</p>
 <p><strong>Save</strong> on a WiFi name that is on restarts WiFi on both bands, so all WiFi customers disconnect for a moment. If the name is off, nothing restarts. If you use that WiFi yourself, join it again with the new password within 90 seconds and keep the page open. Otherwise the old password comes back.</p>
 <div class="note warn">Do not choose <strong>WEP (Legacy)</strong>. It is old and can be broken in minutes, and a coin slot cannot use it. In TMWI 1.6.7 and older on the PGN6401V, and 1.6.4 and older on the M2-2050-G40, it even saved the network without a password.</div>
+<h4>Sign-in against a RADIUS server</h4>
+<p>For offices, schools and the like: each person signs in with their own user name and password (WPA/WPA2-Enterprise). You need a RADIUS server, for example FreeRADIUS, or User Manager on a MikroTik router with RouterOS 7. TMWI does not include one.</p>
+<ol>
+<li>On the RADIUS server, add this router as a client, with a shared key.</li>
+<li>Choose <strong>WPA2</strong> with the <strong>AES</strong> cipher. Under <strong>Sign-in</strong>, choose <strong>RADIUS server (Enterprise)</strong>.</li>
+<li>Type the server's IP address, its port (nearly always 1812) and the same shared key. A <strong>Backup server</strong> is optional.</li>
+<li>Press <strong>Save</strong>, then join the WiFi with one of the user names.</li>
+</ol>
+<p>When you open the page again, it says whether the router's sign-in program is running. That does not test the server itself.</p>
+<div class="note">Use a WiFi name of its own for this. It does not work with WPA3, WPS, the repeater connection or a coin slot (NodeMCU). For hotspot customers, vouchers and coins it changes nothing: they still use the portal.</div>
 </article>
 
 <article id="net-wifi-wps">
@@ -533,6 +640,7 @@
 <li>To use this WiFi as the internet source, add it on the <a href="#net-dhcp-client">DHCP Client</a> page.</li>
 </ol>
 <p>The <strong>Connect</strong> buttons appear only when the repeater, or Client / WDS mode, is on for that band. Connecting restarts only the repeater, or the whole band in Client / WDS mode.</p>
+<p>A scan shows WPA3 networks as WPA2 too. If the router cannot join a network, choose <strong>WPA3</strong> under <strong>Security</strong> in the Connect window.</p>
 <p><strong>Lock BSSID</strong> keeps the router on one access point. You see it only if your firmware supports it. For an old WEP network, use <strong>Connect Manually</strong>.</p>
 </article>
 
@@ -670,6 +778,13 @@
 <section id="sys">
 <h2 class="section-title">System</h2>
 
+<article id="sys-info">
+<h3>System Information</h3>
+<p class="where">System &rsaquo; System Information</p>
+<p>What the router is made of: chip, CPU and its revision, RAM, flash, WiFi chips, and when the firmware and the kernel were built. A line is missing when the router does not report it.</p>
+<p>When you ask for help, press <strong>Copy</strong> and paste the text. It has no serial numbers, MAC addresses or passwords.</p>
+</article>
+
 <article id="sys-settings">
 <h3>System Settings</h3>
 <p class="where">System &rsaquo; Settings</p>
@@ -786,6 +901,24 @@
 </ul>
 <div class="note warn">In TMWI 1.6.7 and older on the PGN6401V, and 1.6.4 and older on the M2-2050-G40, do not choose 08:00 or the minutes after it (with UTC+8). The clock starts there after every start, so the router can reboot again and again.</div>
 <p>Press <strong>Save Schedule</strong> to start it and <strong>Clear</strong> to stop it. Saving does not reboot the router.</p>
+</article>
+
+<article id="sys-syslog">
+<h3>System Log</h3>
+<p class="where">System &rsaquo; System Log</p>
+<p>What happened on the router, newest first: logins, changes made on the admin pages, coins and vouchers, NodeMCUs, updates, scheduled reboots. Use it when something changed and you want to know when, and from which address.</p>
+<ol>
+<li>Tick <strong>Keep a system log</strong> under the list and press <strong>Save</strong>.</li>
+<li>Choose a source at the top, or type in <strong>Search</strong>. <strong>Download</strong> gives you the whole log as a text file.</li>
+</ol>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Setting</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><strong>Maximum size</strong></td><td>16 to 1024 KB. A full log is kept as the older half and a new one begins, so it can take twice this size of memory.</td></tr>
+<tr><td><strong>What to keep</strong></td><td><strong>Only problems</strong>, <strong>Normal</strong>, <strong>More details</strong> or <strong>Everything</strong>. Use the last two only while you look for a problem.</td></tr>
+<tr><td><strong>Choose what is logged</strong></td><td>One tick for each page and script. A page logs the action and the address it came from, never what was typed.</td></tr>
+</tbody></table></div>
+<div class="note">The log is in memory. A reboot or a power cut empties it, so download it first if you need it.</div>
 </article>
 
 <article id="sys-services">

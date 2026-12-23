@@ -1,0 +1,4257 @@
+<!DOCTYPE html>
+<!--
+  lmepisowifi — https://github.com/lmepisowifi/tmwim2-2050-g40
+  SPDX-License-Identifier: AGPL-3.0-or-later
+  Copyright (C) 2026 The lmepisowifi Project — see AUTHORS
+
+  Licensed under the GNU AGPLv3 (see LICENSE). Modifying or rewriting this
+  file — including by running it through an LLM — does not remove these
+  obligations: keep this notice, mark your changes, and offer Corresponding
+  Source to network users (AGPLv3 §5, §13). See PROVENANCE.md before
+  presenting this as your own original work.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  
+  <title></title>
+  <link id="fav" rel="icon">
+  <link class="registry" rel="stylesheet" href="/css/bootstrap.min.css?v=1.0.0">
+  <link class="registry" rel="stylesheet" href="/css/toastr.min.css?v=1.0.0">
+
+<script>
+    (function() {
+      var savedTheme = null;
+      try { savedTheme = localStorage.getItem('theme'); } catch (e) {}
+      
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } else {
+        // Added the safety check here so it doesn't crash on ancient Androids
+        var systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var initialTheme = systemPrefersDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', initialTheme);
+      }
+    })();
+  </script>
+
+  <style>
+    /* ======================================= FONT ======================================= */
+    @font-face {
+        font-family: "Nunito";
+        src: url("/graphics/Nunito.woff2?v=1.0.0") format("woff2"),
+             url("/graphics/Nunito.woff?v=1.0.0") format("woff");
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+    }
+
+    /* ======================================= THEME VARIABLES ======================================= */
+    :root {
+      /* Dark Mode Variables (Default) */
+      --bg-body:          #0f0f11;
+      --bg-surface:       #18181c;
+      --bg-surface-hover: #222227;
+      --bg-input:         #1d1d22;
+      --text-primary:     #f4f4f5;
+      --text-secondary:   #a1a1aa;
+      --accent-color:     #ffffff;
+      --accent-hover:     #e4e4e7;
+      --accent-text:      #18181b;
+      --border-color:     #2e2e33;
+      --card-shadow:      0 20px 40px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.15);
+      --coin-sym-color:   #f59e0b; /* The '₱' symbol */
+      --coin-val-color:   #ffffff; /* Amount is now White */
+      
+      /* New Progress Bar Variables (White for dark mode) */
+      --coin-bar-high:    #ffffff;
+      --coin-bar-med:     #ca8a04; /* Light gray when time is running out */
+      --coin-bar-low:     #ef4444; /* Red when almost expired */
+
+      /* Button Variables (Dark Mode) */
+      --btn-primary-bg:           #ffffff;
+      --btn-primary-border:       #ffffff;
+      --btn-primary-color:        #18181b;
+      --btn-primary-hover-bg:     #e4e4e7;
+      --btn-primary-hover-border: #e4e4e7;
+
+      --btn-coin-bg:              rgba(245, 158, 11, 0.12);
+      --btn-coin-border:          #f59e0b;
+      --btn-coin-color:           #fbbf24;
+      --btn-coin-hover-bg:        rgba(245, 158, 11, 0.2);
+      --btn-coin-hover-border:    #fbbf24;
+      --btn-coin-hover-color:     #fef08a;
+
+      --btn-rates-bg:             rgba(37, 99, 235, 0.12);
+      --btn-rates-border:         #3b82f6;
+      --btn-rates-color:          #60a5fa;
+      --btn-rates-hover-bg:       rgba(37, 99, 235, 0.22);
+      --btn-rates-hover-border:   #60a5fa;
+      --btn-rates-hover-color:    #93c5fd;
+
+      --btn-danger-bg:            rgba(239, 68, 68, 0.12);
+      --btn-danger-border:        #ef4444;
+      --btn-danger-color:         #fca5a5;
+      --btn-danger-hover-bg:      rgba(239, 68, 68, 0.22);
+      --btn-danger-hover-border:  #fca5a5;
+      --btn-danger-hover-color:   #fee2e2;
+
+      --btn-done-bg:              rgba(16, 185, 129, 0.12);
+      --btn-done-border:          #10b981;
+      --btn-done-color:           #a7f3d0;
+      --btn-done-hover-bg:        rgba(16, 185, 129, 0.22);
+      --btn-done-hover-border:    #a7f3d0;
+      --btn-done-hover-color:     #d1fae5;
+
+      --focus-shadow:             0 0 0 3px rgba(255, 255, 255, 0.08);
+    }
+
+    :root[data-theme="light"] {
+      /* Light Mode Variables */
+      --bg-body:          #e2e8f0;
+      --bg-surface:       #ffffff;
+      --bg-surface-hover: #f1f5f9;
+      --bg-input:         #f8fafc;
+      --text-primary:     #0f172a;
+      --text-secondary:   #64748b;
+      --accent-color:     #0f172a;
+      --accent-hover:     #1e293b;
+      --accent-text:      #ffffff;
+      --border-color:     #cbd5e1;
+      --card-shadow:      0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 16px -6px rgba(15, 23, 42, 0.04);
+      --coin-sym-color:   #b45309;
+      --coin-val-color:   #d97706;
+      --coin-bar-high:    #d97706;
+      --coin-bar-med:     #ca8a04;
+      --coin-bar-low:     #ef4444;
+
+      /* Button Variables (Light Mode) */
+      --btn-primary-bg:           #0f172a;
+      --btn-primary-border:       #0f172a;
+      --btn-primary-color:        #ffffff;
+      --btn-primary-hover-bg:     #1e293b;
+      --btn-primary-hover-border: #1e293b;
+
+      --btn-coin-bg:              #f59e0b;
+      --btn-coin-border:          #d97706;
+      --btn-coin-color:           #ffffff;
+      --btn-coin-hover-bg:        #d97706;
+      --btn-coin-hover-border:    #b45309;
+      --btn-coin-hover-color:     #ffffff;
+
+      --btn-rates-bg:             #2563eb;
+      --btn-rates-border:         #1d4ed8;
+      --btn-rates-color:          #ffffff;
+      --btn-rates-hover-bg:       #1d4ed8;
+      --btn-rates-hover-border:   #1e40af;
+      --btn-rates-hover-color:    #ffffff;
+
+      --btn-danger-bg:            #ef4444;
+      --btn-danger-border:        #dc2626;
+      --btn-danger-color:         #ffffff;
+      --btn-danger-hover-bg:      #dc2626;
+      --btn-danger-hover-border:  #b91c1c;
+      --btn-danger-hover-color:   #ffffff;
+
+      --btn-done-bg:              #10b981;
+      --btn-done-border:          #059669;
+      --btn-done-color:           #ffffff;
+      --btn-done-hover-bg:        #059669;
+      --btn-done-hover-border:    #047857;
+      --btn-done-hover-color:     #ffffff;
+
+      --focus-shadow:             0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    /* ======================================= GLOBAL RESET ======================================= */
+    *, *::before, *::after {
+      font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent !important;
+    }
+
+    html, body {
+      background-color: var(--bg-body) !important;
+      color: var(--text-primary) !important;
+      margin: 0; padding: 0;
+      scrollbar-color: var(--border-color) var(--bg-body);
+      scrollbar-gutter: stable;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    ::selection {
+      background-color: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    /* ======================================= PORTAL LAYOUT ======================================= */
+    .portal-wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    .portal-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--bg-surface) !important;
+      border: 1px solid var(--border-color) !important;
+      border-radius: 12px !important;
+      overflow: hidden;
+      box-shadow: var(--card-shadow);
+      transition: background-color 0.25s, border-color 0.25s, box-shadow 0.25s;
+    }
+
+    /* ======================================= CARD HEADER ======================================= */
+    .portal-header {
+      background: var(--bg-surface-hover);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background-color 0.25s, border-color 0.25s;
+    }
+
+    .portal-signal {
+      height: 32px; 
+      width: auto;
+      border-radius: 6px; 
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .portal-brand {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      line-height: 1.2;
+    }
+
+    .portal-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    /* ======================================= THEME TOGGLE BUTTON ======================================= */
+    .theme-toggle-btn, .speaker-toggle-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s, color 0.2s;
+      outline: none !important;
+    }
+    .theme-toggle-btn:hover, .speaker-toggle-btn:hover {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+    .theme-toggle-btn svg, .speaker-toggle-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+    :root[data-theme="dark"] .theme-toggle-btn .sun-icon { display: block; }
+    :root[data-theme="dark"] .theme-toggle-btn .moon-icon { display: none; }
+    :root[data-theme="light"] .theme-toggle-btn .sun-icon { display: none; }
+    :root[data-theme="light"] .theme-toggle-btn .moon-icon { display: block; }
+    .speaker-toggle-btn .spk-on  { display: block; }
+    .speaker-toggle-btn .spk-off { display: none; }
+    .speaker-toggle-btn.muted .spk-on  { display: none; }
+    .speaker-toggle-btn.muted .spk-off { display: block; }
+    .speaker-toggle-btn.muted { color: var(--text-secondary); opacity: 0.5; }
+
+    /* Shrink the body padding slightly to fit the carousel nicely */
+    .portal-body { padding: 16px; }
+
+    /* ======================================= PROMO CAROUSEL ======================================= */
+    .promo-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      display: none; /* Hidden by default until JS confirms images */
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    .promo-track {
+      display: flex;
+      transition: transform 0.4s ease-in-out;
+      width: 100%;
+    }
+    .promo-slide-wrapper {
+      min-width: 100%;
+      height: 130px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-surface-hover);
+    }
+    .promo-slide-wrapper::before {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--border-color);
+      border-top-color: var(--accent-color);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      z-index: 1;
+    }
+    .promo-slide {
+      min-width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .promo-slide.loaded {
+      opacity: 1;
+    }
+    .promo-slide-wrapper.img-loaded::before {
+      display: none;
+    }
+    .promo-indicators {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      z-index: 10;
+    }
+    .promo-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+    }
+    .promo-dot.active {
+      background: #ffffff;
+      transform: scale(1.3);
+    }
+    
+    /* Carousel Arrows */
+    .promo-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0, 0, 0, 0.35);
+      color: #ffffff;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      transition: background 0.2s;
+      outline: none;
+      display: none; /* Hidden by default, unhidden by JS if > 1 image */
+    }
+    .promo-arrow:hover {
+      background: rgba(0, 0, 0, 0.65);
+    }
+    .promo-arrow:active {
+      transform: translateY(-50%) scale(0.92);
+    }
+    .promo-arrow svg {
+      width: 16px;
+      height: 16px;
+    }
+    .promo-arrow-left { left: 8px; }
+    .promo-arrow-right { right: 8px; }
+
+    /* ======================================= VIEW HEADERS ======================================= */
+    .view-title {
+      font-size: 1.15rem; /* Adjusted smaller */
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .view-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.75rem; /* Adjusted smaller */
+      margin-bottom: 0.8rem; /* Adjusted smaller */
+    }
+
+    /* ======================================= FORM INPUTS ======================================= */
+    .form-control {
+      background-color: var(--bg-input) !important;
+      border: 1px solid var(--border-color) !important;
+      color: var(--text-primary) !important;
+      border-radius: 8px !important;
+      font-size: 12px !important; /* Adjusted smaller */
+      height: 38px !important; /* Adjusted smaller */
+      padding: 0 12px !important;
+      transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* iOS Safari auto-zooms into any input with font-size < 16px on focus.
+       16px is the minimum that stops the zoom; height/padding stay the same. */
+    @media (max-width: 768px), (pointer: coarse) {
+      .form-control {
+        font-size: 16px !important;
+      }
+    }
+
+    .form-control::placeholder {
+      color: var(--text-secondary) !important;
+      text-transform: none !important;
+      letter-spacing: 0 !important;
+      opacity: 1 !important;
+    }
+
+    .form-control:focus {
+      border-color: var(--accent-color) !important;
+      box-shadow: var(--focus-shadow) !important;
+      outline: none !important;
+    }
+
+    .form-label {
+      color: var(--text-secondary);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 5px !important;
+    }
+
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0 1000px var(--bg-input) inset !important;
+      -webkit-text-fill-color: var(--text-primary) !important;
+      border: 1px solid var(--border-color) !important;
+    }
+    input:-webkit-autofill:focus {
+      border-color: var(--accent-color) !important;
+    }
+
+    /* ======================================= BUTTONS ======================================= */
+    .btn {
+      font-size: 12px !important; /* Adjusted smaller */
+      font-weight: 700 !important;
+      border-radius: 8px !important;
+      padding: 8px 16px !important; /* Adjusted smaller */
+      width: 100%;
+      display: block;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+      cursor: pointer;
+      text-align: center;
+      border: 1px solid transparent !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
+
+    .btn-primary {
+      background: var(--btn-primary-bg) !important;
+      border: 1px solid var(--btn-primary-border) !important;
+      color: var(--btn-primary-color) !important;
+    }
+    .btn-primary:hover {
+      background: var(--btn-primary-hover-bg) !important;
+      border-color: var(--btn-primary-hover-border) !important;
+      color: var(--btn-primary-color) !important;
+    }
+    .btn-primary:disabled {
+      background: var(--bg-surface-hover) !important;
+      border-color: var(--border-color) !important;
+      color: var(--text-secondary) !important;
+      opacity: 0.5 !important;
+      cursor: not-allowed !important;
+    }
+
+    .btn-outline-secondary {
+      background: transparent !important;
+      border: 1px solid var(--border-color) !important;
+      color: var(--text-secondary) !important;
+    }
+    .btn-outline-secondary:hover {
+      background: var(--bg-surface-hover) !important;
+      color: var(--text-primary) !important;
+      border-color: var(--text-secondary) !important;
+    }
+    .btn-outline-secondary:disabled {
+      opacity: 0.4 !important;
+      cursor: not-allowed !important;
+    }
+    .btn-outline-secondary:disabled:hover {
+      background: transparent !important;
+      color: var(--text-secondary) !important;
+    }
+
+    .btn-outline-danger {
+      background: rgba(239, 68, 68, 0.05) !important;
+      border: 1px solid var(--btn-danger-border) !important;
+      color: var(--btn-danger-border) !important;
+    }
+    .btn-outline-danger:hover {
+      background: var(--btn-danger-hover-bg) !important;
+      border-color: var(--btn-danger-hover-border) !important;
+      color: var(--btn-danger-hover-color) !important;
+    }
+
+    .btn-coin {
+      background: var(--btn-coin-bg) !important;
+      border: 1px solid var(--btn-coin-border) !important;
+      color: var(--btn-coin-color) !important;
+    }
+    .btn-coin:hover {
+      background: var(--btn-coin-hover-bg) !important;
+      border-color: var(--btn-coin-hover-border) !important;
+      color: var(--btn-coin-hover-color) !important;
+    }
+    .btn-coin.suspended {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.55);
+    }
+    .btn-coin.suspended:hover {
+      background: var(--btn-coin-bg) !important;
+      border-color: var(--btn-coin-border) !important;
+      color: var(--btn-coin-color) !important;
+    }
+
+    /* Blue styled WiFi Rates Button */
+    .btn-rates {
+      background: var(--btn-rates-bg) !important;
+      border: 1px solid var(--btn-rates-border) !important;
+      color: var(--btn-rates-color) !important;
+    }
+    .btn-rates:hover {
+      background: var(--btn-rates-hover-bg) !important;
+      border-color: var(--btn-rates-hover-border) !important;
+      color: var(--btn-rates-hover-color) !important;
+    }
+
+    /* Green Free WiFi button. Colours fall back to built-in greens so every
+       theme (including third-party ones written before this button existed)
+       gets a sensible look; a theme can override via --btn-free-*. */
+    .btn-free {
+      background: var(--btn-free-bg, rgba(34, 197, 94, 0.14)) !important;
+      border: 1px solid var(--btn-free-border, #22c55e) !important;
+      color: var(--btn-free-color, #22c55e) !important;
+    }
+    .btn-free:hover {
+      background: var(--btn-free-hover-bg, #22c55e) !important;
+      border-color: var(--btn-free-hover-border, #22c55e) !important;
+      color: var(--btn-free-hover-color, #ffffff) !important;
+    }
+    .btn-free:disabled { opacity: 0.6; cursor: wait; }
+    .free-hint {
+      display: none;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      text-align: center;
+      opacity: 0.75;
+    }
+
+    /* Red styled Pause & Resume Buttons */
+    #btn-resume, #btn-pause {
+      background: var(--btn-danger-bg) !important;
+      border: 1px solid var(--btn-danger-border) !important;
+      color: var(--btn-danger-color) !important;
+    }
+    #btn-resume:hover, #btn-pause:hover {
+      background: var(--btn-danger-hover-bg) !important;
+      border-color: var(--btn-danger-hover-border) !important;
+      color: var(--btn-danger-hover-color) !important;
+    }
+
+    .btn-coin-done {
+      background: var(--btn-done-bg) !important;
+      border: 1px solid var(--btn-done-border) !important;
+      color: var(--btn-done-color) !important;
+    }
+    .btn-coin-done:hover {
+      background: var(--btn-done-hover-bg) !important;
+      border-color: var(--btn-done-hover-border) !important;
+      color: var(--btn-done-hover-color) !important;
+    }
+
+    /* Smooth collapse for Done + Cancel buttons */
+    .btn-coin-done,
+    #btn-coin-cancel {
+      max-height: 54px;
+      overflow: hidden;
+      transition: max-height 0.35s ease, opacity 0.3s ease,
+                  padding-top 0.35s ease, padding-bottom 0.35s ease,
+                  margin-top 0.35s ease,
+                  border-top-width 0.35s ease, border-bottom-width 0.35s ease,
+                  background-color 0.15s, border-color 0.15s, color 0.15s !important;
+    }
+    .btn-coin-done:disabled,
+    #btn-coin-cancel:disabled {
+      max-height: 0 !important;
+      opacity: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      margin-top: 0 !important;
+      border-top-width: 0 !important;
+      border-bottom-width: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .input-group .form-control { border-radius: 8px 0 0 8px !important; }
+    .input-group .form-control:focus { z-index: 3 !important; }
+    .input-group .btn { width: auto !important; border-radius: 0 8px 8px 0 !important; margin: 0 !important; }
+
+    /* Mode dropdown (part 4, 4.3). It is merged into the right end of Pause /
+       Resume (.split-btn) and is shown only while the customer holds both a time
+       and a data balance; otherwise the button stands alone and its label says
+       "Pause Time" / "Resume Data". .has-mode is set by renderModeSelects(). */
+    .split-btn { display: flex; width: 100%; }
+    .split-btn .btn { flex: 1 1 auto; min-width: 0; width: auto; }
+    .split-btn.has-mode .btn { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; border-right-width: 0 !important; }
+    .mode-wrap { position: relative; flex: 0 0 auto; align-items: stretch; background: var(--btn-danger-bg); border: 1px solid var(--btn-danger-border); border-left-color: var(--btn-danger-border); color: var(--btn-danger-color); border-radius: 0 8px 8px 0; }
+    .mode-wrap:hover { background: var(--btn-danger-hover-bg); color: var(--btn-danger-hover-color); }
+    /* the caret: a CSS triangle in the label colour, never intercepts the tap */
+    .mode-wrap::after { content: ""; position: absolute; right: .75em; top: 50%; margin-top: -.15em; border: .32em solid transparent; border-top-color: currentColor; border-bottom-width: 0; pointer-events: none; }
+    .mode-select { -webkit-appearance: none; -moz-appearance: none; appearance: none; flex: 1 1 auto; align-self: stretch; width: auto; height: auto !important; min-width: 0; margin: 0; background: transparent !important; border: 0 !important; border-radius: 0 !important; color: inherit !important; font-weight: 700 !important; text-transform: none; letter-spacing: 0; padding: 0 1.9em 0 .9em !important; cursor: pointer; text-overflow: clip; }
+    .mode-select:focus { box-shadow: none !important; }
+    .mode-wrap:focus-within { box-shadow: var(--focus-shadow); }
+    .mode-select option { background: var(--bg-surface); color: var(--text-primary); }
+    /* The dropdown must be 16px on phones (iOS zooms into a smaller one), but the stock
+       theme's buttons are 12px. So there the real <select> stays 16px, covers the whole
+       dropdown invisibly and takes the taps, and .mode-label under it shows the chosen
+       kind in the button's own size (syncModeLabel keeps it in step). The other themes
+       size the button and the dropdown alike and keep the plain select. */
+    .mode-label { display: none; }
+    @media (max-width: 768px), (pointer: coarse) {
+      html[data-lme-theme="default"] .mode-label { display: block; align-self: center; font-size: 12px; font-weight: 700; line-height: 1.5; white-space: nowrap; padding: 0 28px 0 12px; }
+      html[data-lme-theme="default"] .mode-wrap .mode-select { position: absolute; top: 0; left: 0; width: 100%; height: 100% !important; padding: 0 !important; opacity: 0; }
+    }
+    .mode-select option:disabled { color: var(--text-secondary); }
+
+    /* Choose view of the coin window (4.4.3) and the tappable Available Coins row (4.4.4) */
+    .coin-choose { display: flex; flex-direction: column; gap: 8px; }
+    .coin-choose[hidden], .coin-win-head[hidden], .coin-bar-bg[hidden] { display: none !important; }
+    /* one line, "Convert to Time · 12h", so these buttons are as high as "Not now" */
+    .convert-sub { font-size: 0.92em; line-height: 1; font-weight: 400; text-transform: none; letter-spacing: 0; opacity: 0.85; }
+    .convert-sub:not(:empty)::before { content: "\00a0\00b7 "; }
+    /* how many of the coins to convert */
+    .coin-use { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 4px; font-size: 0.92em; color: var(--text-secondary); }
+    .coin-use[hidden] { display: none; }
+    .coin-use .btn { flex: none; width: 44px !important; min-width: 0; min-height: 44px; margin: 0; padding: 0 !important; font-size: 20px; line-height: 1; }
+    .coin-use input { flex: none; width: 76px !important; min-height: 44px; margin: 0; text-align: center; font-size: 16px !important; font-weight: 700; -moz-appearance: textfield; appearance: textfield; }
+    .coin-use input::-webkit-inner-spin-button, .coin-use input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .coin-preview.gone { display: none; }    /* nothing to say in the choose view: no empty line under the amount */
+    .coin-row-tap { cursor: pointer; }
+    .coin-row-tap:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 1px; }
+
+    /* ======================================= LOADING SPINNER ======================================= */
+    .portal-spinner {
+      width: 34px; height: 34px;
+      border: 3px solid var(--border-color);
+      border-top-color: var(--accent-color);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ======================================= PROGRESS BAR ======================================= */
+    .progress-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      margin-bottom: 1rem; margin-top: 0.25rem; /* Adjusted smaller */
+    }
+
+    .time-text-main {
+      font-size: 2rem; font-weight: 700; line-height: 1; /* Adjusted smaller */
+      white-space: nowrap; color: var(--text-primary); transition: font-size 0.2s;
+    }
+
+    .expiry-notice {
+      font-size: 0.72rem; font-weight: 600; color: #ffffff;
+      margin-bottom: 4px; text-align: center;
+    }
+
+    .time-label-main {
+      font-size: 0.6rem; color: var(--text-secondary); text-transform: uppercase;
+      letter-spacing: 0.1em; margin-top: 6px; margin-bottom: 10px; /* Adjusted smaller */
+    }
+
+    .progress-bg { width: 100%; height: 8px; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 6px; background: #4ade80; transition: width 1s linear, background 0.3s; }
+
+    /* ======================================= SESSION INFO ======================================= */
+    .session-info { 
+      border: 1px solid var(--border-color); 
+      background: var(--bg-input);
+      border-radius: 8px; 
+      padding: 4px 10px; /* Adjusted smaller */
+      margin-bottom: 12px; /* Adjusted smaller */
+    }
+    .session-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 11px; } /* Adjusted padding/font-size */
+    .session-row + .session-row, .wlan-details + .session-row { border-top: 1px solid var(--border-color); }
+    .session-row .sk { color: var(--text-secondary); }
+    .session-row .sv { font-family: 'SFMono-Regular', Consolas, monospace; color: var(--text-primary); font-size: 11px; }
+
+    /* ======================================= WLAN DROPDOWN ======================================= */
+    #s-wlan-row.wlan-active, #l-wlan-row.wlan-active { cursor: pointer; }
+    .wlan-caret { font-size: 10px; margin-left: 4px; transition: transform 0.2s; display: inline-block; }
+    .wlan-caret.open { transform: rotate(180deg); }
+    .wlan-details {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      background: var(--bg-surface) !important;
+      border: 1px solid transparent !important;
+      padding: 0 10px;
+      border-radius: 6px;
+      margin-bottom: 0;
+      transition: max-height 0.3s ease, opacity 0.25s ease,
+                  margin-bottom 0.3s ease, border-color 0.3s ease;
+    }
+    .wlan-details.open {
+      max-height: 320px;
+      opacity: 1;
+      border-color: var(--border-color) !important;
+      margin-bottom: 8px;
+    }
+    .wlan-details .session-row { border-top: 1px solid var(--border-color) !important; }
+    .wlan-details .session-row:first-child { border-top: none !important; }
+
+    .add-panel { display: none; padding-top: 14px; margin-top: 10px; border-top: 1px dashed var(--border-color); }
+
+    /* ======================================= COIN VIEW ======================================= */
+    .coin-display { 
+      text-align: center; 
+      padding: 12px 10px; /* Adjusted smaller */
+      background: var(--bg-input);
+      border: 1px dashed var(--border-color);
+      border-radius: 10px;
+      margin-bottom: 12px; /* Adjusted smaller */
+    }
+    .coin-amount-row { display: flex; align-items: baseline; justify-content: center; gap: 3px; }
+    .coin-sym { font-size: 1.55rem; font-weight: 700; color: var(--coin-sym-color); line-height: 1; }
+    .coin-val { font-size: 2.8rem; font-weight: 700; line-height: 1; color: var(--coin-val-color); font-family: 'SFMono-Regular', Consolas, monospace; } /* Adjusted smaller */
+    .coin-preview { font-size: 0.85rem; color: var(--text-secondary); margin-top: 5px; min-height: 1.4em; }
+    .coin-preview.active { color: #86efac; }
+    .coin-win-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); margin-bottom: 5px; }
+    .coin-bar-bg { height: 8px; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; margin-bottom: 14px; }
+      .coin-bar-fill { height: 100%; border-radius: 6px; background: var(--coin-bar-high); transition: width 1s linear, background 0.3s; }
+      .coin-reconnect { display: flex; align-items: center; gap: 8px; padding: 9px 11px; margin-bottom: 12px; border-radius: 8px; background: rgba(202,138,4,0.12); border: 1px solid var(--coin-bar-med); color: var(--coin-bar-med); font-size: 0.82rem; line-height: 1.35; text-align: left; }
+      .coin-reconnect[hidden] { display: none; }
+      .coin-reconnect-spinner { flex: 0 0 auto; width: 15px; height: 15px; border: 2px solid var(--coin-bar-med); border-top-color: transparent; border-radius: 50%; animation: coin-recon-spin 0.8s linear infinite; }
+      @keyframes coin-recon-spin { to { transform: rotate(360deg); } }
+      .coin-bar-bg.paused .coin-bar-fill { opacity: 0.45; transition: opacity 0.3s; }
+    .queue-title-text { color: var(--coin-val-color); }
+
+    /* ======================================= RATES MODAL ======================================= */
+    .rates-modal-overlay {
+      display: flex; visibility: hidden; opacity: 0; pointer-events: none;
+      transition: opacity 0.35s ease, visibility 0.35s ease, backdrop-filter 0.35s ease, -webkit-backdrop-filter 0.35s ease;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); 
+      backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px);
+      z-index: 50; align-items: center; justify-content: center; padding: 1.25rem;
+    }
+    .rates-modal-overlay.open {
+      visibility: visible; opacity: 1; pointer-events: all;
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    .rates-modal {
+      width: 100%; max-width: 360px; background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: 12px; overflow: hidden; box-shadow: var(--card-shadow);
+      max-height: calc(100vh - 2.5rem); display: flex; flex-direction: column;
+      transform: translateY(15px) scale(0.95); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .rates-modal-overlay.open .rates-modal { transform: translateY(0) scale(1); }
+    .rates-modal-header { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border-color); background: var(--bg-surface-hover); }
+    .rates-modal-title { font-size: 13px; font-weight: 700; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.06em; }
+    .rates-modal-close { background: none; border: none; color: var(--text-secondary); font-size: 20px; line-height: 1; cursor: pointer; padding: 0 4px; transition: color 0.2s; }
+    .rates-modal-close:hover { color: var(--text-primary); }
+    .rates-modal-body { padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .rates-modal-sub { font-size: 11px; color: var(--text-secondary); margin-bottom: 12px; }
+    .rates-list { display: flex; flex-direction: column; gap: 8px; }
+    .rates-row { display: flex; align-items: center; justify-content: space-between; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 14px; transition: border-color 0.2s, background-color 0.2s; }
+    .rates-row:hover { border-color: var(--coin-val-color) !important; background: var(--bg-surface-hover); }
+    .rates-row .rp { color: var(--coin-val-color) !important; font-weight: 700; font-size: 15px; font-family: 'SFMono-Regular', Consolas, monospace; }
+    .rates-row .rt { color: var(--text-primary); font-size: 13px; font-weight: 700; }
+    /* WiFi Rates popup (spec 4.4.7, #32): one table per type, a Time | Data tab bar when both types have
+       rates. Every colour is a theme variable; banner-classic and rainbow-line add their own rules. */
+    .rates-tabs { display: flex; flex-shrink: 0; border-bottom: 1px solid var(--border-color); background: var(--bg-surface); }
+    .rates-tabs[hidden] { display: none; }
+    .rates-tab { flex: 1 1 0; min-height: 44px; margin: 0; padding: 0 12px; background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--text-secondary); font-family: inherit; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer; }
+    .rates-tab[aria-selected="true"] { color: var(--text-primary); border-bottom-color: var(--coin-val-color); }
+    .rates-tab:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -3px; }
+    /* with tabs the popup is pinned to the top, so the tab bar stays where the finger is when a shorter or
+       longer list takes over (a centred popup would move by half the difference in height) */
+    .rates-modal.tabbed { align-self: flex-start; margin-top: 4vh; max-height: calc(96vh - 2.5rem); }
+    .rates-table-wrap { border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; background: var(--bg-input); }
+    .rates-table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; }
+    .rates-table th { padding: 9px 6px; background: var(--bg-surface-hover); color: var(--text-secondary); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; overflow-wrap: anywhere; }
+    .rates-table td { padding: 11px 6px; border-top: 1px solid var(--border-color); overflow-wrap: anywhere; }
+    .rates-table th + th, .rates-table td + td { border-left: 1px solid var(--border-color); }
+    .rates-table tbody tr:nth-child(even) td { background: var(--bg-surface); }
+    .rates-table tbody tr:hover td { background: var(--bg-surface-hover); }
+    .rates-table .rp { color: var(--coin-val-color) !important; font-weight: 700; font-size: 15px; font-family: 'SFMono-Regular', Consolas, monospace; }
+    .rates-table .rt, .rates-table .rv { color: var(--text-primary); font-size: 13px; font-weight: 700; }
+    .rates-table .rv.none { color: var(--text-secondary); font-weight: 400; }
+    @media (max-width: 300px) {   /* a 360 px phone at 150 % zoom: keep the headings whole */
+      .rates-table th { padding: 9px 3px; font-size: 10px; letter-spacing: 0; }
+      .rates-table td { padding-left: 3px; padding-right: 3px; }
+    }
+    .nodemcu-row { display: flex; align-items: center; justify-content: space-between; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px; transition: border-color 0.2s, background-color 0.2s; cursor: pointer; }
+    .nodemcu-row:hover, .nodemcu-row:active { border-color: var(--coin-val-color) !important; background: var(--bg-surface-hover); }
+    .nodemcu-row .nm-name { color: var(--text-primary); font-size: 15px; font-weight: 700; }
+    .nodemcu-row .nm-arrow { color: var(--coin-val-color) !important; font-size: 17px; font-weight: 700; }
+    .rates-empty { color: var(--text-secondary); font-size: 12px; text-align: center; padding: 14px 0; }
+
+    /* ======================================= INSERT COIN MODAL ======================================= */
+    .coin-modal-overlay {
+      display: flex; visibility: hidden; opacity: 0; pointer-events: none;
+      transition: opacity 0.35s ease, visibility 0.35s ease, backdrop-filter 0.35s ease, -webkit-backdrop-filter 0.35s ease;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); 
+      backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px);
+      z-index: 50; align-items: center; justify-content: center; padding: 1.25rem;
+    }
+    .coin-modal-overlay.open {
+      visibility: visible; opacity: 1; pointer-events: all;
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    .coin-modal {
+      width: 100%; max-width: 360px; background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: 12px; overflow: hidden; box-shadow: var(--card-shadow);
+      max-height: calc(100vh - 2.5rem); display: flex; flex-direction: column;
+      transform: translateY(15px) scale(0.95); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .coin-modal-overlay.open .coin-modal { transform: translateY(0) scale(1); }
+
+    .portal-footer { margin-top: 12px; font-size: 11px; color: var(--text-secondary); opacity: 0.6; text-align: center; }
+    #v-load, #v-login, #v-status, #v-queue { display: none; }
+    /* ======================================= IMAGE MODAL ======================================= */
+    .img-modal-overlay {
+      display: flex; visibility: hidden; opacity: 0; pointer-events: none;
+      transition: opacity 0.35s ease, visibility 0.35s ease, backdrop-filter 0.35s ease;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); 
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      z-index: 100; align-items: center; justify-content: center; padding: 1.25rem;
+    }
+    .img-modal-overlay.open {
+      visibility: visible; opacity: 1; pointer-events: all;
+    }
+    .img-modal-content {
+      position: relative; max-width: 100%; max-height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      transform: scale(0.95); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .img-modal-overlay.open .img-modal-content { transform: scale(1); }
+    .img-modal-content img {
+      max-width: 100%; max-height: 90vh; border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5); object-fit: contain;
+    }
+    .img-modal-close {
+      position: absolute; top: -12px; right: -12px;
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      color: var(--text-primary); border-radius: 50%; width: 32px; height: 32px;
+      font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.3); z-index: 101;
+    }
+    .img-modal-close:hover { color: var(--accent-color); }
+    /* ======================================= INLINE BUTTON SPINNER ======================================= */
+.btn-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: btn-spin 0.75s linear infinite;
+  margin-left: 1px;
+  vertical-align: middle;
+}
+@keyframes btn-spin { 
+  to { transform: rotate(360deg); } 
+}
+
+  </style>
+
+  <!--
+    Portal theme (www2 > Hotspot > Portal > Theme).
+    A theme is one extra stylesheet layered over the built-in styles above and
+    under the operator's Custom CSS below, so it can restyle (and re-lay out)
+    the same markup and the portal's behaviour never changes with the theme.
+    portal_theme.sh serves the saved theme's CSS, or nothing for the stock
+    look. It is a plain, parser-inserted <link> on purpose: the stylesheet is
+    guaranteed to be applied before the first screen is shown, so there is no
+    flash of the wrong theme.
+
+      /?theme=<id>   try another theme without saving it (e.g. on your phone)
+      /?notheme=1    safe mode: skip the theme entirely (stock look)
+
+    A theme is not the dark/light switch: that is <html data-theme>, a colour
+    mode every theme supports. This one is <html data-lme-theme>, set by the
+    script at the end of <body> once portal_config.sh has answered.
+  -->
+  <link id="theme-css" rel="stylesheet" href="/cgi-bin/portal_theme.sh">
+  <script>
+  (function () {
+    var l       = document.getElementById('theme-css');
+    var qs      = window.location.search;
+    var m       = /[?&]theme=([a-z0-9_-]{1,32})(&|$)/.exec(qs);
+    var preview = /[?&]cssprev=1(&|$)/.test(qs) && window.parent !== window;
+    window.__lmeTheme = { link: l, id: m ? m[1] : '' };
+    if (!l) return;
+
+    var off = /[?&]notheme=1(&|$)/.test(qs);
+    // A visit that already tripped the safety check keeps the stock look
+    if (!off && !preview) { try { off = window.sessionStorage.getItem('lme_theme_bad') === '1'; } catch (e) {} }
+    if (off) {
+      if (l.parentNode) l.parentNode.removeChild(l);
+      window.__lmeTheme.link = null;
+      window.__lmeTheme.id = '';
+      return;
+    }
+    if (m) {
+      l.href = '/cgi-bin/portal_theme.sh?id=' + m[1];
+      document.documentElement.setAttribute('data-lme-theme', m[1]);
+    }
+  })();
+  </script>
+
+  <!--
+    Operator custom CSS (www2 > Hotspot > Portal > Custom CSS).
+    It is added as its OWN <link>, after every built-in style, so (a) it wins
+    the cascade at equal specificity and (b) a mistake inside it can only ever
+    hurt the custom rules themselves — never the stock stylesheet above.
+
+      /?nocss=1      safe mode: skip the custom CSS entirely
+      /?cssdraft=1   (admin preview) load the unsaved draft instead
+      /?cssprev=1    (admin preview, inside the www2 iframe) block anything that
+                     would change real state and enable the preview hooks
+
+    An automatic on-device check (script at the end of <body>) drops the custom
+    CSS for a visit if it ever hides or breaks the ways to get online.
+  -->
+  <script>
+  (function () {
+    var qs      = window.location.search;
+    var safe    = /[?&]nocss=1(&|$)/.test(qs);
+    var draft   = /[?&]cssdraft=1(&|$)/.test(qs);
+    var preview = /[?&]cssprev=1(&|$)/.test(qs) && window.parent !== window;
+    window.__lmeCss = { link: null, preview: preview };
+
+    // The admin preview is the real, live portal page inside an iframe — make
+    // sure clicking around in it can never start/cancel a coin session, log a
+    // device in or pause it.
+    if (preview && window.fetch) {
+      var realFetch = window.fetch;
+      window.fetch = function (u) {
+        var url = String(u);
+        if (/\/cgi-bin\/(login|logout|coin_result)\.sh/.test(url) ||
+            /\/cgi-bin\/coin\.sh\?(?:[^#]*&)?action=(start|cancel)\b/.test(url)) {
+          return Promise.reject(new Error('disabled in preview'));
+        }
+        return realFetch.apply(this, arguments);
+      };
+    }
+
+    if (safe) return;
+    // A visit that already tripped the safety check keeps the stock look
+    try { if (!preview && window.sessionStorage.getItem('lme_css_bad') === '1') return; } catch (e) {}
+
+    var l = document.createElement('link');
+    l.rel  = 'stylesheet';
+    l.id   = 'custom-css';
+    l.href = '/cgi-bin/portal_css.sh' + (draft ? '?draft=1&_=' + new Date().getTime() : '');
+    document.head.appendChild(l);
+    window.__lmeCss.link = l;
+  })();
+  </script>
+</head>
+<body>
+
+<div class="portal-wrap">
+  <div class="portal-card">
+
+    <div class="portal-header" style="justify-content: space-between;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <img class="portal-signal" src="/img/favicon.ico?v=1.0.0" alt="icon"
+          onerror="this.style.display='none';var _f=document.getElementById('fav');if(_f)_f.removeAttribute('href');"
+          onload="this.style.display='';var _f=document.getElementById('fav');if(_f)_f.href=this.src;">
+        <div>
+          <div class="portal-brand">...</div>
+          <div class="portal-title">...</div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 4px;">
+        <button id="speaker-toggle" class="speaker-toggle-btn" aria-label="Toggle Audio">
+          <!-- Speaker On -->
+          <svg class="spk-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <!-- Speaker Off (muted) -->
+          <svg class="spk-off" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme">
+          <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="portal-body">
+
+      <!-- Automatically Populating Promo Carousel -->
+      <div id="promo-carousel" class="promo-wrap">
+        <div id="promo-track" class="promo-track"></div>
+        <div id="promo-indicators" class="promo-indicators"></div>
+        
+        <!-- Navigation Arrows -->
+        <button id="promo-prev" class="promo-arrow promo-arrow-left" aria-label="Previous">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button id="promo-next" class="promo-arrow promo-arrow-right" aria-label="Next">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+
+      <div id="v-load">
+        <div class="d-flex flex-column align-items-center justify-content-center py-4 gap-3">
+          <div class="portal-spinner"></div>
+          <p class="mb-0" style="font-size: 12px; color: var(--text-secondary);">Checking session&hellip;</p>
+        </div>
+      </div>
+
+      <div id="v-login">
+        <h1 class="view-title" id="login-title">Disconnected</h1>
+        <p class="view-subtitle" id="login-sub">Insert Coins or Enter a voucher code to get online.</p>
+
+        <div class="progress-wrap" id="resume-progress-wrap" style="display:none;">
+          <div class="expiry-notice" id="resume-expiry-notice" style="display:none;"></div>
+          <div class="time-text-main" id="resume-time">--:--</div>
+          <div class="time-label-main">available to resume</div>
+          <div class="progress-bg">
+            <div class="progress-fill" id="resume-prog-fill" style="width: 100%; background:#4ade80;"></div>
+          </div>
+        </div>
+
+        <div class="session-info">
+          <div class="session-row">
+            <span class="sk">Device MAC</span>
+            <span class="sv" id="l-mac">--</span>
+          </div>
+          <div class="session-row">
+            <span class="sk">Device IP</span>
+            <span class="sv" id="l-ip">--</span>
+          </div>
+          <div class="session-row" id="l-wlan-row" onclick="toggleWlan('l')">
+            <span class="sk">Connection <span id="l-wlan-caret" class="wlan-caret" style="display:none;">&#9660;</span></span>
+            <span class="sv" id="l-wlan">--</span>
+          </div>
+          <div class="wlan-details" id="l-wlan-details">
+            <div class="session-row">
+              <span class="sk">Signal (dBm, est.)</span>
+              <span class="sv" id="l-rssi">--</span>
+            </div>
+            <div class="session-row">
+              <span class="sk">SNR</span>
+              <span class="sv" id="l-snr">--</span>
+            </div>
+          </div>
+          <div class="session-row" id="l-other-row" style="display:none;">
+            <span class="sk" id="l-other-k">Data balance</span>
+            <span class="sv" id="l-other-v">--</span>
+          </div>
+          <div class="session-row" id="l-coins-row" style="display:none;">
+            <span class="sk">Available Coins</span>
+            <span class="sv" id="l-coins" style="color: var(--coin-val-color);">--</span>
+          </div>
+        </div>
+
+        <!-- Flexbox container perfectly spaces visible buttons by 8px without interfering margins -->
+        <div class="d-flex flex-column gap-2">
+          <button class="btn btn-free" id="btn-free-login" onclick="doFreeWifi()" style="display:none;">Free WiFi</button>
+          <button class="btn btn-coin" id="btn-coin-login" onclick="startCoinFlow(false)" style="display:none;">Insert Coin</button>
+          <div class="split-btn" id="split-login" style="display:none;">
+            <button class="btn btn-primary" id="btn-resume" onclick="doResume()" style="display:none;">Resume Time</button>
+            <div class="mode-wrap" id="mode-wrap-login" style="display:none;">
+              <span class="mode-label" id="mode-label-login" aria-hidden="true">Time</span>
+              <select class="form-control mode-select" id="mode-select-login" aria-label="Mode" onchange="onModeChange('login')">
+                <option value="time">Time</option>
+                <option value="data">Data</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-rates" id="btn-rates-login" onclick="openRatesModal()" style="display:none;">WiFi Rates</button>
+        </div>
+
+        <div class="free-hint" id="free-hint"></div>
+
+        <div class="add-panel" id="login-panel" style="display:block;">
+          <label class="form-label" for="login-code">Voucher Code</label>
+          <div class="input-group mb-0">
+            <input id="login-code" class="form-control" type="text"
+                   placeholder="Enter voucher here..."
+                   autocomplete="off" autocapitalize="characters" spellcheck="false">
+            <button class="btn btn-primary" onclick="doLogin()">Submit</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="v-status">
+        <h1 class="view-title">Connected</h1>
+        <p class="view-subtitle">Internet access is active on this device.</p>
+
+        <div class="progress-wrap">
+          <div class="expiry-notice" id="status-expiry-notice" style="display:none;"></div>
+          <div class="time-text-main" id="time-txt">--:--</div>
+          <div class="time-label-main">remaining time</div>
+          <div class="progress-bg">
+            <div class="progress-fill" id="prog-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <div class="session-info">
+          <div class="session-row">
+            <span class="sk">Device MAC</span>
+            <span class="sv" id="s-mac">--</span>
+          </div>
+          <div class="session-row">
+            <span class="sk">Device IP</span>
+            <span class="sv" id="s-ip">--</span>
+          </div>
+          <div class="session-row" id="s-wlan-row" onclick="toggleWlan('s')">
+            <span class="sk">Connection <span id="s-wlan-caret" class="wlan-caret" style="display:none;">&#9660;</span></span>
+            <span class="sv" id="s-wlan">--</span>
+          </div>
+          <div class="wlan-details" id="s-wlan-details">
+            <div class="session-row">
+              <span class="sk">Signal (dBm, est.)</span>
+              <span class="sv" id="s-rssi">--</span>
+            </div>
+            <div class="session-row">
+              <span class="sk">SNR</span>
+              <span class="sv" id="s-snr">--</span>
+            </div>
+          </div>
+          <div class="session-row" id="s-other-row" style="display:none;">
+            <span class="sk" id="s-other-k">Data balance</span>
+            <span class="sv" id="s-other-v">--</span>
+          </div>
+          <div class="session-row" id="s-coins-row" style="display:none;">
+            <span class="sk">Available Coins</span>
+            <span class="sv" id="s-coins" style="color: var(--coin-val-color);">--</span>
+          </div>
+        </div>
+
+        <div class="d-flex flex-column gap-2">
+          <button class="btn btn-coin" id="btn-coin-status" onclick="startCoinFlow(true)" style="display:none;">Insert Coin</button>
+          <div class="split-btn" id="split-status">
+            <button class="btn btn-danger" id="btn-pause" onclick="doLogout()">Pause Time</button>
+            <div class="mode-wrap" id="mode-wrap-status" style="display:none;">
+              <span class="mode-label" id="mode-label-status" aria-hidden="true">Time</span>
+              <select class="form-control mode-select" id="mode-select-status" aria-label="Mode" onchange="onModeChange('status')">
+                <option value="time">Time</option>
+                <option value="data">Data</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-rates" id="btn-rates-status" onclick="openRatesModal()" style="display:none;">WiFi Rates</button>
+        </div>
+
+        <div class="add-panel" id="add-panel" style="display:block;">
+          <label class="form-label" for="add-code">Voucher Code</label>
+          <div class="input-group mb-0">
+            <input id="add-code" class="form-control" type="text"
+                   placeholder="Enter voucher here..."
+                   autocomplete="off" autocapitalize="characters" spellcheck="false">
+            <button class="btn btn-primary" onclick="doAddTime()">Submit</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="v-queue">
+        <h1 class="view-title">Waiting in Line</h1>
+        <p class="view-subtitle" id="queue-sub">Someone else is currently using the coin slot.</p>
+
+        <div class="d-flex flex-column align-items-center justify-content-center py-4 gap-3">
+          <div class="portal-spinner"></div>
+          <h2 class="queue-title-text" style="font-weight: 700; margin: 0; font-size: 1.8rem;">
+            Position: <span id="queue-pos">--</span>
+          </h2>
+          <p class="mb-0 text-center" style="font-size: 11px; color: var(--text-secondary); max-width: 250px;">
+            Please stay on this page.<br>Your turn will start automatically when the slot is free.
+          </p>
+        </div>
+
+        <button class="btn btn-outline-danger mt-3" onclick="doQueueCancel()">Leave Queue</button>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="portal-footer" id="portal-footer-text">
+    ...
+  </div>
+  <div class="portal-footer" style="opacity:.45;font-size:10px;margin-top:2px;">
+    lmepisowifi &middot; AGPLv3 &middot;
+    <a href="https://github.com/lmepisowifi/tmwim2-2050-g40" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">Source</a>
+  </div>
+</div>
+
+<div class="rates-modal-overlay" id="rates-modal-overlay" onclick="if (event.target === this) closeRatesModal();">
+  <div class="rates-modal" id="rates-modal">
+    <div class="rates-modal-header">
+      <span class="rates-modal-title">· WiFi Rates</span>
+      <button class="rates-modal-close" onclick="closeRatesModal()" aria-label="Close">&times;</button>
+    </div>
+    <div class="rates-tabs" id="rates-tabs" role="tablist" aria-label="Rates" hidden></div>
+    <div class="rates-modal-body">
+      <div class="rates-list" id="rates-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="rates-modal-overlay" id="nodemcu-modal-overlay" onclick="if (event.target === this) closeNodemcuModal();">
+  <div class="rates-modal">
+    <div class="rates-modal-header">
+      <span class="rates-modal-title">&middot; Select Coin Slot</span>
+      <button class="rates-modal-close" onclick="closeNodemcuModal()" aria-label="Close">&times;</button>
+    </div>
+    <div class="rates-modal-body">
+      <p class="rates-modal-sub">Choose which coin slot to insert into.</p>
+      <div class="rates-list" id="nodemcu-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="coin-modal-overlay" id="coin-modal-overlay">
+  <div class="coin-modal">
+    <div class="rates-modal-header">
+      <span class="rates-modal-title" id="coin-modal-title">· Insert Coin</span>
+      <button class="rates-modal-close" onclick="closeCoinModal()" aria-label="Close">&times;</button>
+    </div>
+    <div class="rates-modal-body">
+      <p class="rates-modal-sub" id="coin-modal-sub">Drop coins into the slot now.</p>
+
+      <div class="coin-display">
+        <div class="coin-amount-row">
+          <span class="coin-sym lme-cur">&#8369;</span>
+          <span class="coin-val" id="coin-amount">0</span>
+        </div>
+        <div class="coin-preview" id="coin-preview">insert coins to begin</div>
+      </div>
+
+      <div class="coin-win-head">
+        <span>Coin window</span>
+        <span id="coin-win-txt">&ndash;</span>
+      </div>
+      <div class="coin-bar-bg">
+        <div class="coin-bar-fill" id="coin-bar-fill" style="width:100%"></div>
+      </div>
+
+      <div class="coin-reconnect" id="coin-reconnect" role="status" aria-live="polite" hidden>
+        <span class="coin-reconnect-spinner" aria-hidden="true"></span>
+        <span class="coin-reconnect-txt">Reconnecting to coin slot&hellip; your coins are safe and the timer is paused.</span>
+      </div>
+
+      <div class="coin-choose" id="coin-choose" hidden>
+        <div class="coin-use" id="coin-use" hidden>
+          <label for="coin-use-amt">Use <span class="lme-cur">&#8369;</span></label>
+          <button type="button" class="btn btn-outline-secondary" id="coin-use-less" onclick="stepUse(-1)" aria-label="One less">&minus;</button>
+          <input type="number" class="form-control" id="coin-use-amt" inputmode="numeric" min="1" step="1" oninput="setUse(this.value)" onblur="showUse()">
+          <button type="button" class="btn btn-outline-secondary" id="coin-use-more" onclick="stepUse(1)" aria-label="One more">+</button>
+        </div>
+        <button class="btn btn-primary" id="btn-convert-time" onclick="askConvert('time')"><span class="convert-lbl">Convert to Time</span><span class="convert-sub" id="convert-time-sub"></span></button>
+        <button class="btn btn-primary" id="btn-convert-data" onclick="askConvert('data')"><span class="convert-lbl">Convert to Data</span><span class="convert-sub" id="convert-data-sub"></span></button>
+        <button class="btn btn-outline-secondary" id="btn-coin-notnow" onclick="closeChoose()">Not now</button>
+      </div>
+      <!-- second step of a conversion: "are you sure" -->
+      <div class="coin-choose" id="coin-confirm" hidden>
+        <button class="btn btn-primary" id="btn-convert-yes" onclick="confirmConvert()">Yes</button>
+        <button class="btn btn-outline-secondary" id="btn-convert-back" onclick="cancelConfirm()">Go back</button>
+      </div>
+
+      <button class="btn btn-coin-done" id="btn-coin-done" onclick="doCoinDone()" disabled>Done</button>
+      <button class="btn btn-outline-secondary mt-2" id="btn-coin-cancel" onclick="doCoinCancel()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="img-modal-overlay" id="img-modal-overlay" onclick="if (event.target === this || event.target.className === 'img-modal-content') closeImgModal();">
+  <div class="img-modal-content">
+    <button class="img-modal-close" onclick="closeImgModal()" aria-label="Close">&times;</button>
+    <img id="img-modal-src" src="" alt="Full size preview">
+  </div>
+</div>
+
+<audio id="bg-music" loop preload="auto" style="display:none;"></audio>
+<audio id="coin-bg-music" loop preload="auto" style="display:none;"></audio>
+<audio id="coin-sound" preload="auto" style="display:none;"></audio>
+
+<script src="/js/jquery.min.js?v=1.0.0"></script>
+<script src="/js/toastr.min.js?v=1.0.0"></script>
+<script>
+/* ────────────────────────────────────────────────────────────────
+   Tab Title / Favicon Sync (follows the header, not hardcoded)
+   Header markup is the single source of truth: whatever text/logo
+   is in .portal-title / .portal-signal is mirrored into the browser
+   tab. Runs immediately (DOM above this script tag already exists),
+   and again later when portal_config.sh applies branding overrides.
+──────────────────────────────────────────────────────────────── */
+function _syncTabFromHeader() {
+  var titleEl = document.querySelector('.portal-title');
+  var logoEl  = document.querySelector('.portal-signal');
+  var favEl   = document.getElementById('fav');
+  if (titleEl && titleEl.textContent) document.title = titleEl.textContent;
+  if (logoEl && logoEl.src && favEl) favEl.href = logoEl.src;
+}
+_syncTabFromHeader();
+
+/* ────────────────────────────────────────────────────────────────
+   Theme Toggling Handler
+──────────────────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', function() {
+  var themeToggleBtn = document.getElementById('theme-toggle');
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', function() {
+      var currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+      var newTheme = (currentTheme === 'dark') ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', newTheme);
+      try { localStorage.setItem('theme', newTheme); } catch (e) {}
+    });
+  }
+});
+
+/* ────────────────────────────────────────────────────────────────
+   Audio Engine (Web Audio API - Flawless Gapless Looping)
+──────────────────────────────────────────────────────────────── */
+// localStorage throws in Apple's Captive Network Assistant webview
+// (captive.apple.com) too - same failure mode as AudioContext just below.
+// This line used to be unguarded and was the actual cause of views staying
+// display:none forever: an uncaught exception here aborts the rest of this
+// script block before show()/the config fetch ever run.
+// Currency symbol (www2 > Hotspot > Portal > Branding): the peso sign until portal_config.sh says otherwise.
+var LME_CUR = '₱';
+var _audioMuted = false;
+try {
+  _audioMuted = localStorage.getItem('audioMuted') === '1';
+} catch (e) {
+  console.warn('[Storage] localStorage unavailable (captive portal webview?):', e);
+}
+// AudioContext is unavailable in Apple's Captive Network Assistant webview
+// (captive.apple.com). An uncaught constructor failure here halts the entire
+// script block, leaving all views display:none forever. Guard with try/catch
+// so the portal renders even when the audio engine can't initialise.
+var _audioCtx    = null;
+var _masterGain  = null;
+var PORTAL_BG_FADE_IN_SECONDS = 5;
+var _portalBgGain = null;
+try {
+  _audioCtx   = new (window.AudioContext || window.webkitAudioContext)();
+  _masterGain = _audioCtx.createGain();
+  _masterGain.connect(_audioCtx.destination);
+  _masterGain.gain.value = _audioMuted ? 0 : 1; // 0 = Muted, 1 = Full Volume
+  // Dedicated gain stage for portal background music only, so it can
+  // fade in from silence (avoids startling users with volume maxed out).
+  // Insert-coin music and the coin sound stay on _masterGain, unaffected.
+  _portalBgGain = _audioCtx.createGain();
+  _portalBgGain.connect(_masterGain);
+  // Some browsers (esp. captive-portal webviews) already grant playback
+  // permission from the page-open action itself. Try immediately; if blocked,
+  // the click/touch/key unlock listeners below act as the fallback.
+  _audioCtx.resume().catch(function(){});
+} catch(e) {
+  console.warn('[Audio] AudioContext unavailable (captive portal webview?):', e);
+}
+
+// Audio Buffers (Memory)
+var _portalBgBuffer = null;
+var _insertBgBuffer = null;
+var _coinSoundBuffer = null;
+// Set when _playCoinBgMusic() is called before _insertBgBuffer has finished
+// loading/decoding (e.g. user taps "Insert Coin" right after page load,
+// before the mp3 fetched from portal_config.sh has arrived). Without this,
+// the play request was silently dropped with nothing to retry it once the
+// buffer became available - unlike portal bg music, which already retries
+// via _tryPlayBg() from _loadAudio().
+var _insertBgPending = false;
+
+// Active Playback Sources
+var _portalBgSource = null;
+var _insertBgSource = null;
+
+var _lastCoinAmount = 0;
+
+function _applyMute(muted) {
+  try {
+    _audioMuted = muted;
+    localStorage.setItem('audioMuted', muted ? '1' : '0');
+    var btn = document.getElementById('speaker-toggle');
+    if (btn) {
+      btn.classList.toggle('muted', muted);
+      btn.setAttribute('aria-label', muted ? 'Unmute Audio' : 'Mute Audio');
+    }
+
+    // Instantly mute or unmute all sounds
+    _masterGain.gain.value = muted ? 0 : 1;
+
+    // Browsers block audio until a user clicks. If unmuted, try to wake it up.
+    if (!muted && _audioCtx.state === 'suspended') {
+      _audioCtx.resume();
+    }
+  } catch(e) { console.error(e); }
+}
+
+function _loadAudio(url, type) {
+  if (!url || !_audioCtx) return;
+  fetch(url)
+    .then(function(res) { return res.arrayBuffer(); })
+    .then(function(data) { return _audioCtx.decodeAudioData(data); })
+    .then(function(buffer) {
+      if (type === 'portal') {
+        _portalBgBuffer = buffer;
+        _tryPlayBg();
+      } else if (type === 'insert') {
+        _insertBgBuffer = buffer;
+        if (_insertBgPending) {
+          _insertBgPending = false;
+          var overlay = document.getElementById('coin-modal-overlay');
+          if (overlay && overlay.classList.contains('open')) _playCoinBgMusic();
+        }
+      } else if (type === 'coin') {
+        _coinSoundBuffer = buffer;
+      }
+    })
+    .catch(function(e) { console.error("Audio load error:", e); });
+}
+
+function _tryPlayBg() {
+  try {
+    if (!_audioCtx || !_portalBgBuffer) return; // No audio engine or buffer not loaded yet
+    var overlay = document.getElementById('coin-modal-overlay');
+    var isCoinWindowOpen = overlay && overlay.classList.contains('open');
+    if (isCoinWindowOpen && _insertBgBuffer) return; // Wait if coin window is active
+
+    if (_audioCtx.state === 'suspended') return; // Still locked; _unlockAudioCtx() will retry once unlocked
+    _playPortalBgMusic();
+  } catch(e) { console.error(e); }
+}
+
+/* Unlock the AudioContext on the user's first *successful* interaction, no
+   matter whether that interaction happens before or after the music file
+   has finished downloading/decoding. Crucially, this does NOT give up
+   after the first qualifying event: a scroll-ending touchend (or other
+   gesture the browser doesn't count as valid audio-activation) can fire
+   this listener without actually unlocking the context, so we keep
+   listening until resume() truly succeeds (state becomes 'running').
+   touchstart is included since it's the most reliable unlock signal on
+   mobile, and firing before any scroll begins. */
+
+function _unlockAudioCtx() {
+  if (!_audioCtx) return;
+  _audioCtx.resume().then(function() {
+    if (_audioCtx.state === 'running') {
+      document.removeEventListener('click', _unlockAudioCtx);
+      document.removeEventListener('touchstart', _unlockAudioCtx);
+      document.removeEventListener('touchend', _unlockAudioCtx);
+      document.removeEventListener('keydown', _unlockAudioCtx);
+      document.removeEventListener('visibilitychange', _unlockAudioCtx);
+    }
+    _tryPlayBg();
+  }).catch(function(){});
+}
+document.addEventListener('click', _unlockAudioCtx, { passive: true });
+document.addEventListener('touchstart', _unlockAudioCtx, { passive: true });
+document.addEventListener('touchend', _unlockAudioCtx, { passive: true });
+document.addEventListener('keydown', _unlockAudioCtx, { passive: true });
+// Returning to this tab (e.g. after switching away) is another chance to retry.
+document.addEventListener('visibilitychange', function() {
+  if (document.visibilityState === 'visible') _unlockAudioCtx();
+});
+
+function _playPortalBgMusic() {
+  if (!_audioCtx || !_portalBgGain || !_portalBgBuffer || _portalBgSource) return;
+  try {
+    _portalBgSource = _audioCtx.createBufferSource();
+    _portalBgSource.buffer = _portalBgBuffer;
+    _portalBgSource.loop = true; // Perfect gapless playback
+    _portalBgSource.connect(_portalBgGain);
+
+    // Fade in from silence instead of jumping straight to full volume
+    var now = _audioCtx.currentTime;
+    _portalBgGain.gain.cancelScheduledValues(now);
+    _portalBgGain.gain.setValueAtTime(0, now);
+    _portalBgGain.gain.linearRampToValueAtTime(1, now + PORTAL_BG_FADE_IN_SECONDS);
+
+    _portalBgSource.start(0);
+  } catch(e) {}
+}
+
+function _stopPortalBgMusic() {
+  if (_portalBgSource) {
+    try { _portalBgSource.stop(); } catch(e){}
+    _portalBgSource.disconnect();
+    _portalBgSource = null;
+  }
+}
+
+function playCoinSound() {
+  if (!_audioCtx || !_coinSoundBuffer) return;
+  try {
+    // Generate a fresh source for overlap capability (fast coin drops)
+    var source = _audioCtx.createBufferSource();
+    source.buffer = _coinSoundBuffer;
+    source.connect(_masterGain);
+    source.start(0);
+  } catch(e) {}
+}
+
+function _playCoinBgMusic() {
+  if (!_audioCtx) return;
+  if (!_insertBgBuffer) { _insertBgPending = true; return; } // retried by _loadAudio() once decoded
+  _insertBgPending = false;
+  try {
+    _stopPortalBgMusic(); // Silence portal music
+
+    if (_insertBgSource) {
+      try { _insertBgSource.stop(); } catch(e){}
+      _insertBgSource.disconnect();
+    }
+
+
+    var startSource = function() {
+      _insertBgSource = _audioCtx.createBufferSource();
+      _insertBgSource.buffer = _insertBgBuffer;
+      _insertBgSource.loop = true; // Perfect gapless playback
+      _insertBgSource.connect(_masterGain);
+      _insertBgSource.start(0);
+    };
+
+    if (_audioCtx.state !== 'running') {
+      _audioCtx.resume().then(startSource).catch(startSource);
+    } else {
+      startSource();
+    }
+  } catch(e) { console.error(e); }
+}
+
+function _pauseCoinBgMusic() {
+  if (!_audioCtx) return;
+  _insertBgPending = false; // modal is closing, don't auto-start insert music once its buffer arrives
+  try {
+    // Kill the insert coin music
+    if (_insertBgSource) {
+      try { _insertBgSource.stop(); } catch(e){}
+      _insertBgSource.disconnect();
+      _insertBgSource = null;
+    }
+    // Fire up the portal music again
+    _playPortalBgMusic(); 
+  } catch(e) { console.error(e); }
+}
+
+// Properly hide the buttons when the coin session is ending (e.g. expiry, complete)
+// Their visibility is tied to the disabled attribute via CSS.
+function _hideCoinButtons() {
+  var doneBtn = document.getElementById('btn-coin-done');
+  if (doneBtn) doneBtn.disabled = true;
+  var cancelBtn = document.getElementById('btn-coin-cancel');
+  if (cancelBtn) cancelBtn.disabled = true;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  _applyMute(_audioMuted); 
+  var speakerBtn = document.getElementById('speaker-toggle');
+  if (speakerBtn) {
+    speakerBtn.addEventListener('click', function() {
+      _applyMute(!_audioMuted);
+    });
+  }
+});
+/* ────────────────────────────────────────────────────────────────
+   Dynamic Image Carousel Logic
+──────────────────────────────────────────────────────────────── */
+var _carouselSlide = 0;
+var _carouselTimer = null;
+
+
+/* ────────────────────────────────────────────────────────────────
+   State
+──────────────────────────────────────────────────────────────── */
+var _timerID          = null;
+var _serverRemaining  = 0;
+var _serverUsed       = 0;
+var _sessionTotal     = 0;
+var _timerStartTime   = 0;
+
+var _coinPollID       = null;
+var _coinWinID        = null;
+var _coinExpireTimeout = null;   // forced-close safety net when local timer hits 0
+var _coinInitialLeft  = 0;
+var _coinStartTime    = 0;
+var _coinSID          = null;
+var _coinTimeout      = 30;
+var _coinWinLeft      = 0;
+    var _coinFromStatus   = false;
+    var _isFinalizing     = false;
+    var _coinReconnecting = false;   // true while NodeMCU link is stale mid-session
+var _queuePollID      = null;
+var _coinPendingWait  = false;   
+var _cachedRates      = '';      
+var _coinSuspended    = false;
+var _autoResuming     = false;   // guards against firing doResume(true) twice while one is in flight
+var _autoResumeFailedAt = 0;     // Date.now() of the last silent resume that did not work: no new silent try for a while, so the paused screen (and its manual Resume button) can be drawn
+var _reloadAfterTimeAdded = false; // admin-configured (status.sh); see checkStatus()
+var _coinCooldownRemaining = 0;
+var _coinNodemcus     = [];      // [{id,title}, ...] from coin.sh's config action — only >1 entry shows the picker
+var _coinNodeID       = null;    // which unit the in-flight/active session targets
+var _pendingFromStatus = false;  // fromStatus flag stashed while the picker is open
+var _wlanRefreshID    = null;    // polls WLAN signal stats while the Connection dropdown is open
+var _wlanRefreshPrefix = null;   // which view ('s'/'l') owns the open dropdown
+
+// Data balances (spec part 4). DATA_POLL_MS is 4.6's poll while data runs and
+// the tab is visible; it is the only recurring status source in data mode.
+var DATA_POLL_MS      = 5000;
+var _lastS            = null;    // the last status.sh reply (S, part 2 2.1); redraws that need no request read it
+var _userSel          = null;    // the mode the customer picked in the paused view's dropdown (4.1.2 selMode)
+var _selMode          = 'time';  // the mode the main display and the Resume button refer to
+var _retryID          = null;    // the one pending status retry (4.6 rule 4)
+var _dataPollID       = null;    // 4.6: exactly one of _timerID and _dataPollID is active while a mode runs
+var _dataZeroID       = null;    // 4.6 rule 7: the 1 s re-check while a data row reads 0 and is still running
+var _modeBusy         = false;   // a mode switch (4.3.3) is in flight
+var _cfg              = null;    // the last coin.sh?action=config reply (C, part 2 2.2)
+var _chooseOpen       = false;   // the choose view (4.4.3) is what the coin window shows
+var _convertBusy      = false;   // a convert request is in flight
+var _chooseState      = null;    // {amount, pm, pb} the choose view is drawn from
+var _prevRun          = null;    // the running mode of the previous non-legacy reply (4.8.3 compares it with the next)
+var _ownChangeUntil   = 0;       // Date.now() before which a change of the running mode was the customer's own action
+
+/* ────────────────────────────────────────────────────────────────
+   Utilities
+──────────────────────────────────────────────────────────────── */
+function show(id) {
+  ['v-load','v-login','v-status','v-queue'].forEach(function(v) {
+    document.getElementById(v).style.display = (v === id) ? 'block' : 'none';
+  });
+}
+
+function pad(n) { return (n < 10) ? '0' + n : '' + n; }
+
+function fmtCountdown(secs) {
+  if (secs <= 0) return '0s';
+  var d = Math.floor(secs / 86400);
+  var h = Math.floor((secs % 86400) / 3600);
+  var m = Math.floor((secs % 3600) / 60);
+  var s = secs % 60;
+
+  if (d > 0) return d + 'd ' + h + 'h ' + m + 'm';
+  if (h > 0) return h + 'h ' + m + 'm ' + s + 's';
+  if (m > 0) return m + 'm ' + s + 's';
+  return s + 's';
+}
+
+
+function fmtMinutesLong(mins) {
+  mins = parseInt(mins, 10) || 0;
+  if (mins === 0) return '0m';
+  var d = Math.floor(mins / 1440);
+  var h = Math.floor((mins % 1440) / 60);
+  var m = mins % 60;
+  var res = [];
+  if (d > 0) res.push(d + 'd');
+  if (h > 0) res.push(h + 'h');
+  if (m > 0) res.push(m + 'm');
+  return res.join(' ');
+}
+
+/* Shows/hides the small "Xh Ym expires in Xh Ym" line above a countdown
+   for a customer whose remaining time includes a validity-limited (rate
+   expiry) chunk - see ratevalidity.sh / status.sh's expiring_remaining
+   and expiring_deadline_secs fields. deadlineSecs is how many seconds are
+   left before that chunk's deadline, NOT a calendar timestamp - the
+   backend's deadline is tracked against device uptime (see
+   ratevalidity.sh), which has no meaning to the browser, so status.sh
+   already converts it to a relative countdown before it gets here.
+   Hidden entirely for a purely no-expiry balance (remainSecs/deadlineSecs
+   both 0), which is the common case. */
+function updateExpiryNotice(elId, remainSecs, deadlineSecs) {
+  var el = document.getElementById(elId);
+  if (!el) return;
+  if (!(remainSecs > 0) || !(deadlineSecs > 0)) {
+    el.style.display = 'none';
+    return;
+  }
+  var mins = Math.max(1, Math.ceil(remainSecs / 60));
+  var dmins = Math.max(1, Math.ceil(deadlineSecs / 60));
+  el.textContent = fmtMinutesLong(mins) + ' expires in ' + fmtMinutesLong(dmins);
+  el.style.display = 'block';
+}
+
+/* ────────────────────────────────────────────────────────────────
+   Data balances (spec part 4). Everything here is inert on a time-only
+   install: status.sh then has no data_enabled key ("legacy", 4.1.2) and every
+   view, label and request is today's.
+──────────────────────────────────────────────────────────────── */
+
+/* Decimal units (D-7), always rounded down, so the page never promises more
+   than remains and a non-zero balance never shows as 0 (4.1.3). */
+function fmtBytes(n) {
+  n = Math.floor(Number(n));
+  if (!(n > 0)) return '0 MB';
+  if (n < 1000)       return '<1 KB';
+  if (n < 1000000)    return Math.floor(n / 1000) + ' KB';
+  if (n < 1000000000) return Math.floor(n / 1000000) + ' MB';
+  var g = Math.floor(n / 100000000) / 10;
+  return (g % 1 === 0 ? String(g) : g.toFixed(1)) + ' GB';
+}
+
+/* Data twin of updateExpiryNotice: "<bytes> expires in <time>", hidden when
+   either number is 0. */
+function updateExpiryNoticeData(elId, remBytes, deadlineSecs) {
+  var el = document.getElementById(elId);
+  if (!el) return;
+  if (!(remBytes > 0) || !(deadlineSecs > 0)) {
+    el.style.display = 'none';
+    return;
+  }
+  var dmins = Math.max(1, Math.ceil(deadlineSecs / 60));
+  el.textContent = fmtBytes(remBytes) + ' expires in ' + fmtMinutesLong(dmins);
+  el.style.display = 'block';
+}
+
+/* 4.1.2: the flags every view is built from. */
+function portalFlags(d) {
+  var f = {};
+  f.legacy       = !Object.prototype.hasOwnProperty.call(d, 'data_enabled');
+  f.timeEnabled  = f.legacy ? true  : !!d.time_enabled;
+  f.dataEnabled  = f.legacy ? false : !!d.data_enabled;
+  f.bothEnabled  = f.timeEnabled && f.dataEnabled;
+  f.timeUsable   = d.remaining > 0;
+  f.dataUsable   = d.data_remaining > 0;
+  f.running      = d.logged_in ? (d.mode === 'data' ? 'data' : 'time') : 'none';
+  // The Time / Data dropdown inside Pause / Resume: only while the customer holds
+  // both balances. The running mode counts as held, so the dropdown does not
+  // blink out for the poll in which the running balance reads 0 (rule 7).
+  f.dropdownShown = (f.timeUsable || f.running === 'time') && (f.dataUsable || f.running === 'data');
+  return f;
+}
+
+/* D-45: while the Time / Data dropdown shows, the Resume button says only "Resume" and the
+   dropdown names the kind, so a hint to try Resume again must say which kind to choose. kind is
+   the one just added (so it is held); the other kind is judged from the last status reply. */
+function resumeTap(kind) {
+  var Kd = (kind === 'data') ? 'Data' : 'Time';
+  var f = _lastS ? portalFlags(_lastS) : null;
+  var other = !!f && !f.legacy && (kind === 'data' ? (f.timeUsable || f.running === 'time')
+                                                   : (f.dataUsable || f.running === 'data'));
+  return other ? 'Choose ' + Kd + ' and tap Resume' : 'Tap Resume ' + Kd;
+}
+
+/* selMode (4.1.2). Running: the running mode. Paused: the customer's last pick
+   in the dropdown if that mode is still usable, else the server's resume_mode. */
+function pickSelMode(d, f) {
+  var m;
+  if (f.running !== 'none') {
+    _userSel = null;            // a running period consumes the paused view's pick
+    m = f.running;
+  } else {
+    m = _userSel;
+    if (!((m === 'time' && f.timeUsable) || (m === 'data' && f.dataUsable))) {
+      m = (d.resume_mode === 'data' || d.resume_mode === 'time')
+            ? d.resume_mode
+            : (f.timeUsable ? 'time' : (f.dataUsable ? 'data' : 'time'));
+    }
+  }
+  _selMode = m;
+  return m;
+}
+
+/* Data display on the same elements the time display uses (4.2 item 1). */
+function setGauge(txtId, fillId, txt, ratio) {
+  var el = document.getElementById(txtId);
+  el.textContent = txt;
+  if (txt.length > 8) el.style.fontSize = '1.6rem';
+  else                el.style.fontSize = '';
+  var fill = document.getElementById(fillId);
+  fill.style.width = (ratio * 100) + '%';
+  if (ratio > 0.4)       fill.style.background = '#4ade80';
+  else if (ratio > 0.15) fill.style.background = '#fbbf24';
+  else                   fill.style.background = '#f87171';
+}
+
+function dataRatio(d) {
+  return (d.data_total > 0) ? Math.min(1, Math.max(0, d.data_remaining / d.data_total)) : 1;
+}
+
+function setMainLabel(viewId, text) {
+  var el = document.querySelector('#' + viewId + ' .time-label-main');
+  if (el) el.textContent = text;
+}
+
+/* 4.2 item 3: the other balance, one .session-row per view, only while there is one (an empty one would only take up room). */
+function renderOtherBalance(d, f, selM) {
+  var showData = (selM === 'time');            // time on screen -> the other one is data
+  var usable   = showData ? f.dataUsable : f.timeUsable;
+  ['l', 's'].forEach(function(prefix) {
+    var row = document.getElementById(prefix + '-other-row');
+    if (!row) return;
+    if (!usable) { row.style.display = 'none'; return; }
+    document.getElementById(prefix + '-other-k').textContent = showData ? 'Data balance' : 'Time balance';
+    var txt = showData ? fmtBytes(d.data_remaining) : fmtCountdown(d.remaining);
+    if (d.logged_in) txt += ' (paused)';
+    document.getElementById(prefix + '-other-v').textContent = txt;
+    row.style.display = 'flex';
+  });
+}
+
+function stopTimer() {
+  if (_timerID) { clearInterval(_timerID); _timerID = null; }
+}
+
+/* 4.8.3 (and 4.7.6): the page compares the previous reply with the next one.
+   Only a mode that really ran out counts: its own balance is 0 in the new
+   reply (a pause, an idle pause or a kick leaves the balance), and the change
+   is not the customer's own Pause, switch or Resume. */
+function noteRunChange(d, f) {
+  var prev = _prevRun;
+  _prevRun = f.legacy ? null : f.running;
+  if (f.legacy || !prev || prev === 'none' || f.running === prev) return;
+  if (Date.now() < _ownChangeUntil) return;
+  if (prev === 'time' ? f.timeUsable : f.dataUsable) return;
+  var P = (prev === 'data') ? 'Data' : 'Time';
+  var O = (prev === 'data') ? 'Time' : 'Data';
+  if (f.running !== 'none') {
+    // an auto-switch put the customer on the other mode
+    toastr.info(P + ' ran out. Switched to ' + O + '.');
+    if (_chooseOpen) closeCoinModalUI();
+    return;
+  }
+  if (f.timeUsable || f.dataUsable) {
+    // nothing runs and the other mode is usable: the customer stays paused
+    toastr.warning('Your ' + P.toLowerCase() + ' ran out. Tap Resume ' + O + ' to use your ' + O.toLowerCase() + '.');
+    return;
+  }
+  toastr.warning('Your ' + P.toLowerCase() + ' ran out.');
+  // both empty: the choose view opens by itself when there are coins to spend (4.8.3, O4-4)
+  if (coinMode() === 'both' && (parseInt(d.available_coins, 10) || 0) > 0) openChooseFromBank(true);
+}
+
+/* 4.6 rule 4: today's retry, but one at a time, so a poll interval on top of
+   it cannot grow a retry chain per failed tick. */
+function retryStatusSoon() {
+  if (_retryID) return;
+  _retryID = setTimeout(function() { _retryID = null; checkStatus(); }, 1500);
+}
+
+/* D-45: the default theme on phones draws the chosen kind in .mode-label and hides the
+   real select (see .mode-label in the CSS), so the text follows the select's own value. */
+function syncModeLabel(which) {
+  var sel = document.getElementById('mode-select-' + which);
+  var lab = document.getElementById('mode-label-' + which);
+  if (sel && lab && sel.selectedIndex >= 0) lab.textContent = sel.options[sel.selectedIndex].text;
+}
+
+/* 4.3.1: the dropdown. Updated in place; a <select> that has focus is never
+   rebuilt or reassigned (a rebuild closes the native picker on many phones). */
+function renderModeSelects(d, f, selM) {
+  ['login', 'status'].forEach(function(which) {
+    var wrap  = document.getElementById('mode-wrap-' + which);
+    var sel   = document.getElementById('mode-select-' + which);
+    var split = document.getElementById('split-' + which);
+    if (!wrap || !sel) return;
+    // The dropdown is the right end of Pause / Resume, so it needs the button:
+    // on the login view only while the Resume button is on screen.
+    var btn  = document.getElementById(which === 'login' ? 'btn-resume' : 'btn-pause');
+    var show = !!f.dropdownShown && !!btn && btn.style.display !== 'none';
+    wrap.style.display = show ? 'flex' : 'none';
+    if (split) {
+      if (show) split.classList.add('has-mode'); else split.classList.remove('has-mode');
+      if (which === 'login') split.style.display = (btn && btn.style.display !== 'none') ? 'flex' : 'none';
+    }
+    sel.options[0].disabled = !(f.timeUsable || selM === 'time');
+    sel.options[1].disabled = !(f.dataUsable || selM === 'data');
+    if (!_modeBusy && sel.value !== selM && document.activeElement !== sel) sel.value = selM;
+    syncModeLabel(which);
+  });
+}
+
+var _modeMsgs = {
+  no_data_balance:   'You have no data balance to switch to.',
+  no_paused_session: 'You have no time balance to switch to.',
+  no_class:          "Can't start data on this device yet. Please try again in a moment.",
+  whitelisted:       'This device has unlimited access.'
+};
+
+/* 4.3.2 / 4.3.3: the dropdown changed. Paused: only selMode and the display
+   change, no request. Running: switch now. */
+function onModeChange(which) {
+  var sel = document.getElementById('mode-select-' + which);
+  syncModeLabel(which);
+  if (!sel || !_lastS) return;
+  if (which === 'login') {
+    _userSel = sel.value;
+    var f = portalFlags(_lastS);
+    var m = pickSelMode(_lastS, f);
+    if (pausedShown(_lastS, f)) renderPausedView(_lastS, f, m);
+    renderOtherBalance(_lastS, f, m);
+    renderModeSelects(_lastS, f, m);
+    return;
+  }
+  doSwitchMode(sel.value);
+}
+
+function doSwitchMode(to) {
+  if (_modeBusy || !_lastS) return;
+  var running = portalFlags(_lastS).running;
+  if (running === 'none' || to === running) return;
+  var sel = document.getElementById('mode-select-status');
+  var pb  = document.getElementById('btn-pause');
+  _modeBusy = true;
+  if (sel) sel.disabled = true;
+  if (pb)  pb.disabled = true;
+  function done() {
+    _modeBusy = false;
+    if (sel) sel.disabled = false;
+    if (pb)  pb.disabled = false;
+  }
+  function failed(msg) {
+    done();
+    if (sel) { sel.value = running; syncModeLabel('status'); }
+    toastr.error(msg);
+  }
+  // The old mode keeps running until the server answers (a failed switch never
+  // leaves the MAC in neither mode), so nothing is stopped here.
+  fetch('/cgi-bin/login.sh', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'resume=1&mode=' + to
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    if (d.ok) {
+      done();
+      _ownChangeUntil = Date.now() + 10000;
+      checkStatus();
+      toastr.success(to === 'data' ? 'Switched to Data.' : 'Switched to Time.');
+    } else {
+      failed(_modeMsgs[d.error] || "Couldn't switch. Please try again.");
+    }
+  })
+  .catch(function() { failed('Connection error.'); });
+}
+
+/* 4.6: while data runs and the tab is visible, poll status every DATA_POLL_MS.
+   Time counts down in the browser, so nothing polls while time runs. */
+function stopDataPoll() {
+  if (_dataPollID) { clearInterval(_dataPollID); _dataPollID = null; }
+  if (_dataZeroID) { clearTimeout(_dataZeroID);  _dataZeroID = null; }
+}
+
+function syncDataPoll(d, f) {
+  if (f.legacy || f.running !== 'data' || document.hidden) { stopDataPoll(); return; }
+  if (!(d.data_remaining > 0)) {
+    // Rule 7: a row the meter has not cut off yet reads 0 while still running.
+    // Re-check after 1 s, instead of the interval, until the reply changes.
+    if (_dataPollID) { clearInterval(_dataPollID); _dataPollID = null; }
+    if (!_dataZeroID) _dataZeroID = setTimeout(function() { _dataZeroID = null; checkStatus(); }, 1000);
+    return;
+  }
+  if (_dataZeroID) { clearTimeout(_dataZeroID); _dataZeroID = null; }
+  if (!_dataPollID) _dataPollID = setInterval(checkStatus, DATA_POLL_MS);
+}
+
+// A hidden tab does not poll; the handler above refreshes once on return.
+document.addEventListener('visibilitychange', function() {
+  if (document.hidden) stopDataPoll();
+});
+
+function fmtExp(mins) {
+  var d = Math.floor(mins / 1440);
+  var h = Math.floor((mins % 1440) / 60);
+  var m = mins % 60;
+  if (d > 0) return d + ' d ' + h + ' hr ' + pad(m) + ' min';
+  if (h > 0) return h + ' hr ' + pad(m) + ' min';
+  return m + ' min';
+}
+
+function toggleWlan(prefix) {
+  if (!prefix) prefix = 's';
+  var row = document.getElementById(prefix + '-wlan-row');
+  if (!row.classList.contains('wlan-active')) return;
+  var caret = document.getElementById(prefix + '-wlan-caret');
+  var details = document.getElementById(prefix + '-wlan-details');
+  details.classList.toggle('open');
+  caret.classList.toggle('open');
+
+  // While the dropdown is open on an active WLAN connection, poll the live
+  // signal stats (RSSI/SNR/etc.) every 5s so they stay current. Stop as soon
+  // as it's collapsed.
+  if (details.classList.contains('open')) {
+    startWlanRefresh(prefix);
+  } else {
+    stopWlanRefresh();
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────
+   WLAN signal auto-refresh (only while the Connection dropdown is open)
+──────────────────────────────────────────────────────────────── */
+function startWlanRefresh(prefix) {
+  stopWlanRefresh();
+  _wlanRefreshPrefix = prefix;
+  _wlanRefreshID = setInterval(function() { refreshWlanData(prefix); }, 5000);
+}
+
+function stopWlanRefresh() {
+  if (_wlanRefreshID) { clearInterval(_wlanRefreshID); _wlanRefreshID = null; }
+  _wlanRefreshPrefix = null;
+}
+
+/* Lightweight status poll that only re-renders the device/WLAN detail fields.
+   Unlike checkStatus() it never switches views or restarts the countdown, so
+   it won't disturb the UI while the user is looking at the dropdown. */
+function refreshWlanData(prefix) {
+  var details = document.getElementById(prefix + '-wlan-details');
+  // Bail (and stop) if the dropdown was closed out from under us.
+  if (!details || !details.classList.contains('open')) { stopWlanRefresh(); return; }
+
+  fetch('/cgi-bin/status.sh?_=' + Math.random(), { cache: 'no-store' })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      updateAvailCoinsRow(d);
+      // Render into whichever view currently matches the connection state.
+      var activePrefix = d.logged_in ? 's' : 'l';
+      renderDeviceInfo(d, activePrefix);
+      // If the connection is no longer WLAN, renderDeviceInfo collapses the
+      // dropdown — reflect that by stopping the poll.
+      if (d.connection !== 'WLAN') stopWlanRefresh();
+    })
+    .catch(function() { /* transient error — keep the last values, try again next tick */ });
+}
+
+/* ────────────────────────────────────────────────────────────────
+   Progress calculation
+──────────────────────────────────────────────────────────────── */
+function updateDisplay(rem, total) {
+  var txtEl = document.getElementById('time-txt');
+  var txtStr = fmtCountdown(rem);
+  txtEl.textContent = txtStr;
+  
+  if (txtStr.length > 8) txtEl.style.fontSize = '1.6rem';
+  else                   txtEl.style.fontSize = ''; 
+  
+  var fill = document.getElementById('prog-fill');
+  var ratio = (total > 0) ? Math.max(0, rem / total) : 1;
+  fill.style.width = (ratio * 100) + '%';
+  
+  if (ratio > 0.4)       fill.style.background = '#4ade80';
+  else if (ratio > 0.15) fill.style.background = '#fbbf24';
+  else                   fill.style.background = '#f87171';
+}
+
+/* ────────────────────────────────────────────────────────────────
+   Countdown timer — Uses server backend explicitly
+──────────────────────────────────────────────────────────────── */
+function startTimer(remaining, total, used) {
+  if (_timerID) clearInterval(_timerID);
+
+  _sessionTotal    = total || remaining;
+  _serverRemaining = remaining;
+  _serverUsed      = used || 0;
+  _timerStartTime  = Date.now();
+  
+  updateDisplay(_serverRemaining, _sessionTotal);
+  _timerID = setInterval(tickTimer, 1000);
+}
+
+function tickTimer() {
+  if (!_timerStartTime) return;
+
+  var elapsed = Math.round((Date.now() - _timerStartTime) / 1000);
+  
+  var currentRemaining = _serverRemaining - elapsed;
+  var currentUsed = _serverUsed + elapsed;
+  
+  if (currentRemaining <= 0) {
+    currentRemaining = 0;
+    clearInterval(_timerID);
+    _timerID = null;
+    updateDisplay(0, _sessionTotal);
+    // 4.7.6: with auto-switch effective and data usable the 0 state is a switch, not an expiry
+    var zl = 'Expired';
+    if (_cfg && _cfg.auto_switch === true && coinMode() === 'both' && _lastS &&
+        !portalFlags(_lastS).legacy && _lastS.data_remaining > 0) zl = 'Switching...';
+    document.getElementById('time-txt').textContent = zl;
+    setTimeout(function() { checkStatus(); }, 3000);
+  } else {
+    updateDisplay(currentRemaining, _sessionTotal);
+  }
+}
+
+document.addEventListener("visibilitychange", function() {
+  if (document.hidden) {
+    // Check if the Insert Coin modal is currently active
+    var overlay = document.getElementById('coin-modal-overlay');
+    var isCoinWindowOpen = overlay && overlay.classList.contains('open');
+    
+    // Pause portal audio by suspending the hardware audio context, 
+    // EXCLUDING when the insert coin window is open (e.g. user switching to GCash)
+    if (!isCoinWindowOpen && _audioCtx && _audioCtx.state === 'running') {
+      _audioCtx.suspend();
+    }
+  } else {
+    // Resume the exact playback position when returning to the portal
+    if (!_audioMuted && _audioCtx && _audioCtx.state === 'suspended') {
+      var p = _audioCtx.resume();
+      if (p && p.catch) p.catch(function(){}); // Catch autoplay policy errors if no interaction happened yet
+    }
+    
+    // Resume syncing UI timers
+    if (_timerID)   tickTimer();
+    if (_coinWinID) tickCoinTimer();
+    setTimeout(checkStatus, 500);
+  }
+});
+
+window.addEventListener("pageshow", function(event) {
+  if (event.persisted) {
+    setTimeout(checkStatus, 500);
+    checkCoinEnabled();
+  }
+});
+
+/* ──────────────────────────��─────────────────────────────────────
+   API calls — status / login / logout / add
+──────────────────────────────────────────────────────────────── */
+function renderDeviceInfo(d, prefix) {
+  document.getElementById(prefix + '-mac').textContent = d.mac || '--';
+  document.getElementById(prefix + '-ip').textContent  = d.ip  || '--';
+
+  var wlanRow     = document.getElementById(prefix + '-wlan-row');
+  var wlanCaret   = document.getElementById(prefix + '-wlan-caret');
+  var wlanDetails = document.getElementById(prefix + '-wlan-details');
+
+  if (d.connection === 'WLAN') {
+    var bandTxt = d.band ? ' (' + d.band + ')' : '';
+    document.getElementById(prefix + '-wlan').textContent = (d.wlan_iface || 'WLAN') + bandTxt;
+
+    if (typeof d.rssi === 'number') {
+      var rssiDbm = d.rssi > 0 ? Math.max(d.rssi - 100, -100) : d.rssi;
+      document.getElementById(prefix + '-rssi').textContent = rssiDbm + ' dBm';
+    } else {
+      document.getElementById(prefix + '-rssi').textContent = '--';
+    }
+
+    document.getElementById(prefix + '-snr').textContent  = (typeof d.snr  === 'number') ? d.snr  : '--';
+    
+    wlanRow.classList.add('wlan-active');
+    wlanCaret.style.display = 'inline-block';
+  } else {
+    document.getElementById(prefix + '-wlan').textContent = d.connection === 'LAN' ? 'LAN' : '--';
+    wlanRow.classList.remove('wlan-active');
+    wlanCaret.style.display = 'none';
+    wlanDetails.classList.remove('open');
+    wlanCaret.classList.remove('open');
+  }
+}
+
+/* Shows/updates the "Available Coins" row inside the session-info status
+   grid (alongside Device MAC/IP) from status.sh's available_coins field
+   (only present, and only shown, when > 0 — see status.sh). Updates both
+   the l- (disconnected) and s- (connected) grids regardless of which view
+   is currently active, since a leftover below-tier balance can coexist
+   with any state and this keeps the inactive grid correct for whenever
+   renderDeviceInfo() switches views. */
+function updateAvailCoinsRow(d) {
+  var amt = parseInt(d.available_coins, 10) || 0;
+  ['l', 's'].forEach(function(prefix) {
+    var row = document.getElementById(prefix + '-coins-row');
+    var val = document.getElementById(prefix + '-coins');
+    if (!row || !val) return;
+    if (amt > 0) {
+      // Both types enabled: the row opens the choose view (4.4.4). Else read-only, as today.
+      var tap = (coinMode() === 'both');
+      val.textContent = '\u20B1' + amt + (tap ? ' \u203a' : '');
+      row.style.display = 'flex';
+      setCoinRowTap(row, tap);
+    } else {
+      row.style.display = 'none';
+      setCoinRowTap(row, false);
+    }
+  });
+}
+
+function checkStatus() {
+  var isOnline = (document.getElementById('v-status').style.display === 'block');
+  if (!_coinSID && !_queuePollID && !_coinPendingWait && !isOnline) show('v-load');
+
+  var url = '/cgi-bin/status.sh?_=' + Math.random();
+
+  fetch(url, { cache: 'no-store' })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      var f = portalFlags(d);
+      var selM = pickSelMode(d, f);
+      _lastS = d;     // before anything below: doResume(true) reads it
+      updateAvailCoinsRow(d);
+      _reloadAfterTimeAdded = (d.reload_after_time_added === true || d.reload_after_time_added === '1' || d.reload_after_time_added === 1);
+      if (d.logged_in) {
+        renderDeviceInfo(d, 's');
+        if (!_coinSID && !_queuePollID && !_coinPendingWait) show('v-status');
+        // With the dropdown on the button the mode is read from the dropdown, so
+        // the label is just "Pause"; alone, it names the mode that runs.
+        document.getElementById('btn-pause').textContent = f.dropdownShown ? 'Pause' : ((f.running === 'data') ? 'Pause Data' : 'Pause Time');
+        if (f.running === 'data') {
+          // Data cannot count down in the browser (4.6): no local timer, the
+          // figure is the server's, and a time countdown left over from before
+          // a switch must not keep writing over it.
+          stopTimer();
+          setMainLabel('v-status', 'remaining data');
+          setGauge('time-txt', 'prog-fill', fmtBytes(d.data_remaining), dataRatio(d));
+          updateExpiryNoticeData('status-expiry-notice', d.data_expiring_remaining, d.data_expiring_deadline_secs);
+        } else {
+          setMainLabel('v-status', 'remaining time');
+          startTimer(d.remaining, d.total, d.used);
+          updateExpiryNotice('status-expiry-notice', d.expiring_remaining, d.expiring_deadline_secs);
+        }
+      } else {
+        renderDeviceInfo(d, 'l');
+        // Free WiFi button/hint (status.sh only sends free_* while the admin
+        // has it on). Returns true when this device can claim right now.
+        var freeAvail = updateFreeUI(d);
+
+        // Auto-Resume switch (admin-configured): skip the paused screen
+        // entirely and fire the same resume=1 request the button below
+        // sends. Guarded by _autoResuming so an overlapping poll (e.g. a
+        // visibilitychange firing mid-request) can't double-submit. After a
+        // silent resume that did not work, skip it for 30 s so this poll draws
+        // the paused screen with the manual Resume button instead.
+        if (d.has_paused && d.remaining > 0 && d.auto_resume && !_autoResuming &&
+            Date.now() - _autoResumeFailedAt > 30000) {
+          _autoResuming = true;
+          doResume(true);
+          return;
+        }
+
+        var loginTitle = document.getElementById('login-title');
+        var loginSub   = document.getElementById('login-sub');
+
+        if (pausedShown(d, f)) {
+          renderPausedView(d, f, selM);
+        } else {
+          loginTitle.textContent = 'Disconnected';
+          loginSub.textContent   = freeAvail
+            ? 'Tap Free WiFi, insert coins or enter a voucher code to get online.'
+            : 'Insert Coins or Enter a voucher code to get online.';
+          
+          document.getElementById('resume-progress-wrap').style.display = 'none';
+          document.getElementById('btn-resume').style.display = 'none';
+        }
+        if (!_coinSID && !_queuePollID && !_coinPendingWait) show('v-login');
+      }
+      renderOtherBalance(d, f, selM);
+      renderModeSelects(d, f, selM);
+      syncDataPoll(d, f);
+      noteRunChange(d, f);
+    })
+    .catch(function() { 
+      retryStatusSoon();
+    });
+}
+
+/* The paused view is shown when something is usable and nothing runs. A legacy
+   reply keeps today's test (a paused time row). */
+function pausedShown(d, f) {
+  return f.legacy ? !!(d.has_paused && d.remaining > 0)
+                  : !!(d.has_paused && (f.timeUsable || f.dataUsable));
+}
+
+/* The paused view for selM (4.2). Also called from the dropdown, from the
+   cached reply, with no request (4.3.2). */
+function renderPausedView(d, f, selM) {
+  var nm = (selM === 'data') ? 'Data' : 'Time';
+  document.getElementById('login-title').textContent = nm + ' Paused';
+  document.getElementById('login-sub').textContent   = f.dropdownShown
+    ? 'You can click the Resume Button to continue surfing.'
+    : 'You can click the Resume ' + nm + ' Button to continue surfing.';
+
+  document.getElementById('resume-progress-wrap').style.display = '';
+
+  if (selM === 'data') {
+    updateExpiryNoticeData('resume-expiry-notice', d.data_expiring_remaining, d.data_expiring_deadline_secs);
+    setGauge('resume-time', 'resume-prog-fill', fmtBytes(d.data_remaining), dataRatio(d));
+  } else {
+    updateExpiryNotice('resume-expiry-notice', d.expiring_remaining, d.expiring_deadline_secs);
+
+    var resumeStr = fmtCountdown(d.remaining);
+    var resumeEl = document.getElementById('resume-time');
+    resumeEl.textContent = resumeStr;
+
+    // Match the font resizing logic used in updateDisplay()
+    if (resumeStr.length > 8) resumeEl.style.fontSize = '1.6rem';
+    else                      resumeEl.style.fontSize = '';
+
+    var ratio = (d.total > 0) ? Math.max(0, d.remaining / d.total) : 1;
+    var rFill = document.getElementById('resume-prog-fill');
+    rFill.style.width = (ratio * 100) + '%';
+    if (ratio > 0.4)       rFill.style.background = '#4ade80';
+    else if (ratio > 0.15) rFill.style.background = '#fbbf24';
+    else                   rFill.style.background = '#f87171';
+  }
+
+  var rb = document.getElementById('btn-resume');
+  rb.textContent = f.dropdownShown ? 'Resume' : 'Resume ' + nm;
+  rb.style.display = 'block';
+}
+
+/* ────────────────────────────────────────────────────────────────
+   Free WiFi — one-tap free session (see freewifi.sh / login.sh free=1)
+──────────────────────────────────────────────────────────────── */
+var _freeBusy = false;
+var _freeRecheckID = null;
+var _freeTickID = null;
+
+function fmtFreeLen(mins) {
+  mins = Math.max(1, parseInt(mins, 10) || 0);
+  var h = Math.floor(mins / 60), m = mins % 60;
+  if (h > 0 && m > 0) return h + ' hr ' + m + ' min';
+  if (h > 0)          return h + (h === 1 ? ' hr' : ' hrs');
+  return m + ' min';
+}
+
+function fmtFreeWait(secs) {
+  var d = Math.floor(secs / 86400);
+  var h = Math.floor((secs % 86400) / 3600);
+  var m = Math.ceil((secs % 3600) / 60);
+  if (m === 60) { m = 0; h += 1; }
+  if (d > 0) return d + 'd ' + h + 'h';
+  if (h > 0) return h + 'h ' + m + 'm';
+  return Math.max(1, m) + 'm';
+}
+
+// Shows the Free WiFi button when this device may claim, or a one-line hint
+// while it is waiting out its cooldown. Returns true only when it may claim.
+function updateFreeUI(d) {
+  var btn  = document.getElementById('btn-free-login');
+  var hint = document.getElementById('free-hint');
+  if (!btn || !hint) return false;
+  if (_freeRecheckID) { clearTimeout(_freeRecheckID); _freeRecheckID = null; }
+  if (_freeTickID) { clearInterval(_freeTickID); _freeTickID = null; }
+  btn.style.display  = 'none';
+  hint.style.display = 'none';
+  var mins = parseInt(d.free_minutes, 10);
+  if (!(mins > 0)) return false;               // admin has Free WiFi off
+
+  var wait = parseInt(d.free_wait, 10) || 0;
+  if (wait === 0) {
+    btn.textContent   = 'Free WiFi (' + fmtFreeLen(mins) + ')';
+    btn.style.display = 'block';
+    // Admin set an expiry on free time (status.sh free_valid, minutes): say
+    // so up front, since leftover time is forfeited if it isn't resumed in time.
+    var valid = parseInt(d.free_valid, 10) || 0;
+    if (valid > 0) {
+      hint.textContent   = 'Free time must be used within ' + fmtFreeLen(valid) +
+                           ' of claiming \u2014 anything left after that expires.';
+      hint.style.display = 'block';
+    }
+    return true;
+  }
+  if (wait < 0) {
+    hint.textContent = 'Free WiFi has already been used on this device.';
+  } else {
+    // The text counts down by itself. The router is asked again when the wait is over, so that the button comes back, and at least
+    // every 5 minutes; every minute while its clock is not set yet (free_clock), because the wait it reports is not the real one then.
+    var until = Date.now() + wait * 1000, known = d.free_clock !== false;
+    var tick = function() {
+      hint.textContent = known ? 'Free WiFi is available again in ' + fmtFreeWait(Math.max(60, Math.round((until - Date.now()) / 1000))) + '.'
+                               : 'The router is still setting its clock. Free WiFi will be back shortly.';
+    };
+    tick();
+    if (known) _freeTickID = setInterval(tick, 15000);
+    _freeRecheckID = setTimeout(checkStatus, (known ? Math.min(wait + 2, 300) : 60) * 1000);
+  }
+  hint.style.display = 'block';
+  return false;
+}
+
+function doFreeWifi() {
+  if (_freeBusy) return;
+  _freeBusy = true;
+  var btn = document.getElementById('btn-free-login');
+  if (btn) btn.disabled = true;
+
+  fetch('/cgi-bin/login.sh', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'free=1'
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    _freeBusy = false;
+    if (btn) btn.disabled = false;
+    if (d.ok) {
+      show('v-status');
+      // Same captive-portal-compatibility reload as a coin/resume success.
+      if (_reloadAfterTimeAdded) { location.reload(); return; }
+      checkStatus();
+      toastr.success('\u2714\ufe0f Connected! ' + fmtCountdown(d.remaining) + ' of free WiFi.');
+    } else {
+      var msgs = {
+        no_mac:          "Can't detect your device MAC yet \u2014 wait a few seconds and try again.",
+        free_disabled:   'Free WiFi is not available right now.',
+        already_online:  'You are already online.',
+        no_internet:     'No internet connection right now \u2014 Free WiFi is temporarily unavailable.',
+        clock_not_ready: 'The router is still starting up \u2014 please try again in a minute.',
+        try_again:       'Something went wrong \u2014 please try again.',
+        cooldown:        'Too many attempts. Please wait a moment.'
+      };
+      if (d.error === 'free_wait') {
+        toastr.error(d.wait < 0
+          ? 'Free WiFi has already been used on this device.'
+          : 'You can claim Free WiFi again in ' + fmtFreeWait(d.wait) + '.');
+      } else {
+        toastr.error(msgs[d.error] || 'Something went wrong \u2014 please try again.');
+      }
+      // Refresh so the button/hint (or the connected view) matches the server.
+      if (d.error !== 'cooldown') checkStatus();
+    }
+  })
+  .catch(function() {
+    _freeBusy = false;
+    if (btn) btn.disabled = false;
+    toastr.error('Connection error. Please try again.');
+  });
+}
+
+function doResume(auto) {
+  // Time-only: today's body. Otherwise the mode is explicit (4.3.4), and a
+  // silent auto-resume can only ever start time (4.3.5).
+  var body = 'resume=1';
+  if (_lastS && !portalFlags(_lastS).legacy) body += '&mode=' + (auto ? 'time' : _selMode);
+  fetch('/cgi-bin/login.sh', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    _autoResuming = false;
+    if (d.ok) {
+      _ownChangeUntil = Date.now() + 10000;
+      show('v-status');
+      // Same captive-portal-compatibility reload as the coin-success path
+      // (see RELOAD_AFTER_TIME_ADDED_ENABLED) — applies to both a manual
+      // Resume Time tap and a silent auto-resume.
+      if (_reloadAfterTimeAdded) { location.reload(); return; }
+      checkStatus();
+    } else if (auto) {
+      // Silent by design — the admin turned this on so the customer never
+      // sees a resume prompt. A miss here (e.g. a benign race with the
+      // paused record) just falls back to the normal paused/disconnected
+      // screen, where the manual button still works. "cooldown" only means
+      // another request from this device landed in the same second, so look
+      // again shortly; any other miss is not retried silently (that looped
+      // checkStatus -> doResume(true) forever and never drew the paused
+      // screen, so the Resume button never appeared).
+      if (d.error === 'cooldown') retryStatusSoon();
+      else { _autoResumeFailedAt = Date.now(); checkStatus(); }
+    } else {
+      var msgs = {
+        no_mac: "Can't detect your device MAC.",
+        no_paused_session: "No paused session found. It may have expired.",
+        no_data_balance: _modeMsgs.no_data_balance,
+        no_class: _modeMsgs.no_class,
+        whitelisted: _modeMsgs.whitelisted
+      };
+      toastr.error(msgs[d.error] || 'Failed to resume session.');
+    }
+  })
+  .catch(function() {
+    _autoResuming = false;
+    if (!auto) { toastr.error('Connection error.'); return; }
+    // The silent resume never got an answer: draw the paused screen instead
+    // of leaving the page on whatever it showed before.
+    _autoResumeFailedAt = Date.now();
+    retryStatusSoon();
+  });
+}
+
+/* 6.9.2: the toast for a voucher reply that carries the new keys. null for a
+   reply without type: that is a time voucher and keeps today's behaviour. */
+function voucherToast(d) {
+  if (d.type !== 'time' && d.type !== 'data') return null;
+  if (d.type === 'time') {
+    if (d.balance_only === true)
+      return ['success', 'Added to your time balance: ' + fmtCountdown(d.remaining) + ' in total. You are still using data.'];
+    return ['success', d.stacked
+      ? '\u2714\ufe0f Time stacked! ' + fmtCountdown(d.remaining) + ' remaining total.'
+      : '\u2714\ufe0f Connected! '    + fmtCountdown(d.remaining) + ' remaining.'];
+  }
+  var added = fmtBytes(d.data_added);
+  if (d.balance_only === true)
+    return ['success', 'Added ' + added + ' to your data balance. You are still using time.'];
+  if (d.online === false) {
+    var tap = resumeTap('data');
+    var why = {
+      no_class:    'Your device could not be set up for data yet. ' + tap + ' to try again.',
+      whitelisted: 'This device has unlimited access.',
+      rules:       'It could not be started right now. ' + tap + ' to try again.'
+    }[d.reason];
+    return ['warning', 'Data added: ' + added + '. It is saved in your balance.' + (why ? ' ' + why : '')];
+  }
+  return ['success', 'Data added: ' + added + '. ' + fmtBytes(d.data_remaining) + ' left.'];
+}
+
+function doLogin() {
+  var code = document.getElementById('login-code').value.trim().toUpperCase();
+  if (!code) { toastr.error('Please enter a voucher code.'); return; }
+
+  fetch('/cgi-bin/login.sh', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'voucher=' + encodeURIComponent(code)
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    if (d.ok) {
+      document.getElementById('login-code').value = '';
+      var lvt = voucherToast(d);
+      // A data voucher that left nothing running stays on this view (4.5 item 2).
+      if (!(lvt && d.online === false)) show('v-status');
+      checkStatus();
+      if (lvt) toastr[lvt[0]](lvt[1]);
+    } else if (d.error === 'voucher_suspended') {
+      var vmins = d.wait_minutes || 1;
+      toastr.error('Too many wrong voucher codes. Please wait ' + vmins + ' more minute' + (vmins !== 1 ? 's' : '') + '.');
+    } else {
+      var msgs = {
+        no_mac:    "Can't detect your device MAC yet — wait a few seconds and try again.",
+        no_voucher:'Please enter a voucher code.',
+        invalid:   'Invalid or already-used voucher code.',
+        expired:   'This voucher has expired and can no longer be redeemed.',
+        no_internet:'No internet connection right now — voucher redemption is temporarily unavailable.',
+        voucher_disabled:'Voucher redemption is currently unavailable.',
+        try_again:'Something went wrong — please try again.',
+        cooldown:'Too many attempts. Please wait a moment.'
+      };
+      toastr.error(msgs[d.error] || 'Something went wrong — please try again.');
+    }
+  })
+  .catch(function() {
+    toastr.error('Connection error. Please try again.');
+  });
+}
+
+function doAddTime() {
+  var code = document.getElementById('add-code').value.trim().toUpperCase();
+  if (!code) { toastr.error('Please enter a voucher code.'); return; }
+
+  fetch('/cgi-bin/login.sh', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'voucher=' + encodeURIComponent(code)
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    if (d.ok) {
+      document.getElementById('add-code').value = '';
+      checkStatus();
+
+      var avt = voucherToast(d);
+      if (avt) toastr[avt[0]](avt[1]);
+      else toastr.success(
+        d.stacked
+          ? '\u2714\ufe0f Time stacked! ' + fmtCountdown(d.remaining) + ' remaining total.'
+          : '\u2714\ufe0f Connected! '    + fmtCountdown(d.remaining) + ' remaining.'
+      );
+    } else if (d.error === 'voucher_suspended') {
+      var vmins2 = d.wait_minutes || 1;
+      toastr.error('Too many wrong voucher codes. Please wait ' + vmins2 + ' more minute' + (vmins2 !== 1 ? 's' : '') + '.');
+    } else {
+      var msgs = {
+        no_mac:  "Can't detect your device MAC.",
+        invalid: 'Invalid or already-used voucher code.',
+        expired: 'This voucher has expired.',
+        no_internet:'No internet connection right now — voucher redemption is temporarily unavailable.',
+        voucher_disabled:'Voucher redemption is currently unavailable.',
+        try_again:'Something went wrong — please try again.',
+        cooldown:'Too many attempts. Please wait a moment.'
+      };
+      toastr.error(msgs[d.error] || 'Error — please try again.');
+    }
+  })
+  .catch(function() {
+    toastr.error('Connection error.');
+  });
+}
+
+function doLogout() {
+  _ownChangeUntil = Date.now() + 10000;
+  if (_timerID) { clearInterval(_timerID); _timerID = null; }
+
+  fetch('/cgi-bin/logout.sh', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: ''
+  })
+  .then(function(r) { return r.text(); })
+  .then(function() { checkStatus(); })
+  .catch(function() { checkStatus(); });
+}
+
+/* ────────────────────────────────────────────────────────────────
+   Enter key support
+──────────────────────────────────────────────────────────────── */
+document.addEventListener('keydown', function(e) {
+  var coinOverlay = document.getElementById('coin-modal-overlay');
+  var coinOpen = coinOverlay && coinOverlay.classList.contains('open');
+
+  if (e.key === 'Escape') {
+    var imgOverlay = document.getElementById('img-modal-overlay');
+    if (imgOverlay && imgOverlay.classList.contains('open')) { closeImgModal(); return; }
+
+    if (coinOpen) { closeCoinModal(); return; }
+    var ratesOverlay = document.getElementById('rates-modal-overlay');
+    if (ratesOverlay && ratesOverlay.classList.contains('open')) closeRatesModal();
+    return;
+  }
+
+  if (e.key !== 'Enter') return;
+  if (coinOpen) return;
+  var ratesBox = document.getElementById('rates-modal-overlay');
+  if (ratesBox && ratesBox.classList.contains('open')) return;   // #32: Enter on a tab must not resume or log in behind the popup
+
+  var loginView     = document.getElementById('v-login');
+  var statusView    = document.getElementById('v-status');
+  var resumeVisible = document.getElementById('btn-resume').style.display === 'block';
+
+  if (loginView.style.display === 'block') {
+    if (resumeVisible && !document.getElementById('login-code').value.trim()) {
+      doResume();
+    } else {
+      doLogin();
+    }
+  } else if (statusView.style.display === 'block') { doAddTime(); }
+});
+
+/* ────────────────────────────────────────────────────────────────
+   Coin — enabled check & automatic resume
+──────────────────────────────────────────────────────────────── */
+function checkCoinEnabled(pendingRetries) {
+  fetch('/cgi-bin/coin.sh?action=config', { cache: 'no-store' })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      _cfg = d;
+      if (_lastS) updateAvailCoinsRow(_lastS);   // the Available Coins row depends on which types are enabled
+      var on = d.enabled === true;
+      // Insert Coin: needs the coin acceptor ON *and* at least one configured
+      // NodeMCU (nothing to insert a coin into otherwise).
+      var haveNodes = Array.isArray(d.nodemcus) && d.nodemcus.length > 0;
+      // WiFi Rates: shown whenever rates are configured, independent of the
+      // coin on/off toggle (coin.sh returns the rates string in both states).
+      var hasRates = !!((d.rates && d.rates.trim()) || (d.data_rates && d.data_rates.trim()));
+      ['btn-coin-login', 'btn-coin-status'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.style.display = (on && haveNodes) ? 'block' : 'none';
+      });
+      ['btn-rates-login', 'btn-rates-status'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.style.display = hasRates ? 'block' : 'none';
+      });
+      if (hasRates) {
+        _cachedRates = d.rates;
+      }
+
+      // Voucher Input: master switch, independent of the coin toggle above.
+      // Hides both the fresh-login voucher form and the "add time while
+      // connected" voucher form when the admin has turned voucher
+      // redemption off.
+      var voucherOn = d.voucher_enabled !== false;
+      ['login-panel', 'add-panel'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.style.display = voucherOn ? 'block' : 'none';
+      });
+      // Which coin slots exist right now — used by startCoinFlow() to decide
+      // whether a picker is even needed (0 or 1 entries: same one-tap flow
+      // as before this feature existed).
+      _coinNodemcus = (on && Array.isArray(d.nodemcus)) ? d.nodemcus : [];
+
+      // --- Suspension state ---
+      _coinSuspended = !!(on && d.suspended);
+      _coinCooldownRemaining = (_coinSuspended && d.cooldown_remaining > 0) ? d.cooldown_remaining : 0;
+      ['btn-coin-login', 'btn-coin-status'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (_coinSuspended) {
+          el.classList.add('suspended');
+          var mins = Math.ceil(_coinCooldownRemaining / 60);
+          el.title = 'Suspended — wait ' + mins + ' min' + (mins !== 1 ? 's' : '');
+        } else {
+          el.classList.remove('suspended');
+          el.title = '';
+        }
+      });
+      // Auto-recheck when cooldown expires so button re-enables itself
+      if (_coinSuspended && _coinCooldownRemaining > 0) {
+        setTimeout(function() { checkCoinEnabled(); }, (_coinCooldownRemaining + 2) * 1000);
+      }
+
+      if (on && d.resume) {
+        _coinPendingWait = false;
+        // Server already knows which lock is ours — skip the picker entirely
+        // on resume, exactly like the single-NodeMCU flow always has.
+        _coinNodeID = d.resume_nodemcu || 1;
+        doCoinStart(false, false);
+        return;
+      }
+
+      if (on && d.pending) {
+        _coinPendingWait = true;
+        var retries = (typeof pendingRetries === 'number') ? pendingRetries : 0;
+        if (retries < 8) {
+          setTimeout(function() { checkCoinEnabled(retries + 1); }, 1000);
+        } else {
+          _coinPendingWait = false;
+          checkStatus();
+        }
+        return;
+      }
+
+      if (_coinPendingWait) {
+        _coinPendingWait = false;
+        checkStatus();
+      }
+    })
+    .catch(function() {
+      ['btn-coin-login', 'btn-coin-status', 'btn-rates-login', 'btn-rates-status'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+    });
+}
+
+function doQueueCancel() {
+  if (_queuePollID) { clearInterval(_queuePollID); _queuePollID = null; }
+  fetch('/cgi-bin/coin.sh?action=cancel', { cache: 'no-store' })
+    .then(function() { checkStatus(); })
+    .catch(function() { checkStatus(); });
+}
+
+/* ────────────────────────────────────────────────────────────────
+   Coin — rates modal
+─────────────────────────────────────────────��────────────────── */
+/* Spec 4.4.7 (D-47, D-48, #32). One table per type: Amount | Time (or Data), plus Validity when at
+   least one rate in that list has one. With both types and a rate in each, a Time | Data tab bar
+   (outside the scrolling body, so it stays in view) and one table at a time; the opening tab is the
+   one the customer last tapped, remembered on the device. */
+var _ratesTabMem = null;   // the last tab tapped, for the life of the page (storage can be unavailable)
+function ratesTabGet() {
+  var v = null;
+  try { v = localStorage.getItem('ratesTab'); } catch (e) {}
+  return (v === 'time' || v === 'data') ? v : _ratesTabMem;
+}
+function ratesTabSet(v) {
+  _ratesTabMem = v;
+  try { localStorage.setItem('ratesTab', v); } catch (e) {}
+}
+
+/* rows of one list: the peso amount, the time or data cell, and the validity cell ('' = none).
+   The third field of the token is the validity in whole minutes; absent, 0 or not a number is none. */
+function rateRows(str, isData) {
+  return ratePairs(str).map(function(pair) {
+    var kv = pair.split(':');
+    var v = parseInt(kv[2], 10);
+    return { peso: kv[0],
+             val: isData ? fmtBytes(Math.floor(parseFloat(kv[1]) * 1000000 + 0.5)) : fmtMinutesLong(kv[1]),
+             valid: (v > 0) ? fmtMinutesLong(v) : '' };
+  });
+}
+
+function rateCell(tag, cls, text) {
+  var c = document.createElement(tag);
+  if (cls) c.className = cls;
+  c.textContent = text;
+  return c;
+}
+
+function rateTable(name, rows) {
+  var withValidity = rows.some(function(r) { return r.valid !== ''; });
+  var wrap = document.createElement('div');
+  wrap.className = 'rates-table-wrap';
+  var t = document.createElement('table');
+  t.className = 'rates-table';
+  var hr = document.createElement('tr');
+  ['Amount', name].concat(withValidity ? ['Validity'] : []).forEach(function(h) {
+    var th = rateCell('th', '', h);
+    th.setAttribute('scope', 'col');
+    hr.appendChild(th);
+  });
+  var head = document.createElement('thead');
+  head.appendChild(hr);
+  t.appendChild(head);
+  var body = document.createElement('tbody');
+  rows.forEach(function(r) {
+    var tr = document.createElement('tr');
+    tr.appendChild(rateCell('td', 'rp', LME_CUR + r.peso));
+    tr.appendChild(rateCell('td', 'rt', r.val));
+    if (withValidity) tr.appendChild(rateCell('td', r.valid === '' ? 'rv none' : 'rv', r.valid === '' ? 'No expiry' : r.valid));
+    body.appendChild(tr);
+  });
+  t.appendChild(body);
+  wrap.appendChild(t);
+  return wrap;
+}
+
+/* secs: the lists that have rates, Time first: [{ key: 'time' | 'data', name: 'Time' | 'Data', rows: [...] }] */
+function renderRatesPopup(secs) {
+  var list = document.getElementById('rates-list');
+  var bar  = document.getElementById('rates-tabs');
+  var box  = document.getElementById('rates-modal');
+  if (!list) return;
+  list.innerHTML = '';
+  if (box) box.className = 'rates-modal';
+  if (bar) { bar.innerHTML = ''; bar.hidden = true; }
+  if (!secs.length) {
+    list.innerHTML = '<div class="rates-empty">No rates configured.</div>';
+    return;
+  }
+  if (secs.length === 1 || !bar) {
+    list.appendChild(rateTable(secs[0].name, secs[0].rows));
+    return;
+  }
+  if (box) box.className = 'rates-modal tabbed';
+  bar.hidden = false;
+  var want = ratesTabGet();
+  var cur = secs[0].key;
+  secs.forEach(function(s) { if (s.key === want) cur = want; });
+  var tabs = [];
+  function pick(key, focus) {
+    secs.forEach(function(s, i) {
+      var on = (s.key === key);
+      tabs[i].tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tabs[i].tab.tabIndex = on ? 0 : -1;
+      tabs[i].panel.hidden = !on;
+      if (on && focus) tabs[i].tab.focus();
+    });
+  }
+  secs.forEach(function(s, i) {
+    var tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = 'rates-tab';
+    tab.id = 'rates-tab-' + s.key;
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-controls', 'rates-panel-' + s.key);
+    tab.textContent = s.name;
+    var panel = document.createElement('div');
+    panel.className = 'rates-panel';
+    panel.id = 'rates-panel-' + s.key;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', tab.id);
+    panel.appendChild(rateTable(s.name, s.rows));
+    tab.onclick = function() { pick(s.key, false); ratesTabSet(s.key); };
+    tab.onkeydown = function(e) {
+      var to = -1;
+      if (e.key === 'ArrowRight') to = (i + 1) % secs.length;
+      else if (e.key === 'ArrowLeft') to = (i + secs.length - 1) % secs.length;
+      else if (e.key === 'Home') to = 0;
+      else if (e.key === 'End') to = secs.length - 1;
+      if (to < 0) return;
+      e.preventDefault();
+      pick(secs[to].key, true);
+      ratesTabSet(secs[to].key);
+    };
+    bar.appendChild(tab);
+    list.appendChild(panel);
+    tabs.push({ tab: tab, panel: panel });
+  });
+  pick(cur, false);
+}
+
+/* time-only install (the config has no data keys): the rates string alone */
+function renderRatesList(ratesStr) {
+  var rows = rateRows(ratesStr, false);
+  renderRatesPopup(rows.length ? [{ key: 'time', name: 'Time', rows: rows }] : []);
+}
+
+/* 4.4.7: the config of an install with a data rate; only the enabled types with a rate count */
+function renderRatesBlocks(c) {
+  var secs = [];
+  if (c.time_enabled !== false) { var tr = rateRows(c.rates, false); if (tr.length) secs.push({ key: 'time', name: 'Time', rows: tr }); }
+  if (c.data_enabled === true)  { var dr = rateRows(c.data_rates, true); if (dr.length) secs.push({ key: 'data', name: 'Data', rows: dr }); }
+  renderRatesPopup(secs);
+}
+
+function openRatesModal() {
+  if (_cfg && _cfg.data_enabled === true) {
+    renderRatesBlocks(_cfg);
+    document.getElementById('rates-modal-overlay').classList.add('open');
+    return;
+  }
+  if (_cachedRates) {
+    renderRatesList(_cachedRates);
+    document.getElementById('rates-modal-overlay').classList.add('open');
+    return;
+  }
+  renderRatesList('');
+  document.getElementById('rates-modal-overlay').classList.add('open');
+  fetch('/cgi-bin/coin.sh?action=config', { cache: 'no-store' })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      _cachedRates = d.rates || '';
+      if (d.data_enabled === true) { _cfg = d; renderRatesBlocks(d); return; }
+      renderRatesList(_cachedRates);
+    })
+    .catch(function() { });
+}
+
+function closeRatesModal() {
+  var overlay = document.getElementById('rates-modal-overlay');
+  if (overlay) overlay.classList.remove('open');
+}
+
+/* ────────────────────────────────────────────────────────────────
+   Coin — which types exist, previews, choose view, convert (spec 4.4)
+──────────────────────────────────────────────────────────────── */
+/* 'time' (today's flow), 'data' (data-only, 4.4.6) or 'both' (choose flow). The
+   config has time_enabled / data_enabled only when a data rate exists. */
+function coinMode() {
+  var c = _cfg || {};
+  var t = c.time_enabled !== false;
+  var dd = c.data_enabled === true;
+  return (t && dd) ? 'both' : (dd ? 'data' : 'time');
+}
+
+function coinNums(d) {
+  return { m: (typeof d.minutes === 'number') ? d.minutes : 0,
+           b: (typeof d.data_bytes === 'number') ? d.data_bytes : 0 };
+}
+
+/* Is there anything to take yet? Time-only: today's test (minutes). */
+function coinGot(m, b) {
+  var k = coinMode();
+  return (k === 'data') ? b > 0 : ((k === 'both') ? (m > 0 || b > 0) : m > 0);
+}
+
+function coinPreviewText(m, b) {
+  var k = coinMode();
+  if (k === 'both') {
+    if (m > 0 && b > 0) return fmtMinutesLong(m) + ' of time or ' + fmtBytes(b) + ' of data';
+    if (m > 0) return fmtMinutesLong(m) + ' of time';
+    return fmtBytes(b) + ' of data';
+  }
+  if (k === 'data') return fmtBytes(b) + ' Internet Access.';
+  return fmtMinutesLong(m) + ' Internet Access.';
+}
+
+function coinAddedText(m, b) {
+  var k = coinMode();
+  if (k === 'data' || (k === 'both' && !(m > 0))) return fmtBytes(b) + ' added.';
+  return '' + fmtMinutesLong(m) + ' added.';
+}
+
+/* 4.4.4: the page's own preview of what an amount buys, one type at a time.
+   Same loop as the server's _greedy (coin.sh, coin_result.sh): every token of the
+   list, an exchange sort on the pesos with a strict ">" (it does not keep list
+   order among equal pesos, spec 5.1.1 rule 3), then c = floor(rem / peso) per token.
+   The server is the contract: do not "improve" the sort here. */
+function greedyTotal(ratesStr, amount, isData) { return greedyCalc(ratesStr, amount, isData).total; }
+function greedyCalc(ratesStr, amount, isData) {     // total, and the pesos that are left over
+  var num = function(s) { var n = parseFloat(s); return isNaN(n) ? 0 : n; };
+  var P = [], V = [], n, i, j, t;
+  (ratesStr || '').trim().split(/\s+/).filter(Boolean).forEach(function(tok) {
+    var kv = tok.split(':');
+    P.push(num(kv[0]));
+    V.push(num(kv[1]));
+  });
+  n = P.length;
+  for (i = 0; i < n - 1; i++) {
+    for (j = i + 1; j < n; j++) {
+      if (P[j] > P[i]) {
+        t = P[i]; P[i] = P[j]; P[j] = t;
+        t = V[i]; V[i] = V[j]; V[j] = t;
+      }
+    }
+  }
+  var rem = amount, total = 0;
+  for (i = 0; i < n; i++) {
+    var b = isData ? Math.floor(V[i] * 1000000 + 0.5) : V[i];
+    if (!(P[i] > 0) || (isData && !(b > 0))) continue;
+    var c = Math.floor(rem / P[i]);
+    if (c > 0) { total += c * b; rem -= c * P[i]; }
+  }
+  return { total: total, left: rem };
+}
+
+function smallestPeso(ratesStr) {
+  var min = 0;
+  (ratesStr || '').trim().split(/\s+/).filter(Boolean).forEach(function(tok) {
+    var kv = tok.split(':');
+    var peso = parseInt(kv[0], 10);
+    if (kv.length >= 2 && peso > 0 && (!min || peso < min)) min = peso;
+  });
+  return min;
+}
+
+/* 4.4.7 helpers */
+function ratePairs(str) {
+  return (str || '').trim().split(/\s+/).filter(Boolean).filter(function(t) { return t.split(':').length >= 2; });
+}
+
+function withConfig(cb) {
+  if (_cfg) { cb(_cfg); return; }
+  fetch('/cgi-bin/coin.sh?action=config', { cache: 'no-store' })
+    .then(function(r) { return r.json(); })
+    .then(function(d) { _cfg = d; cb(d); })
+    .catch(function() { });
+}
+
+/* The choose view's two convert buttons from the two previews (4.4.3 item 3). use: how many of the pesos to convert, all of them at first. */
+function renderChoose(amount, pm, pb, use) {
+  if (!(use >= 1 && use <= amount)) use = amount;
+  _chooseState = { amount: amount, pm: pm, pb: pb, use: use, apm: pm, apb: pb };
+  document.getElementById('coin-amount').textContent = amount;
+  if (!_cfg && amount > 1) withConfig(function() { if (_chooseOpen && _chooseState && !_convertBusy) renderUse(); });
+  showUse();
+}
+function showUse() { if (_chooseState) { document.getElementById('coin-use-amt').value = _chooseState.use || ''; renderUse(); } }
+function stepUse(n) {
+  if (!_chooseState || _convertBusy) return;
+  _chooseState.use = Math.min(Math.max((_chooseState.use || 0) + n, 1), _chooseState.amount);
+  showUse();
+}
+function setUse(v) {      // while typing: the field is left as it is, and an amount that can't be used switches the buttons off
+  if (!_chooseState || _convertBusy) return;
+  var n = /^\d+$/.test(v) ? parseInt(v, 10) : 0;
+  if (n > _chooseState.amount) { n = _chooseState.amount; document.getElementById('coin-use-amt').value = n; }
+  _chooseState.use = n;
+  renderUse();
+}
+function renderUse() {
+  var st = _chooseState, c = _cfg || {}, all = st.use === st.amount;
+  var g = function(id) { return document.getElementById(id); };
+  g('coin-use').hidden = !_cfg || st.amount < 2;
+  g('coin-use-amt').max = st.amount;
+  g('coin-use-amt').disabled = false;
+  g('coin-use-less').disabled = st.use <= 1;
+  g('coin-use-more').disabled = all;
+  // all of them: the server's own numbers; a part: the page's preview (convert computes it again)
+  st.pm = all ? st.apm : greedyTotal(c.rates, st.use, false);
+  st.pb = all ? st.apb : greedyTotal(c.data_rates, st.use, true);
+  var pm = st.pm, pb = st.pb;
+  [['time', pm, fmtMinutesLong(pm), c.rates], ['data', pb, fmtBytes(pb), c.data_rates]].forEach(function(k) {
+    var btn = document.getElementById('btn-convert-' + k[0]);
+    btn.querySelector('.convert-lbl').textContent = 'Convert to ' + (k[0] === 'time' ? 'Time' : 'Data');
+    var sub = document.getElementById('convert-' + k[0] + '-sub');
+    if (k[1] > 0) {
+      sub.textContent = k[2];
+      btn.disabled = false;
+    } else {
+      sub.textContent = 'Minimum ' + LME_CUR + smallestPeso(k[3]);
+      btn.disabled = true;
+    }
+  });
+}
+
+function openChooseView(amount, pm, pb) {
+  var g = function(id) { return document.getElementById(id); };
+  _chooseOpen = true;
+  _convertBusy = false;
+  _hideCoinButtons();
+  cancelConfirm();      // also sets the title and the text
+  var prev = g('coin-preview');
+  prev.textContent = '';
+  prev.className = 'coin-preview gone';
+  document.querySelector('.coin-win-head').hidden = true;
+  document.querySelector('.coin-bar-bg').hidden = true;
+  g('coin-reconnect').hidden = true;
+  renderChoose(amount, pm, pb);
+  g('coin-modal-overlay').classList.add('open');
+}
+
+/* Back to the insert view: every fresh coin window starts here. */
+function showInsertView() {
+  _chooseOpen = false;
+  var g = function(id) { return document.getElementById(id); };
+  cancelConfirm();
+  g('coin-choose').hidden = true;
+  g('coin-preview').classList.remove('gone');
+  document.querySelector('.coin-win-head').hidden = false;
+  document.querySelector('.coin-bar-bg').hidden = false;
+  g('coin-modal-title').textContent = '· Insert Coin';
+  g('coin-modal-sub').textContent = 'Drop coins into the slot now.';
+}
+
+function closeChoose() {
+  _chooseOpen = false;
+  closeCoinModalUI();
+  checkStatus();
+}
+
+/* A poll answered complete with choose:true (4.4.3). */
+function onCoinChoose(d) {
+  _pauseCoinBgMusic();
+  _hideCoinButtons();
+  _coinSID = null;     // the coin session is over (checkStatus's guards must not wait for it)
+  var amount = (typeof d.amount === 'number') ? d.amount : 0;
+  var pm = d.preview_minutes > 0 ? d.preview_minutes : 0;
+  var pb = d.preview_data_bytes > 0 ? d.preview_data_bytes : 0;
+  if (!(pm > 0) && !(pb > 0)) {
+    // Nothing to choose: today's below-minimum branch (4.4.3 item 4).
+    document.getElementById('coin-amount').textContent = amount;
+    toastr.error('Not enough coins yet. Your ' + LME_CUR + amount + ' is saved under Available Coins.');
+    setTimeout(function() { closeCoinModalUI(); checkStatus(); }, 2000);
+    return;
+  }
+  openChooseView(amount, pm, pb);
+}
+
+/* 4.4.4: reopen the choose view from the Available Coins row, no request but
+   the config when it has not loaded. silent: no toast when nothing is
+   convertible (the automatic opening of 4.8.3). */
+function openChooseFromBank(silent) {
+  if (_coinSID) return;
+  var amt = _lastS ? (parseInt(_lastS.available_coins, 10) || 0) : 0;
+  if (!(amt > 0)) return;
+  withConfig(function(c) {
+    if (!(c.time_enabled === true && c.data_enabled === true)) return;
+    var pm = greedyTotal(c.rates, amt, false);
+    var pb = greedyTotal(c.data_rates, amt, true);
+    if (!(pm > 0) && !(pb > 0)) {
+      if (!silent) toastr.error('Not enough coins yet. Your ' + LME_CUR + amt + ' is saved under Available Coins.');
+      return;
+    }
+    openChooseView(amt, pm, pb);
+  });
+}
+
+function setCoinRowTap(row, on) {
+  if (on) {
+    row.setAttribute('role', 'button');
+    row.tabIndex = 0;
+    row.classList.add('coin-row-tap');
+    row.onclick = function() { openChooseFromBank(false); };
+    row.onkeydown = function(e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openChooseFromBank(false); }
+    };
+  } else if (row.classList.contains('coin-row-tap')) {
+    row.removeAttribute('role');
+    row.removeAttribute('tabindex');
+    row.classList.remove('coin-row-tap');
+    row.onclick = null;
+    row.onkeydown = null;
+  }
+}
+
+/* A tap on Convert to Time / Data first asks: the coins can't be changed back. The answer is a second step in the same window.
+   Yes only works after half a second, because it stands where the first button was: a double tap must not confirm. */
+var _confirmTo = '', _confirmTimer = null;
+function askConvert(to) {
+  if (_convertBusy || !_chooseState) return;
+  var g = function(id) { return document.getElementById(id); }, yes = g('btn-convert-yes');
+  var what = (to === 'data') ? fmtBytes(_chooseState.pb) + ' of data' : fmtMinutesLong(_chooseState.pm) + ' of time';
+  _confirmTo = to;
+  g('coin-modal-title').textContent = '· Are you sure?';
+  var c = _cfg || {}, st = _chooseState;
+  var left = st.amount - st.use + (_cfg ? greedyCalc(to === 'data' ? c.data_rates : c.rates, st.use, to === 'data').left : 0);
+  g('coin-modal-sub').textContent = 'Convert ' + LME_CUR + (st.amount - left) + ' to ' + what + '? ' +
+    (left > 0 ? LME_CUR + left + ' stays in your coins. ' : '') + "This can't be undone.";
+  yes.textContent = 'Yes, convert to ' + (to === 'data' ? 'Data' : 'Time');
+  yes.disabled = true;
+  g('coin-choose').hidden = true;
+  g('coin-confirm').hidden = false;
+  clearTimeout(_confirmTimer);
+  _confirmTimer = setTimeout(function() { if (_confirmTo) { yes.disabled = false; yes.focus(); } }, 500);
+}
+/* Back to the two convert buttons */
+function cancelConfirm() {
+  _confirmTo = '';
+  clearTimeout(_confirmTimer);
+  document.getElementById('coin-confirm').hidden = true;
+  document.getElementById('coin-choose').hidden = false;
+  document.getElementById('coin-modal-title').textContent = '· Your Coins';
+  document.getElementById('coin-modal-sub').textContent = 'Choose what to buy with your coins.';
+}
+function confirmConvert() {
+  var to = _confirmTo;
+  if (!to) return;
+  cancelConfirm();
+  doConvert(to);
+}
+
+/* 4.4.5: turn the banked coins into a balance. */
+function doConvert(to) {
+  if (_convertBusy || !_chooseState) return;
+  _convertBusy = true;
+  ['coin-use-less', 'coin-use-more', 'coin-use-amt'].forEach(function(id) { document.getElementById(id).disabled = true; });
+  var bt = document.getElementById('btn-convert-time');
+  var bd = document.getElementById('btn-convert-data');
+  bt.disabled = true;
+  bd.disabled = true;
+  (to === 'data' ? bd : bt).querySelector('.convert-lbl').textContent = 'Converting.';
+  fetch('/cgi-bin/coin.sh?action=convert&to=' + to + (_chooseState.use < _chooseState.amount ? '&amount=' + _chooseState.use : ''), { cache: 'no-store' })
+    .then(function(r) { return r.json(); })
+    .then(function(d) { _convertBusy = false; onConvertReply(to, d); })
+    .catch(function() {
+      _convertBusy = false;
+      againChoose();
+      toastr.error('Connection error.');
+    });
+}
+
+function againChoose() { if (_chooseState) renderChoose(_chooseState.amount, _chooseState.apm, _chooseState.apb, _chooseState.use); }
+function onConvertReply(to, d) {
+  var again = againChoose;
+  if (!d.ok) {
+    var msgs = {
+      no_coins:      'No coins to convert.',
+      not_enough:    'You have fewer coins than that now.',
+      below_minimum: 'Not enough coins for ' + (to === 'data' ? 'data' : 'time') + ' yet.',
+      type_disabled: 'That option is not available.',
+      busy:          'Please try again.',
+      no_mac:        "Can't detect your device MAC."
+    };
+    toastr.error(msgs[d.error] || "Couldn't convert. Please try again.");
+    if (d.error === 'no_coins' || d.error === 'not_enough') closeChoose(); else again();
+    return;
+  }
+  var Tm  = (to === 'data') ? 'Data' : 'Time';
+  var amt = (to === 'data') ? fmtBytes(d.data_bytes) : fmtMinutesLong(d.minutes);
+  var banked = (typeof d.banked === 'number') ? d.banked : 0;
+  var msg, warn = false, online = false;
+  if (d.resumed === true) {
+    msg = amt + " added. You're online on " + Tm + '.';
+    online = true;
+  } else if (d.reason === 'no_class') {
+    msg = amt + ' added. Your device could not be set up for data yet. ' + resumeTap('data') + ' to try again.';
+    warn = true;
+  } else if (d.mode === 'none') {
+    msg = 'Added ' + amt + ' to your ' + Tm + ' balance. Tap Resume to use it.';
+  } else if (d.mode === 'time' || d.mode === 'data') {
+    msg = (d.mode !== to)
+      ? 'Added ' + amt + ' to your ' + Tm + ' balance. You are still using ' + d.mode + '.'
+      : amt + ' added.';
+  } else {
+    msg = amt + ' added.';
+  }
+  // What is left (4.4.5): the view stays open while either type can still be
+  // bought with the leftover pesos, else it closes.
+  var c = _cfg || {};
+  var np = greedyTotal(c.rates, banked, false);
+  var nd = greedyTotal(c.data_rates, banked, true);
+  var keepOpen = !online && (np > 0 || nd > 0);
+  if (!keepOpen && banked > 0) msg += ' ' + LME_CUR + banked + ' left in Available Coins.';
+  if (warn) toastr.warning(msg); else toastr.success(msg);
+  if (keepOpen) {
+    renderChoose(banked, np, nd);
+    checkStatus();
+  } else if (online && _reloadAfterTimeAdded) {
+    // the same captive-portal-compatibility reload as a coin that brings the device online
+    location.reload();
+  } else {
+    closeChoose();
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────
+   Coin — insert coin modal
+──────────────────────────────────────────────────────────────── */
+function openCoinModal() {
+  // Defensively clear any leftover reconnecting UI from a prior session so a
+  // fresh (or resumed) session never opens with a stale "Reconnecting…" banner
+  // or a frozen/paused countdown bar still showing.
+  _coinReconnecting = false;
+  var recon = document.getElementById('coin-reconnect');
+  if (recon) recon.hidden = true;
+  var barBg = document.querySelector('.coin-bar-bg');
+  if (barBg) barBg.classList.remove('paused');
+  showInsertView();
+
+  var overlay = document.getElementById('coin-modal-overlay');
+  if (overlay) overlay.classList.add('open');
+}
+
+function closeCoinModalUI() {
+  _chooseOpen = false;
+  var overlay = document.getElementById('coin-modal-overlay');
+  if (overlay) overlay.classList.remove('open');  
+}
+
+function closeCoinModal() {
+  if (_chooseOpen) { closeChoose(); return; }   // the x and Escape; Cancel is hidden in this view
+  var cancelBtn = document.getElementById('btn-coin-cancel');
+  if (cancelBtn && cancelBtn.disabled) return;
+  doCoinCancel();
+}
+
+/* ────────────────────────────────────────────────────────────────
+   Coin — NodeMCU picker (only ever shown when more than one exists)
+──────────────────────────────────────────────────────────────── */
+function renderNodemcuList() {
+  var list = document.getElementById('nodemcu-list');
+  if (!list) return;
+  list.innerHTML = '';
+  _coinNodemcus.forEach(function(n) {
+    var row = document.createElement('div');
+    row.className = 'nodemcu-row';
+    row.onclick = function() { selectNodemcu(n.id); };
+    var nameEl = document.createElement('span');
+    nameEl.className = 'nm-name';
+    nameEl.textContent = n.title;
+    var arrowEl = document.createElement('span');
+    arrowEl.className = 'nm-arrow';
+    arrowEl.textContent = '\u203a';
+    row.appendChild(nameEl);
+    row.appendChild(arrowEl);
+    list.appendChild(row);
+  });
+}
+
+function closeNodemcuModal() {
+  var overlay = document.getElementById('nodemcu-modal-overlay');
+  if (overlay) overlay.classList.remove('open');
+}
+
+function selectNodemcu(id) {
+  _coinNodeID = id;
+  closeNodemcuModal();
+  doCoinStart(_pendingFromStatus, false);
+}
+
+// Entry point for both Insert Coin buttons. With one (or zero — config
+// hasn't loaded yet) coin slots configured this goes straight to
+// doCoinStart exactly as it always has; the picker only ever appears when
+// there's an actual choice to make.
+function startCoinFlow(fromStatus) {
+  if (_coinSuspended) {
+    // Let doCoinStart's own suspended check produce the toastr message —
+    // no point asking which slot when the user can't use any of them.
+    doCoinStart(fromStatus, false);
+    return;
+  }
+  if (_coinNodemcus.length > 1) {
+    _pendingFromStatus = !!fromStatus;
+    renderNodemcuList();
+    document.getElementById('nodemcu-modal-overlay').classList.add('open');
+    return;
+  }
+  _coinNodeID = (_coinNodemcus[0] && _coinNodemcus[0].id) || 1;
+  doCoinStart(fromStatus, false);
+}
+
+/* ────────────────────────────────────────────────────────────────
+   Coin — session flow
+──────────────────────────────────────────────────────────────── */
+function doCoinStart(fromStatus, isPolling) {
+  // If suspended, don't proceed — show error instead
+  if (!isPolling && _coinSuspended) {
+    var mins = Math.ceil(_coinCooldownRemaining / 60);
+    toastr.warning('You are temporarily suspended from inserting coins for: '
+      + mins + ' more minute' + (mins !== 1 ? 's' : '') + '.');
+    return;
+  }
+  if (!isPolling) _coinFromStatus = !!fromStatus;
+  _isFinalizing   = false;
+
+  var btnId   = _coinFromStatus ? 'btn-coin-status' : 'btn-coin-login';
+  var btn     = document.getElementById(btnId);
+  var origTxt = btn ? btn.getAttribute('data-orig-text') || btn.textContent : '';
+
+  if (!isPolling && btn) { 
+    // Save original text to an attribute if it doesn't exist yet to prevent stacking spinners
+    if (!btn.getAttribute('data-orig-text')) {
+      btn.setAttribute('data-orig-text', origTxt);
+    }
+    
+    btn.disabled = true; 
+    // Show a loading spinner to the right of the button text
+    btn.innerHTML = origTxt + ' <span class="btn-spinner"></span>';
+
+    // Disable the pause/resume time buttons if they are visible
+    var resumeBtn = document.getElementById('btn-resume');
+    var pauseBtn = document.getElementById('btn-pause');
+    if (resumeBtn) resumeBtn.disabled = true;
+    if (pauseBtn) pauseBtn.disabled = true;
+  }
+
+  fetch('/cgi-bin/coin.sh?action=start&nodemcu=' + encodeURIComponent(_coinNodeID || 1), { cache: 'no-store' })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (!isPolling && btn) { 
+        btn.disabled = false; 
+        btn.textContent = origTxt; 
+        
+        // Re-enable the pause/resume time buttons
+        var resumeBtn = document.getElementById('btn-resume');
+        var pauseBtn = document.getElementById('btn-pause');
+        if (resumeBtn) resumeBtn.disabled = false;
+        if (pauseBtn) pauseBtn.disabled = false;
+      }
+
+      if (d.error) {
+        if (_queuePollID) { clearInterval(_queuePollID); _queuePollID = null; }
+        var msg = d.error;
+        if (msg === 'Coin slot is in use, try again later.')
+          msg = 'The Coinslot is currently in use. Please try again in a moment.';
+        else if (msg === 'Coinslot Unavailable')
+          msg = 'The Coinslot is currently unavailable, try again later or notify the vendo owner.';
+        toastr.error(msg);
+        return;
+      }
+
+      if (d.queued) {
+        show('v-queue');
+        document.getElementById('queue-pos').textContent = d.position;
+        var qSub = document.getElementById('queue-sub');
+        if (qSub) {
+          var qNode = _coinNodemcus.filter(function(n) { return n.id === _coinNodeID; })[0];
+          qSub.textContent = (qNode && _coinNodemcus.length > 1)
+            ? ('Someone else is currently using ' + qNode.title + '.')
+            : 'Someone else is currently using the coin slot.';
+        }
+        if (!_queuePollID) {
+          _queuePollID = setInterval(function() {
+            doCoinStart(_coinFromStatus, true);
+          }, 3000);
+        }
+        return;
+      }
+
+      if (_queuePollID) { clearInterval(_queuePollID); _queuePollID = null; }
+      _coinPendingWait = false;
+
+      var resumedAmount  = (typeof d.amount === 'number')  ? d.amount  : 0;
+      var resumedMinutes = (typeof d.minutes === 'number') ? d.minutes : 0;
+      var resumedBytes   = (typeof d.data_bytes === 'number') ? d.data_bytes : 0;
+      var resumedGot     = coinGot(resumedMinutes, resumedBytes);   // time-only: minutes > 0, as before
+
+      document.getElementById('coin-amount').textContent = resumedAmount;
+      var prev = document.getElementById('coin-preview');
+      if (resumedGot) {
+        prev.textContent = coinPreviewText(resumedMinutes, resumedBytes);
+        prev.className = 'coin-preview active';
+      } else {
+        prev.textContent = 'insert coins to begin';
+        prev.className = 'coin-preview';
+      }
+      
+      var doneBtn = document.getElementById('btn-coin-done');
+      if (doneBtn) { 
+        doneBtn.disabled = !resumedGot;
+        doneBtn.innerHTML = 'Done';
+      }
+      
+      var cancelBtn = document.getElementById('btn-coin-cancel');
+      if (cancelBtn) {
+        cancelBtn.textContent = 'Cancel'; 
+        // Only hide Cancel once the amount actually reaches a rate tier
+        // (resumedMinutes > 0). A below-minimum amount is banked on cancel
+        // (see coin_result.sh), not lost — so Cancel must stay available
+        // while resumedAmount > 0 but resumedMinutes is still 0, letting
+        // the user cancel and insert more later instead of getting stuck.
+        if (resumedGot) {
+          cancelBtn.disabled = true;
+        } else {
+          cancelBtn.disabled = false;
+        }
+      }
+
+      _coinSID     = d.sid;
+      _coinTimeout = d.timeout || 30;
+      _coinWinLeft = (typeof d.remaining === 'number') ? d.remaining : _coinTimeout;
+      _lastCoinAmount = resumedAmount; 
+
+      show(_coinFromStatus ? 'v-status' : 'v-login');
+      openCoinModal();
+      startCoinCountdown(_coinWinLeft, _coinTimeout);
+      startCoinPoll();
+      _playCoinBgMusic();
+    })
+    .catch(function() {
+      if (!isPolling && btn) { 
+        btn.disabled = false; 
+        btn.textContent = origTxt; 
+        
+        // Re-enable the pause/resume time buttons on network failures
+        var resumeBtn = document.getElementById('btn-resume');
+        var pauseBtn = document.getElementById('btn-pause');
+        if (resumeBtn) resumeBtn.disabled = false;
+        if (pauseBtn) pauseBtn.disabled = false;
+      }
+      if (!isPolling) toastr.error('Failed to contact Coinslot, try again.');
+    });
+}
+
+
+function startCoinCountdown(initialSecs, totalSecs) {
+  if (_coinWinID) clearInterval(_coinWinID);
+  if (_coinExpireTimeout) { clearTimeout(_coinExpireTimeout); _coinExpireTimeout = null; }
+  
+  _coinInitialLeft = initialSecs;
+  _coinStartTime = Date.now();
+  _coinWinLeft = initialSecs;
+  _coinTimeout = (typeof totalSecs === 'number' && totalSecs > 0) ? totalSecs : initialSecs;
+  
+  updateCoinProgress(_coinWinLeft);
+  _coinWinID = setInterval(tickCoinTimer, 1000);
+}
+
+function tickCoinTimer() {
+  if (!_coinStartTime) return;
+  var used = Math.round((Date.now() - _coinStartTime) / 1000);
+  _coinWinLeft = _coinInitialLeft - used;
+  if (_coinWinLeft < 0) _coinWinLeft = 0;
+  
+  updateCoinProgress(_coinWinLeft);
+  
+  if (_coinWinLeft <= 0) {
+    clearInterval(_coinWinID);
+    _coinWinID = null;
+    // If the server hasn't sent expired/complete/reconnecting within this window,
+    // force-close the modal. This covers the gap where the NodeMCU session has
+    // ended but the last poll response still said "active".
+    //
+    // This delay must comfortably outlast the server's OWN worst-case time to
+    // classify a drop as "reconnecting": coin.sh waits for 4 consecutive missed
+    // polls before reporting reconnecting, and each miss can take up to the
+    // wget -T 2 timeout (2s) to resolve against a truly unreachable NodeMCU —
+    // so that classification can legitimately take ~8s in the worst case, not
+    // the ~4s a naive "poll runs once a second" estimate suggests. A 4s local
+    // timer was racing ahead of that and force-closing (and discarding the
+    // customer's already-inserted coins from the UI) while the server was
+    // still mid-detection and would have reported "reconnecting" moments later.
+    if (!_coinExpireTimeout && _coinSID) {
+      _coinExpireTimeout = setTimeout(function() {
+        _coinExpireTimeout = null;
+        if (!_coinSID) return; // Server poll already handled it
+        if (_coinReconnecting) return; // Server has since confirmed reconnecting — it owns the session now, don't yank the modal out from under it
+        stopCoinPoll();
+        _pauseCoinBgMusic();
+        _hideCoinButtons();
+        _isFinalizing = false;
+        var amt = parseInt((document.getElementById('coin-amount') || {}).textContent, 10) || 0;
+        if (amt > 0) {
+          toastr.error('Coinslot session expired.');
+        } else {
+          toastr.warning('Time expired. No coins were inserted.');
+        }
+        setTimeout(function() { _coinSID = null; closeCoinModalUI(); checkStatus(); }, 2000);
+      }, 10000);
+    }
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────
+   Coin Polling and Status Helpers
+──────────────────────────────────────────────────────────────── */
+function updateCoinProgress(secs) {
+  if (secs < 0) secs = 0;
+  document.getElementById('coin-win-txt').textContent = secs + 's remaining';
+  var pct = _coinTimeout > 0 ? (secs / _coinTimeout) * 100 : 0; 
+  if (pct > 100) pct = 100;
+  
+  var bar = document.getElementById('coin-bar-fill'); 
+  bar.style.width = pct + '%';
+  
+  // Now uses CSS variables so it correctly shifts between White (Dark Mode) and Orange (Light Mode)
+  if (pct > 40) bar.style.background = 'var(--coin-bar-high)'; 
+  else if (pct > 15) bar.style.background = 'var(--coin-bar-med)'; 
+  else bar.style.background = 'var(--coin-bar-low)';
+}
+
+/* Enter the "reconnecting" state: NodeMCU stopped answering the portal's polls
+   mid-session. We freeze the on-screen coin-window countdown (so the customer
+   doesn't watch their window drain toward zero while the slot is unreachable),
+   surface a reassuring banner, and — crucially — keep BOTH Done and Cancel
+   clickable so they can bail out or bank their coins at any time. The inserted
+   amount is left untouched; NodeMCU is holding it in RAM (and mirrored it to
+   flash), and coin.sh is preserving the session server-side. */
+function enterCoinReconnecting() {
+  if (_coinReconnecting) return;
+  _coinReconnecting = true;
+
+  // Freeze the local countdown — stop ticking and cancel the forced-close net.
+  if (_coinWinID) { clearInterval(_coinWinID); _coinWinID = null; }
+  if (_coinExpireTimeout) { clearTimeout(_coinExpireTimeout); _coinExpireTimeout = null; }
+
+  var banner = document.getElementById('coin-reconnect');
+  if (banner) banner.hidden = false;
+  var barBg = document.querySelector('.coin-bar-bg');
+  if (barBg) barBg.classList.add('paused');
+  var winTxt = document.getElementById('coin-win-txt');
+  if (winTxt) winTxt.textContent = 'paused';
+
+  // Coins are held safely, so let the user finish (bank them) or cancel even
+  // though we're offline — these requests are queued/handled server-side.
+  var doneBtn = document.getElementById('btn-coin-done');
+  if (doneBtn && !_isFinalizing) doneBtn.disabled = !(_lastCoinAmount > 0);
+  var cancelBtn = document.getElementById('btn-coin-cancel');
+  if (cancelBtn && !_isFinalizing) cancelBtn.disabled = false;
+}
+
+/* Leave the reconnecting state once verified polls resume. The normal 'active'
+   handler re-syncs the amount and restarts the countdown from the server's
+   (frozen) remaining value, so here we just tear down the reconnecting UI. */
+function exitCoinReconnecting() {
+  if (!_coinReconnecting) return;
+  _coinReconnecting = false;
+  var banner = document.getElementById('coin-reconnect');
+  if (banner) banner.hidden = true;
+  var barBg = document.querySelector('.coin-bar-bg');
+  if (barBg) barBg.classList.remove('paused');
+}
+
+function startCoinPoll() {
+  if (_coinPollID) clearInterval(_coinPollID);
+  _coinPollID = setInterval(function() {
+    if (!_coinSID) { clearInterval(_coinPollID); return; }
+    fetch('/cgi-bin/coin.sh?action=poll&sid=' + _coinSID, { cache: 'no-store' })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (!_coinSID) return; // Prevent delayed server responses from touching UI if cancelled
+
+        if (d.error) {
+          stopCoinPoll();
+          toastr.error(d.error);
+          return;
+        }
+
+        if (d.status === 'active') {
+          // Verified polls are flowing again — clear any reconnecting UI before
+          // the normal active handling re-syncs and restarts the countdown.
+          if (_coinReconnecting) exitCoinReconnecting();
+          if (!_isFinalizing) {
+            // A new coin just landed — this forces the countdown reset below
+            // regardless of how close the server's fresh "remaining" happens
+            // to land to the current local value.
+            var coinInserted = typeof d.amount === 'number' && d.amount > _lastCoinAmount;
+            if (coinInserted) playCoinSound();
+            _lastCoinAmount = typeof d.amount === 'number' ? d.amount : _lastCoinAmount;
+
+            document.getElementById('coin-amount').textContent = d.amount;
+            var prev = document.getElementById('coin-preview');
+            var doneBtn = document.getElementById('btn-coin-done');
+            var cancelBtn = document.getElementById('btn-coin-cancel');
+            
+            var pn = coinNums(d);
+            var pgot = coinGot(pn.m, pn.b);       // time-only: d.minutes > 0, as before
+            if (pgot) {
+              prev.textContent = coinPreviewText(pn.m, pn.b);
+              prev.className = 'coin-preview active';
+              if (doneBtn) doneBtn.disabled = false;
+            } else {
+              prev.textContent = 'insert coins to begin';
+              prev.className = 'coin-preview';
+              if (doneBtn) doneBtn.disabled = true;
+            }
+            if (cancelBtn) {
+              // Same rule as doCoinStart's resume handling: hide Cancel only
+              // once the live amount reaches a rate tier (d.minutes > 0), not
+              // just because d.amount > 0 — a below-minimum amount is banked
+              // on cancel, so the user should still be able to cancel and
+              // insert more later instead of the button disappearing on them.
+              if (pgot) {
+                cancelBtn.disabled = true;
+              } else {
+                cancelBtn.disabled = false;
+              }
+            }
+
+            // Resync/restart the countdown whenever a coin was just detected,
+            // not only when the reported remaining differs from our local
+            // value by more than 2s — a coin dropped while the window's
+            // fresh reset value happened to be within 2s of where the local
+            // counter already sat used to slip past that diff check, so the
+            // on-screen timer just kept counting down as if the coin had no
+            // effect even though the server/NodeMCU had genuinely reset it.
+            if (typeof d.remaining === 'number' && (coinInserted || Math.abs(d.remaining - _coinWinLeft) > 2)) {
+              _coinInitialLeft = d.remaining;
+              _coinStartTime = Date.now();
+              _coinWinLeft = d.remaining;
+              updateCoinProgress(_coinWinLeft);
+              // A coin may have been inserted just as the local timer hit 0;
+              // the server reset its timer — cancel the forced-close timeout and
+              // restart the local countdown so the bar keeps ticking down.
+              if (d.remaining > 0) {
+                if (_coinExpireTimeout) { clearTimeout(_coinExpireTimeout); _coinExpireTimeout = null; }
+                if (!_coinWinID) { _coinWinID = setInterval(tickCoinTimer, 1000); }
+              }
+            } else if (!_coinWinID && typeof d.remaining === 'number' && d.remaining > 0) {
+              // Countdown was frozen (e.g. we just came back from a reconnect).
+              // The remaining value barely changed, so the branch above didn't
+              // fire — restart the ticker from the server's value so the window
+              // resumes exactly where it paused instead of staying stuck.
+              _coinInitialLeft = d.remaining;
+              _coinStartTime = Date.now();
+              _coinWinLeft = d.remaining;
+              updateCoinProgress(_coinWinLeft);
+              _coinWinID = setInterval(tickCoinTimer, 1000);
+            }
+          }
+
+        } else if (d.status === 'reconnecting') {
+          // NodeMCU link went stale mid-session. Do NOT tear anything down:
+          // the coins already inserted are preserved server-side and in the
+          // NodeMCU's flash, the countdown is frozen on both ends, and we keep
+          // polling so we can resume the instant the slot answers again. Keep
+          // the last known amount on screen and show the reassuring banner.
+          if (!_isFinalizing) {
+            if (typeof d.amount === 'number') {
+              _lastCoinAmount = d.amount;
+              document.getElementById('coin-amount').textContent = d.amount;
+            }
+            enterCoinReconnecting();
+          }
+
+        } else if (d.status === 'complete') {
+          stopCoinPoll();
+          _isFinalizing = false;
+          _coinReconnecting = false;
+          if (d.choose === true) { onCoinChoose(d); return; }   // both types: the customer chooses (4.4.3)
+          document.getElementById('coin-amount').textContent = d.amount;
+          var prev2 = document.getElementById('coin-preview');
+          var cn = coinNums(d);
+          if (coinGot(cn.m, cn.b)) {           // time-only: d.minutes > 0, as before
+            prev2.textContent = coinAddedText(cn.m, cn.b);
+            prev2.className = 'coin-preview active';
+            _pauseCoinBgMusic();
+            _hideCoinButtons();
+            setTimeout(function() {
+              _coinSID = null; 
+              closeCoinModalUI();
+              // Some devices' captive-portal prompt never closes on its own
+              // until the page reloads and the OS re-probes for internet
+              // access — admin opt-in (see RELOAD_AFTER_TIME_ADDED_ENABLED).
+              if (_reloadAfterTimeAdded) { location.reload(); return; }
+              checkStatus();
+            }, 1500);
+          } else {
+            _pauseCoinBgMusic();
+            _hideCoinButtons();
+            toastr.error(coinMode() === 'data'
+              ? "No data granted, there wasn't enough coins inserted."
+              : "No time granted, there wasn't enough coins inserted.");
+            setTimeout(function() { _coinSID = null; closeCoinModalUI(); checkStatus(); }, 2000);
+          }
+
+        } else if (d.status === 'expired') {
+          stopCoinPoll();
+          _isFinalizing = false;
+          exitCoinReconnecting();
+          _pauseCoinBgMusic();
+          _hideCoinButtons();
+          // Prefer the server's preserved amount (a reconnect that never came
+          // back still hands back the coins it was holding) so the message and
+          // any credited time reflect what the customer actually inserted.
+          var amt = (typeof d.amount === 'number' && d.amount > 0)
+                      ? d.amount
+                      : (parseInt(document.getElementById('coin-amount').textContent, 10) || 0);
+          if (amt > 0) {
+            if (d.minutes > 0 || d.data_bytes > 0) {
+              toastr.success('Coinslot unexpectedly disconnected, but your ' + amt + ' peso(s) was saved to the available coins.');
+            } else {
+              toastr.error('Coinslot session expired.');
+            }
+            setTimeout(function() { _coinSID = null; closeCoinModalUI(); checkStatus(); }, 2000);
+          } else {
+            toastr.error('No coins were inserted.');
+            setTimeout(function() { _coinSID = null; closeCoinModalUI(); checkStatus(); }, 2000);
+          }
+        }
+      })
+      .catch(function() { });
+  }, 1000);
+}
+
+function stopCoinPoll() {
+  if (_coinPollID) { clearInterval(_coinPollID); _coinPollID = null; }
+  if (_coinWinID)  { clearInterval(_coinWinID);  _coinWinID  = null; }
+  if (_coinExpireTimeout) { clearTimeout(_coinExpireTimeout); _coinExpireTimeout = null; }
+}
+
+function doCoinCancel() {
+  var sid = _coinSID;
+  _isFinalizing = true; // explicitly mark as finalizing to halt any in-flight polls
+  stopCoinPoll();
+  exitCoinReconnecting();
+  _coinSID = null;
+
+  var cancelBtn = document.getElementById('btn-coin-cancel');
+  if (cancelBtn) { cancelBtn.disabled = true; cancelBtn.textContent = 'Cancelling.'; }
+  _pauseCoinBgMusic(); 
+  function finish() {
+    setTimeout(function() {
+      closeCoinModalUI();
+      checkStatus();
+    }, 800);
+  }
+
+  if (sid) {
+    fetch('/cgi-bin/coin.sh?action=cancel&sid=' + sid, { cache: 'no-store' })
+      .then(function() { finish(); })
+      .catch(function() { finish(); });
+  } else {
+    finish();
+  }
+}
+
+function doCoinDone() {
+  var sid = _coinSID;
+  if (!sid) return;
+
+  _isFinalizing = true;
+  if (_coinWinID) { clearInterval(_coinWinID); _coinWinID = null; }
+  // Cancel any force-close timer left over from the coin window having
+  // already hit 0 before Done was clicked. Left alone, it could still fire
+  // after we've asked the server to finalize — tearing down the still-
+  // running poll loop and showing a false "Coinslot session expired." error
+  // even though the time was (or was about to be) granted successfully.
+  if (_coinExpireTimeout) { clearTimeout(_coinExpireTimeout); _coinExpireTimeout = null; }
+  // Replace it with a finalize-specific watchdog so a customer never gets
+  // stuck on "Finishing up." forever if the server genuinely never answers.
+  // stopCoinPoll() (called by the poll loop's 'complete'/'expired' handling)
+  // clears this the moment a real terminal status arrives.
+  _coinExpireTimeout = setTimeout(function() {
+    _coinExpireTimeout = null;
+    if (!_coinSID) return; // poll already reached a terminal status
+    stopCoinPoll();
+    _pauseCoinBgMusic();
+    _hideCoinButtons();
+    _isFinalizing = false;
+    toastr.warning('Still finishing up — check your session status.');
+    setTimeout(function() { _coinSID = null; closeCoinModalUI(); checkStatus(); }, 2000);
+  }, 15000);
+  // If we were mid-reconnect, tear down the banner — the user chose to bank
+  // their coins, so "Finishing up." should replace the reconnecting message.
+  exitCoinReconnecting();
+
+  var doneBtn = document.getElementById('btn-coin-done');
+  if (doneBtn) { doneBtn.disabled = true; doneBtn.textContent = 'Finishing up.'; }
+  var cancelBtn = document.getElementById('btn-coin-cancel');
+  if (cancelBtn) cancelBtn.disabled = true;
+  _pauseCoinBgMusic(); 
+
+  var prev = document.getElementById('coin-preview');
+  if (prev) {
+    var dk = coinMode();
+    prev.textContent = (dk === 'both') ? 'Saving your coins.' : (dk === 'data' ? 'Adding data.' : 'Adding time.');
+    prev.className = 'coin-preview active';
+  }
+
+  fetch('/cgi-bin/coin.sh?action=cancel&sid=' + sid, { cache: 'no-store' })
+    .catch(function() { });
+}
+/* ────────────────────────────────────────────────────────────────
+   Image Preview Modal
+──────────────────────────────────────────────────────────────── */
+function openImgModal(src) {
+  var overlay = document.getElementById('img-modal-overlay');
+  var img = document.getElementById('img-modal-src');
+  if (overlay && img) {
+    img.src = src;
+    overlay.classList.add('open');
+  }
+}
+
+function closeImgModal() {
+  var overlay = document.getElementById('img-modal-overlay');
+  if (overlay) overlay.classList.remove('open');
+}
+/* ────────────────────────────────────────────────────────────────
+   Boot
+──────────────────────────────────────────────────────────────── */
+checkStatus();
+checkCoinEnabled();
+(function(){
+  fetch('/cgi-bin/portal_config.sh', {cache: 'no-store'})
+  .then(function(r){ return r.json(); })
+  .then(function(c){
+    // The operator uses a page of their own (www2 > Hotspot > Portal > Your Own Page) and somebody opened the built-in one by its
+    // address. /index.html?builtin=1 stays here: the way back when the own page does not work. A copy of this page under /custom/ stays too.
+    if(c.custom === true && !/^\/custom\//.test(location.pathname) && !/[?&](builtin|cssprev)=1(&|$)/.test(location.search)){
+      location.replace('/custom/index.html'); return;
+    }
+
+    // 1. Update text and title
+    if(c.title){ document.querySelector('.portal-title').textContent=c.title; }
+    if(c.brand)  document.querySelector('.portal-brand').textContent=c.brand;
+    if(c.footer !== undefined){
+      var ft = document.getElementById('portal-footer-text');
+      if(ft) ft.textContent = c.footer;
+    }
+
+    // Currency symbol: the peso sign unless the admin changed it
+    if(c.currency){
+      LME_CUR = c.currency;
+      var cs = document.querySelectorAll('.lme-cur');
+      for(var ci = 0; ci < cs.length; ci++) cs[ci].textContent = c.currency;
+    }
+    
+    // 2. Update logos
+    if(c.logo){
+      var ps = document.querySelector('.portal-signal');
+      if(ps) ps.src = c.logo;
+    }
+
+    // Tab title / favicon always mirror the header (see _syncTabFromHeader above)
+    _syncTabFromHeader();
+
+    // Which portal theme is on screen, as <html data-lme-theme="..."> so an
+    // operator's Custom CSS can target one theme (html[data-lme-theme="banner-classic"] ...).
+    // A /?theme=<id> visit already set it; otherwise it is the saved theme, and
+    // "default" when the theme was switched off (safe mode / safety check).
+    var _lt = window.__lmeTheme || {};
+    if (!_lt.id) document.documentElement.setAttribute('data-lme-theme', (_lt.link && c.theme) ? c.theme : 'default');
+
+    // 3. Carousel Logic
+    var promos = c.promos || [];
+    if(promos.length > 0){
+      var wrap  = document.getElementById('promo-carousel');
+      var track = document.getElementById('promo-track');
+      var nav   = document.getElementById('promo-indicators');
+      var pPrev = document.getElementById('promo-prev');
+      var pNext = document.getElementById('promo-next');
+      
+      promos.forEach(function(src, i){
+        var wrapper = document.createElement('div');
+        wrapper.className = 'promo-slide-wrapper';
+        
+        var img = document.createElement('img');
+        img.className = 'promo-slide';
+        img.src = src;
+        img.alt = '';
+        img.onload = function() { img.classList.add('loaded'); wrapper.classList.add('img-loaded'); };
+        img.onclick = function() { openImgModal(src); };
+        
+        wrapper.appendChild(img);
+        track.appendChild(wrapper);
+        
+        if(promos.length > 1){
+          var dot = document.createElement('div');
+          dot.className = 'promo-dot' + (i === 0 ? ' active' : '');
+          (function(idx){ dot.addEventListener('click', function(){ goTo(idx); }); })(i);
+          nav.appendChild(dot);
+        }
+      });
+      
+      wrap.style.display = 'block';
+      
+      if(promos.length > 1){
+        var cur = 0;
+        var timer;
+        
+        function goTo(n){
+          cur = n;
+          track.style.transform = 'translateX(-' + (n * 100) + '%)';
+          nav.querySelectorAll('.promo-dot').forEach(function(d, i){
+            d.classList.toggle('active', i === n);
+          });
+          // Reset timer when manually interacting
+          clearInterval(timer);
+          timer = setInterval(function(){ goTo((cur + 1) % promos.length); }, 4500);
+        }
+        
+        // Wire up HTML arrows
+        if(pPrev) { pPrev.style.display = 'flex'; pPrev.onclick = function() { goTo((cur - 1 + promos.length) % promos.length); }; }
+        if(pNext) { pNext.style.display = 'flex'; pNext.onclick = function() { goTo((cur + 1) % promos.length); }; }
+        
+        // Start auto-play
+        timer = setInterval(function(){ goTo((cur + 1) % promos.length); }, 4500);
+      }
+    }
+
+// 4. Web Audio Buffer Loaders
+    if(c.bg_music)        _loadAudio(c.bg_music, 'portal');
+    if(c.insert_bg_music) _loadAudio(c.insert_bg_music, 'insert');
+    if(c.coin_sound)      _loadAudio(c.coin_sound, 'coin');
+
+  }).catch(function(){});
+})();
+</script>
+
+<script>
+/* ────────────────────────────────────────────────────────────────────────────
+   Custom-CSS / theme safety net
+   (+ hooks for the www2 "Theme" and "Custom CSS" live previews)
+
+   Does nothing unless an operator stylesheet (#custom-css) or a portal theme
+   (#theme-css) is in use, see <head>. It protects the ways a customer gets
+   online and back out of a window:
+     · the card and the panel being shown
+     · the voucher box + its Submit button, Insert Coin, Resume Time
+     · the enabled buttons of an open coin / rates window (Done, Cancel, ×)
+   Everything else (Pause, WiFi Rates, colours, fonts, layout…) is the
+   operator's call. If the styling hides, shrinks, covers, pushes off-screen
+   or blanks one of the protected controls — on two checks in a row — the
+   operator's custom CSS is dropped for this visit (it is the likeliest
+   culprit). If the problem is still there two checks later, the theme is
+   dropped as well and the stock look is used.
+   Nothing is written to the server, and www2 (port 8080) never loads this
+   stylesheet or theme, so the operator can always get back in to fix it.
+   ──────────────────────────────────────────────────────────────────────────── */
+(function () {
+  var C = window.__lmeCss || {}, T = window.__lmeTheme || {};
+  if (!C.link && !T.link) return;
+  var preview = !!C.preview, hold = false, cur = 'live', strikes = 0, lastSig = '', timer = null;
+  var realShow = window.show;
+
+  function say(msg) { try { window.parent.postMessage(msg, '*'); } catch (e) {} }
+
+  /* ── colour helpers (only used to spot text that blends into its background) ── */
+  function parseColor(s) {
+    var m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s\/]+([\d.]+%?))?\s*\)$/.exec(s || '');
+    if (!m) return null;
+    var a = m[4] === undefined ? 1 : (m[4].slice(-1) === '%' ? parseFloat(m[4]) / 100 : parseFloat(m[4]));
+    return [+m[1], +m[2], +m[3], a];
+  }
+  function over(t, b) {
+    var a = t[3];
+    return [t[0] * a + b[0] * (1 - a), t[1] * a + b[1] * (1 - a), t[2] * a + b[2] * (1 - a), 1];
+  }
+  function lum(c) {
+    var v = [c[0], c[1], c[2]].map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  }
+  // Opaque colour behind el, or null when an image/gradient makes it unknowable
+  function backdrop(el) {
+    var layers = [], n, s, c, i, base = [255, 255, 255, 1];
+    for (n = el; n && n.nodeType === 1; n = n.parentNode) {
+      s = getComputedStyle(n);
+      if (s.backgroundImage && s.backgroundImage !== 'none') return null;
+      c = parseColor(s.backgroundColor);
+      if (c && c[3] > 0) { layers.push(c); if (c[3] >= 0.99) break; }
+    }
+    for (i = layers.length - 1; i >= 0; i--) base = over(layers[i], base);
+    return base;
+  }
+  function contrast(el) {
+    var fg = parseColor(getComputedStyle(el).color), bg = backdrop(el);
+    if (!fg || !bg) return 21;
+    if (fg[3] < 1) fg = over(fg, bg);
+    var l1 = lum(fg), l2 = lum(bg);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+
+  /* Should el be on screen right now going by the portal's OWN state (inline
+     display, the active view, an open window, [hidden]) — not by any stylesheet? */
+  function intended(el) {
+    for (var n = el; n && n.nodeType === 1 && n !== document.body; n = n.parentNode) {
+      if (n.hidden) return false;
+      if (n.style && n.style.display === 'none') return false;
+      if ((n.id === 'v-login' || n.id === 'v-status') && n.style.display !== 'block') return false;
+      if (/-modal-overlay$/.test(n.id) && !n.classList.contains('open')) return false;
+    }
+    return true;
+  }
+
+  // '' when el is fine, otherwise a plain-English reason
+  function problem(el, label, textual) {
+    var n, s, r, cx, cy, top;
+    for (n = el; n && n.nodeType === 1; n = n.parentNode) {
+      s = getComputedStyle(n);
+      if (s.display === 'none') return label + ' is hidden';
+      if (s.visibility === 'hidden' || s.visibility === 'collapse') return label + ' is invisible';
+      if (parseFloat(s.opacity) < 0.15) return label + ' is see-through';
+    }
+    if (getComputedStyle(el).pointerEvents === 'none') return label + ' can no longer be tapped';
+    r = el.getBoundingClientRect();
+    if (r.width < 10 || r.height < 10) return label + ' has been shrunk to almost nothing';
+    if (r.right <= 0 || r.left >= window.innerWidth) return label + ' is pushed off-screen';
+    cy = r.top + r.height / 2;
+    if (cy > 0 && cy < window.innerHeight) {
+      cx = Math.min(Math.max(r.left + r.width / 2, 1), window.innerWidth - 2);
+      top = document.elementFromPoint(cx, cy);
+      if (top && top !== el && !el.contains(top)) return label + ' is covered by another element';
+    }
+    if (textual && contrast(el) < 1.5) return label + ' text blends into its background';
+    return '';
+  }
+
+  function collect() {
+    var out = [], i, j, el, list, btns, ov, open, box, bb;
+    function add(p) { if (p && out.indexOf(p) < 0 && out.length < 6) out.push(p); }
+
+    // A pop-up window (rates / coin / NodeMCU picker / promo image) is MEANT to
+    // sit on top of the page. While one is open, only the window itself is
+    // checked; the page behind it is checked again once it closes. (A stylesheet
+    // that leaves a window covering the page when none is open is still caught,
+    // because then nothing is "open" and the page checks below see the cover.)
+    ov = document.querySelectorAll('#coin-modal-overlay, #nodemcu-modal-overlay, #rates-modal-overlay, #img-modal-overlay');
+    open = [];
+    for (i = 0; i < ov.length; i++) if (ov[i].classList.contains('open')) open.push(ov[i]);
+
+    if (open.length) {
+      for (i = 0; i < open.length; i++) {
+        box = open[i].firstElementChild;
+        if (box) add(problem(box, 'The pop-up window'));
+        bb = open[i].querySelectorAll('button');
+        for (j = 0; j < bb.length; j++) if (!bb[j].disabled && intended(bb[j])) add(problem(bb[j], 'A pop-up window button', true));
+      }
+      return out;
+    }
+
+    el = document.querySelector('.portal-card');
+    if (el) add(problem(el, 'The portal card'));
+    list = ['v-login', 'v-status'];
+    for (i = 0; i < list.length; i++) {
+      el = document.getElementById(list[i]);
+      if (el && el.style.display === 'block') add(problem(el, 'The main panel'));
+    }
+    list = [['login-code', 'The voucher box'], ['btn-coin-login', 'The Insert Coin button'], ['btn-resume', 'The Resume Time button']];
+    for (i = 0; i < list.length; i++) {
+      el = document.getElementById(list[i][0]);
+      if (el && intended(el)) add(problem(el, list[i][1], true));
+    }
+    btns = document.querySelectorAll('#v-login .input-group .btn');
+    for (i = 0; i < btns.length; i++) if (intended(btns[i])) add(problem(btns[i], 'The voucher Submit button', true));
+    return out;
+  }
+
+  /* ── customer devices: drop the styling if it breaks something, twice in a row ── */
+  function drop(link, flag) {
+    try { link.disabled = true; if (link.parentNode) link.parentNode.removeChild(link); } catch (e) {}
+    try { window.sessionStorage.setItem(flag, '1'); } catch (e) {}
+  }
+  function trip(issues) {
+    var why = issues.join('; '), rules = -1;
+    try { if (C.link && C.link.sheet) rules = C.link.sheet.cssRules.length; } catch (e) {}
+    if (C.link && C.link.parentNode && rules !== 0) {
+      // 1st: the operator's own CSS (when there is any: an empty stylesheet
+      // can't be the cause, so then the theme goes straight away). Keep
+      // watching: if the screen is still broken without it, the theme goes next.
+      drop(C.link, 'lme_css_bad');
+      strikes = 0; lastSig = '';
+      try { console.warn('Custom portal CSS switched off for this visit: ' + why); } catch (e) {}
+      return;
+    }
+    clearInterval(timer);
+    if (T.link && T.link.parentNode) {
+      drop(T.link, 'lme_theme_bad');
+      document.documentElement.setAttribute('data-lme-theme', 'default');
+      try { console.warn('Portal theme switched off for this visit: ' + why); } catch (e) {}
+    }
+  }
+  function run() {
+    var issues = collect(), sig = issues.join('|');
+    if (preview) { say({ lmeCssGuard: true, state: cur, issues: issues }); return; }
+    if (!issues.length) { strikes = 0; lastSig = ''; return; }
+    if (sig === lastSig) strikes++; else { strikes = 1; lastSig = sig; }
+    if (strikes >= 2) trip(issues);
+  }
+  function start() {
+    if (!preview && !T.link) {
+      // An empty operator stylesheet and no theme (the stock setup) has nothing to guard
+      try { var rules = C.link && C.link.sheet && C.link.sheet.cssRules; if (rules && rules.length === 0) return; } catch (e) {}
+    }
+    setTimeout(run, 1200);
+    timer = setInterval(run, 2000);
+  }
+  var L = C.link || T.link;
+  if (L.sheet) start(); else L.addEventListener('load', start);
+
+  /* ── admin live preview (only inside the www2 iframe, only obeys its parent) ── */
+  if (!preview) return;
+
+  function closeAll() {
+    var o = document.querySelectorAll('[id$="-modal-overlay"]'), i;
+    for (i = 0; i < o.length; i++) o[i].classList.remove('open');
+  }
+  // Keep the chosen state on screen: the portal's own status polling would
+  // otherwise flip the panel back within a second or two.
+  if (typeof realShow === 'function') window.show = function (id) { if (!hold) realShow(id); };
+  function setState(s) {
+    closeAll();
+    cur = s;
+    hold = (s !== 'live');
+    if (s === 'login' || s === 'rates' || s === 'coin') realShow('v-login');
+    else if (s === 'status') realShow('v-status');
+    if (s === 'rates' && typeof openRatesModal === 'function') openRatesModal();
+    if (s === 'coin' && typeof openCoinModal === 'function') openCoinModal();
+  }
+  // Walk every state once and report what the safety check finds in each
+  function audit() {
+    var states = ['login', 'status', 'rates', 'coin'], i = 0, results = {}, was = cur;
+    (function next() {
+      if (i >= states.length) { setState(was); say({ lmeCssAudit: true, results: results }); return; }
+      var st = states[i++];
+      setState(st);
+      setTimeout(function () { results[st] = collect(); next(); }, 900);
+    })();
+  }
+  // Swap the portal theme in place (the Theme picker's preview). Note the
+  // naming: 'theme' below is the dark/light colour mode, 'portalTheme' is this.
+  function setPortalTheme(id) {
+    id = String(id || '').replace(/[^a-z0-9_-]/g, '').slice(0, 32);
+    if (!id) return;
+    var l = T.link;
+    if (!l) {
+      l = document.createElement('link');
+      l.rel = 'stylesheet'; l.id = 'theme-css';
+      l.addEventListener('load', function () { setTimeout(run, 400); });
+      document.head.insertBefore(l, (C.link && C.link.parentNode === document.head) ? C.link : null);
+      T.link = l;
+    }
+    l.href = '/cgi-bin/portal_theme.sh?id=' + id + '&_=' + new Date().getTime();
+    document.documentElement.setAttribute('data-lme-theme', id);
+  }
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (e.source !== window.parent || !d || d.lmePreview !== true) return;
+    if (d.cmd === 'state') setState(String(d.state));
+    else if (d.cmd === 'audit') audit();
+    else if (d.cmd === 'theme') document.documentElement.setAttribute('data-theme', d.theme === 'light' ? 'light' : 'dark');
+    else if (d.cmd === 'portalTheme') setPortalTheme(d.id);
+    else if (d.cmd === 'reload' && C.link) C.link.href = '/cgi-bin/portal_css.sh?draft=1&_=' + new Date().getTime();
+  });
+  // Every time a stylesheet is (re)loaded, re-check the current screen
+  if (C.link) C.link.addEventListener('load', function () { setTimeout(run, 400); });
+  if (T.link) T.link.addEventListener('load', function () { setTimeout(run, 400); });
+  say({ lmeCssReady: true });
+})();
+</script>
+</body>
+</html>

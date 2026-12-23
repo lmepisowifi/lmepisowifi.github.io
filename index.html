@@ -221,14 +221,15 @@
                     <div class="accordion-body">
                         <p>Here the ONT builds its new firmware by itself, so your phone or PC needs no extra tools. Use it on the <strong>stock firmware</strong>. TMWI is included, so the ONT needs no internet.</p>
                         <ol class="mb-0">
-                            <li>Download the package in Termux or a Linux terminal:
-                                <code class="cmd">curl -LO https://lmepisowifi.github.io/installer/lme-ont.tar.gz</code></li>
+                            <li>Download the package for your model in Termux or a Linux terminal. It always has the newest TMWI.<br>PGN6401V:
+                                <code class="cmd">curl -fLo lme-ont.tar.gz https://github.com/lmepisowifi/tmwipgn6401v/releases/latest/download/lme-ont-PGN6401V.tar.gz</code><br>M2-2050-G40:
+                                <code class="cmd">curl -fLo lme-ont.tar.gz https://github.com/lmepisowifi/tmwim2-2050-g40/releases/latest/download/lme-ont-M2-2050-G40.tar.gz</code></li>
                             <li>Log in to the ONT with telnet and run this. It waits for the file:
                                 <code class="cmd">cd /var/tmp &amp;&amp; nc -l -p 9877 &gt; lme-ont.tar.gz</code></li>
                             <li>In a second window, send the file (change the address to your ONT&rsquo;s):
                                 <code class="cmd">bash -c 'cat lme-ont.tar.gz &gt; /dev/tcp/192.168.1.1/9877'</code></li>
                             <li>Back on the ONT, start the installer and follow what it says:
-                                <code class="cmd">tar -xzf lme-ont.tar.gz &amp;&amp; sh lme/lme-ont.sh</code></li>
+                                <code class="cmd">tar -xzf lme-ont.tar.gz &amp;&amp; rm lme-ont.tar.gz &amp;&amp; sh lme/lme-ont.sh</code></li>
                             <li>After the reboot wait 3 minutes, log in again and make it permanent:
                                 <code class="cmd">sh /lmepisowifi/lme-ont/lme-ont.sh</code>
                                 Until you do this, a reboot brings your old firmware back.</li>

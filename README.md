@@ -5,6 +5,9 @@ One HTML file per page, shared files in `assets/`.
 ```
 index.html                         devices / install / update / help
 docs.html                          docs: every page of the web interface
+docs.md  docs/*.md  llms.txt        the same as Markdown for AI assistants (generated together with docs.html; support, install and NodeMCU text too)
+portal/*.html                      portal pages to download and edit (copies of hotspot/ in the router repositories)
+.nojekyll                          keep it: without it GitHub Pages makes a page of docs.md and puts it over docs.html
 support.html                       support & FAQ
 nodemcu.html                       NodeMCU flasher & USB manager (Web Serial)
 contributors.html                  people who have helped
