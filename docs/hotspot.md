@@ -49,6 +49,12 @@ The main switch and the general settings. Most switches work at once. Numbers, l
 | **Hotspot Client Isolation** | Keeps customers from reaching each other’s devices. |
 | **Pause Active Users on Boot** | After a restart, customers who were online are paused with their time kept. When off, this happens a few minutes later. |
 
+**Router Access** has one switch each for **Telnet**, **SSH** and **FTP** (with TFTP). On means that nobody on the hotspot can open that service of the router. All three are on by default and work at once.
+
+- This also applies to your own phone or computer on the hotspot WiFi. For Telnet or SSH, connect to your home network, or turn the switch off while you work.
+- Your home network is not affected. Websites and servers on the internet are not affected either.
+- If a service is set to blocked in the router’s own access settings, it stays closed for customers too, and the page says so.
+
 **Bandwidth & QoS.** Press **Save** after a change.
 
 | Setting | Default | Meaning |
@@ -93,7 +99,7 @@ Here you choose which WiFi networks and LAN ports belong to the hotspot. Tap an 
 
 **What happens on save.** A running hotspot takes the change within seconds. If you added or removed an interface, everyone on the hotspot’s WiFi is disconnected for a moment. Their time is kept.
 
-Leave **Bridge Device Name** as it is (`br1`). **Portal Port** is normally 80. Do not use 8080, the admin page uses it. A new port also matters for the NodeMCUs.
+**Portal Port** is normally 80. 8080 is refused, the admin page uses it. A new port also matters for the NodeMCUs.
 
 > **Warning:** An interface that you add leaves your home LAN. An interface that you remove goes back to the home LAN, where nobody has to pay.
 
@@ -166,15 +172,14 @@ Sales alerts and daily reports are on TMWI › Telegram.
 
 Hotspot › Portal
 
-The look and sound of the page your customers see. They see a change the next time the page loads.
+The look and sound of the page your customers see. They see a change the next time the page loads. The page has three tabs: **Look & Sound**, **Custom CSS** and **Your Own Page**.
 
-| Card | What you can do |
+| Part | What you can do |
 | --- | --- |
-| **Branding** | Title, label, footer text and currency symbol. The symbol is also used on the admin pages and in Telegram messages. |
-| **Logo / Icon** | One small picture, 32×32 or 64×64 pixels. |
+| **Branding** | Logo, title, label, footer text and currency symbol. The logo is one small picture, 32×32 or 64×64 pixels: press **Change logo**, then **Upload Logo**. The symbol is also used on the admin pages and in Telegram messages. |
 | **Carousel Slides** | Up to five pictures, live as soon as they are uploaded. |
 | **Portal Audio** | Background music, a sound for each coin and music while coins are inserted (MP3, OGG or WAV). **Library** offers ready sounds. |
-| **Theme** | A ready-made look. Tap one for a preview, then press **Use this theme**. |
+| **Theme** | A ready-made look. Tap one to see it under **Portal preview**, then press **Use this theme**. |
 | **Custom CSS** | Your own styles, for people who know CSS. **Undo last save** brings back the version before. |
 | **Your Own Page** | Your own HTML page instead of the portal. See Your Own Page. |
 
@@ -186,7 +191,7 @@ Uploads are refused when less than 3 MB of storage would stay free.
 
 <https://lmepisowifi.github.io/docs.html#hs-ownpage>
 
-Hotspot › Portal, the last card
+Hotspot › Portal › Your Own Page
 
 Replaces the whole portal with an HTML page you made. For a new logo, colors or pictures you don't need this: use Portal.
 
@@ -197,7 +202,7 @@ Replaces the whole portal with an HTML page you made. For a new logo, colors or 
 | **Standard page** [PGN6401V](https://lmepisowifi.github.io/portal/portal-pgn6401v.html), [M2-2050-G40](https://lmepisowifi.github.io/portal/portal-m2-2050-g40.html) | The portal your customers see now, with every function. Large: for changes here and there. |
 | **Simple page** [Download](https://lmepisowifi.github.io/portal/simple-portal.html) | Time left, Insert Coin, vouchers, pause and prices, in one short file with comments. The best start for your own design. |
 
-The buttons on the card give you the same pages in the version of your router. Prefer those if your router is not up to date.
+The buttons on the tab give you the same pages in the version of your router. Prefer those if your router is not up to date.
 
 **2. Edit it**
 
@@ -374,9 +379,13 @@ Codes that customers type on the portal instead of inserting coins. A code works
 
 1. For one fast code, tap one of the amounts at the top. The router adds a random code with 8 characters.
 2. For your own code, type up to 20 letters and numbers, enter the time and press **Add**.
+3. For many codes, set **How many** (up to 500) first, then press **Add** or one of the amounts. You can type up to 6 letters or numbers that all codes start with.
+
+**Print or download.** Choose above the list which vouchers you want, for example **Just made**, and press **Print or download**. Fill in the shop name, WiFi name and price, and choose the paper: 2 to 5 in a row on A4, or a receipt printer. For a PDF, press **Print** and choose Save as PDF. The Excel file (.csv) and the text file hold the same codes as a list.
 
 - An unused voucher does not expire. **Must be used within** starts when the customer enters the code. Time or data that is left when it ends is removed.
 - If a code already exists, the new voucher replaces the old one.
+- **Delete these** deletes all vouchers that are shown, also printed or sold ones. The router keeps up to 5,000 vouchers.
 - Sold vouchers are not counted on Income.
 
 ### Whitelist

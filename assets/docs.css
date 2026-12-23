@@ -39,6 +39,9 @@
 }
 .docs-body h3 { font-size: 1.1rem; margin: 0; color: #fff; }
 .docs-body h4 { font-size: 1rem; margin: 20px 0 6px; color: #fff; }
+/* Nunito has only its 700 face on this site: key words stand out by their color */
+.docs-body article, .docs-body section > p, .docs-body section > ol, .docs-body section > ul { color: #bdbdbd; }
+.docs-body strong, .docs-body th { color: #fff; }
 .docs-body .where { font-size: 13px; color: var(--text-secondary); margin: 2px 0 12px; }
 .docs-body article > :last-child, .docs-body .note > :last-child { margin-bottom: 0; }
 .docs-body li { margin-bottom: 5px; }

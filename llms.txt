@@ -4,10 +4,10 @@
 
 ## Docs
 
-- [All docs in one file](https://lmepisowifi.github.io/docs.md): every page of the web interface (63 KB)
-- [Hotspot](https://lmepisowifi.github.io/docs/hotspot.md): setup, controls, portal, your own portal page and its backend, rates, coin slots, sessions, vouchers, income (26 KB)
-- [Network](https://lmepisowifi.github.io/docs/network.md): WiFi, Site Survey, LAN, DHCP, internet connections, domain blocking (16 KB)
-- [System, firmware and TMWI](https://lmepisowifi.github.io/docs/system.md): system information, accounts, fiber settings, Tailscale, TR-069, logs, firmware, modules, assistant, Telegram, updates (22 KB)
+- [All docs in one file](https://lmepisowifi.github.io/docs.md): every page of the web interface (73 KB)
+- [Hotspot](https://lmepisowifi.github.io/docs/hotspot.md): setup, controls, portal, your own portal page and its backend, rates, coin slots, sessions, vouchers, income (27 KB)
+- [Network](https://lmepisowifi.github.io/docs/network.md): WiFi, Site Survey, LAN, DHCP, internet connections, domain blocking (18 KB)
+- [System, firmware and TMWI](https://lmepisowifi.github.io/docs/system.md): system information, accounts, fiber settings, Tailscale, TR-069, logs, firmware, modules, assistant, Telegram, updates (28 KB)
 - [Support and FAQ](https://lmepisowifi.github.io/docs/support.md): what to check when coins, the portal or a coin slot do not work (3 KB)
 - [About and installation](https://lmepisowifi.github.io/docs/install.md): what TMWI is, supported routers, how to install, update and remove it (6 KB)
 - [NodeMCU setup](https://lmepisowifi.github.io/docs/nodemcu.md): wiring, flashing and settings of the coin slot (2 KB)

@@ -49,6 +49,12 @@ The main switch and the general settings. Most switches work at once. Numbers, l
 | **Hotspot Client Isolation** | Keeps customers from reaching each other’s devices. |
 | **Pause Active Users on Boot** | After a restart, customers who were online are paused with their time kept. When off, this happens a few minutes later. |
 
+**Router Access** has one switch each for **Telnet**, **SSH** and **FTP** (with TFTP). On means that nobody on the hotspot can open that service of the router. All three are on by default and work at once.
+
+- This also applies to your own phone or computer on the hotspot WiFi. For Telnet or SSH, connect to your home network, or turn the switch off while you work.
+- Your home network is not affected. Websites and servers on the internet are not affected either.
+- If a service is set to blocked in the router’s own access settings, it stays closed for customers too, and the page says so.
+
 **Bandwidth & QoS.** Press **Save** after a change.
 
 | Setting | Default | Meaning |
@@ -93,7 +99,7 @@ Here you choose which WiFi networks and LAN ports belong to the hotspot. Tap an 
 
 **What happens on save.** A running hotspot takes the change within seconds. If you added or removed an interface, everyone on the hotspot’s WiFi is disconnected for a moment. Their time is kept.
 
-Leave **Bridge Device Name** as it is (`br1`). **Portal Port** is normally 80. Do not use 8080, the admin page uses it. A new port also matters for the NodeMCUs.
+**Portal Port** is normally 80. 8080 is refused, the admin page uses it. A new port also matters for the NodeMCUs.
 
 > **Warning:** An interface that you add leaves your home LAN. An interface that you remove goes back to the home LAN, where nobody has to pay.
 
@@ -166,15 +172,14 @@ Sales alerts and daily reports are on TMWI › Telegram.
 
 Hotspot › Portal
 
-The look and sound of the page your customers see. They see a change the next time the page loads.
+The look and sound of the page your customers see. They see a change the next time the page loads. The page has three tabs: **Look & Sound**, **Custom CSS** and **Your Own Page**.
 
-| Card | What you can do |
+| Part | What you can do |
 | --- | --- |
-| **Branding** | Title, label, footer text and currency symbol. The symbol is also used on the admin pages and in Telegram messages. |
-| **Logo / Icon** | One small picture, 32×32 or 64×64 pixels. |
+| **Branding** | Logo, title, label, footer text and currency symbol. The logo is one small picture, 32×32 or 64×64 pixels: press **Change logo**, then **Upload Logo**. The symbol is also used on the admin pages and in Telegram messages. |
 | **Carousel Slides** | Up to five pictures, live as soon as they are uploaded. |
 | **Portal Audio** | Background music, a sound for each coin and music while coins are inserted (MP3, OGG or WAV). **Library** offers ready sounds. |
-| **Theme** | A ready-made look. Tap one for a preview, then press **Use this theme**. |
+| **Theme** | A ready-made look. Tap one to see it under **Portal preview**, then press **Use this theme**. |
 | **Custom CSS** | Your own styles, for people who know CSS. **Undo last save** brings back the version before. |
 | **Your Own Page** | Your own HTML page instead of the portal. See Your Own Page. |
 
@@ -186,7 +191,7 @@ Uploads are refused when less than 3 MB of storage would stay free.
 
 <https://lmepisowifi.github.io/docs.html#hs-ownpage>
 
-Hotspot › Portal, the last card
+Hotspot › Portal › Your Own Page
 
 Replaces the whole portal with an HTML page you made. For a new logo, colors or pictures you don't need this: use Portal.
 
@@ -197,7 +202,7 @@ Replaces the whole portal with an HTML page you made. For a new logo, colors or 
 | **Standard page** [PGN6401V](https://lmepisowifi.github.io/portal/portal-pgn6401v.html), [M2-2050-G40](https://lmepisowifi.github.io/portal/portal-m2-2050-g40.html) | The portal your customers see now, with every function. Large: for changes here and there. |
 | **Simple page** [Download](https://lmepisowifi.github.io/portal/simple-portal.html) | Time left, Insert Coin, vouchers, pause and prices, in one short file with comments. The best start for your own design. |
 
-The buttons on the card give you the same pages in the version of your router. Prefer those if your router is not up to date.
+The buttons on the tab give you the same pages in the version of your router. Prefer those if your router is not up to date.
 
 **2. Edit it**
 
@@ -374,9 +379,13 @@ Codes that customers type on the portal instead of inserting coins. A code works
 
 1. For one fast code, tap one of the amounts at the top. The router adds a random code with 8 characters.
 2. For your own code, type up to 20 letters and numbers, enter the time and press **Add**.
+3. For many codes, set **How many** (up to 500) first, then press **Add** or one of the amounts. You can type up to 6 letters or numbers that all codes start with.
+
+**Print or download.** Choose above the list which vouchers you want, for example **Just made**, and press **Print or download**. Fill in the shop name, WiFi name and price, and choose the paper: 2 to 5 in a row on A4, or a receipt printer. For a PDF, press **Print** and choose Save as PDF. The Excel file (.csv) and the text file hold the same codes as a list.
 
 - An unused voucher does not expire. **Must be used within** starts when the customer enters the code. Time or data that is left when it ends is removed.
 - If a code already exists, the new voucher replaces the old one.
+- **Delete these** deletes all vouchers that are shown, also printed or sold ones. The router keeps up to 5,000 vouchers.
 - Sold vouchers are not counted on Income.
 
 ### Whitelist
@@ -577,6 +586,15 @@ Shows the WiFi networks near you and recommends channels. Press **Refresh** to s
 
 The **Connect** buttons appear only when the repeater, or Client / WDS mode, is on for that band. Connecting restarts only the repeater, or the whole band in Client / WDS mode.
 
+**2.4 GHz as the backup of the 5 GHz repeater**
+
+Connect the 5 GHz repeater first. Then turn on **2.4 GHz Backup** at the end of **WLAN › WiFi Basic** and press **Apply**. Leave the name and password empty to use the same as 5 GHz.
+
+- When 5 GHz is not connected for 45 seconds, the router connects on 2.4 GHz. It goes back when 5 GHz has been connected again for 30 seconds.
+- Only one of the two is in use at a time, so there is no loop. Turning on the repeater of both bands in the same LAN is refused for that reason.
+- While the backup is in use, your 2.4 GHz WiFi moves to the channel of the main router. Phones and coin slots on it reconnect once.
+- It checks the WiFi connection, not the internet. If the main router is on but has no internet, nothing changes.
+
 A scan shows WPA3 networks as WPA2 too. If the router cannot join a network, choose **WPA3** under **Security** in the Connect window.
 
 **Lock BSSID** keeps the router on one access point. You see it only if your firmware supports it. For an old WEP network, use **Connect Manually**.
@@ -679,6 +697,27 @@ Every device the router has recently talked to, on all its networks. Devices wit
 | **No reply** | The router asked for this address and got no answer. |
 | **Known** | In the list, but the router gives no more detail. |
 
+### Bridging
+
+<https://lmepisowifi.github.io/docs.html#net-bridge>
+
+LAN › Bridging
+
+- **Ageing Time**: how long the router remembers a silent device. 7200 seconds is the normal value.
+- **802.1d Spanning Tree**: finds a loop between the LAN ports and shuts one of them. A device plugged into a LAN port then waits about 40 seconds for its connection. Leave it off if you have no loops.
+
+The **MAC Table** shows which device is behind which LAN port or WiFi name, and how long ago it sent something. **Router** marks the router's own addresses. The settings are for the LAN only; the table shows the hotspot too.
+
+### Loop Detection
+
+<https://lmepisowifi.github.io/docs.html#net-loop>
+
+LAN › Loop Detection (M2-2050-G40 only)
+
+Finds a cable that leads back into the router, and switches that LAN port off. The port is tried again after the **Recovery Interval**. The status of each port is at the end of the page.
+
+The normal values are right for almost everyone. In **VLAN ID**, 0 means untagged; add your VLANs with commas if you use some, for example `0,45,46`.
+
 ### WAN Profiles
 
 <https://lmepisowifi.github.io/docs.html#net-wan>
@@ -694,7 +733,7 @@ The connections to your ISP, up to 8.
 | **VLAN ID** | Only if your ISP uses one. Ask for the number. |
 | **Port binding** | Ties LAN ports or WiFi names to this profile. A port can belong to one profile only. |
 | **NAPT** | Lets many devices share the connection. Keep it on, except for Bridge. |
-| **Default route** | Sends internet traffic through this profile. Only one profile can have it. |
+| **Default route** | Sends internet traffic through this profile. Only one profile can have it. To change it, pick the profile in the **Default route** list above the profiles and press **Apply**. The internet is down for some seconds. |
 
 **Add a PPPoE connection**
 
@@ -792,13 +831,41 @@ The M2-2050-G40 has no such page, and TMWI does not change its time zone. To see
 
 System › Accounts
 
-Change the username and password of this interface. You must type your **Current Password** for every change. A new password has 4 to 32 characters and no spaces. Leave **New Password** blank to change only the username.
+Change the username and password of this interface. You must type your **Current Password** for every change. A new password has 4 to 29 characters and no spaces. Other browsers have to log in again, and Telnet and SSH take the new password after the next restart. Leave **New Password** blank to change only the username.
 
 If the Home page warns that the password is still the factory default, change it now: anyone who can reach the router can log in.
 
 - After 5 wrong passwords, login is blocked for 60 seconds, for everyone, also for you.
+- The login page changes with the seasons. The button beside the light and dark switch turns that off, in this browser only.
 - A login ends after 10 minutes without use. An open page keeps it alive.
-- Browsers that are already logged in stay logged in after you change the password. Press **Logout** on shared devices.
+- Press **Logout** on shared devices.
+
+**Regular User** is a second login for somebody who helps you, with only the pages you choose.
+
+1. Turn on **Regular User**, and type a username and a password.
+2. Pick for each group **Hidden**, **View** or **Change**. Tap the name of a group to set its pages one by one.
+3. Press **Save**. The regular user logs in on the same login page.
+
+- Pages that give full control are not in the list, for example Accounts, Terminal, Telegram, Modules and Software Update.
+- WiFi passwords, the WPS PIN and coin slot keys stay hidden, unless you allow **Change** on the page where they are set.
+- With **Change** on Income this person can reset the counters, and on Sessions and Vouchers can give time away. Allow only what you need.
+- Every **Save** logs the regular user out.
+- Two things stay with the admin: **Router Access** on the Controls page, and, unless the user also has Change on **Security**, everything that hands out or changes a WiFi password: merging the WiFi names, renaming a WiFi that a coin slot uses, choosing the WiFi of a coin slot, and switching between access point and client.
+- Without Change on **Security** this user also cannot stop the hotspot while its WiFi has no password, or take that WiFi out of it: it would become part of your home network.
+- When this user adds a NodeMCU or changes its MAC address, the router stops sending WiFi changes to it. Turn that on again in **WLAN › WiFi Basic** after you have checked the unit.
+- The vendor’s old account `User` is always locked, also when Regular User is on. It gets a new random password at every start, so nobody can use it for FTP.
+
+**Forgot the password?** You can set a new one at the router. Settings, customers, vouchers and coins stay as they are.
+
+1. Connect to your home network, not to the hotspot, and open the login page.
+2. Press **Forgot password?**, then **Show the code**.
+3. Look at the two WiFi lights (5G and 2.4G) of the router. They blink together. After one long light come 5 numbers: count the short blinks up to each pause. Then it starts again.
+4. Type the 5 numbers and set the new password. The page also shows your username.
+
+- A code is valid for 5 minutes and 3 tries. After 5 codes in an hour or 9 wrong ones in a day you have to wait, or restart the router.
+- If alerts are on, you get one when somebody asks for a code and one when the password was changed.
+- Anyone who can see the lights and is on your home network can do this. If other people have both, turn off **Password reset at the router** on this page.
+- If the WiFi is switched off, the lights may stay dark.
 
 ### GPON Settings
 
@@ -857,6 +924,29 @@ TR-069 lets a server, normally your provider's, manage the router from far away.
 
 If you keep it on, the **URL** and login under **ACS** must come from your provider. **Apply** restarts only the TR-069 client. Customers are not disconnected.
 
+This page is for this router. To manage *other* access points, see Access Points.
+
+### Access Points
+
+<https://lmepisowifi.github.io/docs.html#sys-acs>
+
+System › Access Points (after you install the module)
+
+Manage other access points and routers from this one: WiFi name, password and channel, LAN ports, WAN profiles, restart. It works with every brand that has **TR-069** (also called CWMP or ACS) in its own settings. Many small home access points do not have it, and some devices from a provider have it locked.
+
+1. Install **Access Points (TR-069)** in Modules, open this page and turn the switch on.
+2. Is the access point on the hotspot network? Then add its MAC address under **Allowed on the hotspot network**.
+3. On the access point's own page, type in the ACS URL, username and password that this page shows.
+4. After a minute it is in the list under **Connected**. Press it to change its settings.
+
+> **Warning:** Be careful with LAN ports and WAN profiles. If you change the one that connects the access point to this router, it is cut off, and only its own page or a reset helps.
+
+VLAN and other special settings have a different name with every brand. If you do not find one, search for it under **All Settings**. A change is sent at once. If the access point does not answer, it gets the change at its next report.
+
+The internet and your customers cannot reach this service. It uses about 13 MB of memory while it is on.
+
+An access point for the hotspot must be set to access point or bridge mode. As a router it hides its customers behind one address, and one payment would be for all of them.
+
 ### MIB Configuration
 
 <https://lmepisowifi.github.io/docs.html#sys-mib>
@@ -893,7 +983,7 @@ System › Reboot
 
 **Auto-reboot Schedule** has two types:
 
-- **Uptime trigger**: reboot after the router has been on for the time you set (at least 1 minute; the form suggests 7 days).
+- **Uptime trigger**: reboot after the router has been on for the time you set (at least 1 hour; the form suggests 7 days).
 - **Time of day**: reboot at a fixed time (the form suggests 04:00). With no day ticked, it runs every day. Check **Device time** first. It waits while the clock is not set (no internet since the start) and skips the first 10 minutes after a start. If your internet is often down, use the uptime trigger: it does not need the clock.
 
 > **Warning:** In TMWI 1.6.7 and older on the PGN6401V, and 1.6.4 and older on the M2-2050-G40, do not choose 08:00 or the minutes after it (with UTC+8). The clock starts there after every start, so the router can reboot again and again.
@@ -940,6 +1030,26 @@ Terminal
 A command line on the router, in your browser. You do not need it for daily work. It closes when you log out.
 
 > **Warning:** Commands run at once, without a question first. Do not paste a command you do not understand.
+
+#### The command `tmwi`
+
+It does what the pages do, without a browser. It also works over SSH and Telnet, for example from an app on your phone. It asks first before a change that customers notice. Put `-y` after `tmwi` to leave the question out.
+
+| Type this | What it does |
+| --- | --- |
+| `tmwi status` | Version, hotspot, customers, income, WAN |
+| `tmwi hotspot stop` | Switches the hotspot off. `start` switches it on. |
+| `tmwi sessions` | The customers and their time |
+| `tmwi sessions add AA:BB:CC:DD:EE:FF 30m` | Gives time. Data works too, for example `500MB`. |
+| `tmwi vouchers make 50 1h` | Makes 50 voucher codes of 1 hour |
+| `tmwi income` | The income |
+| `tmwi rates` | The prices |
+| `tmwi wifi name 5 "My WiFi"` | Changes the name of the 5 GHz WiFi. Then type `tmwi confirm` within 90 seconds, or it goes back. |
+| `tmwi wan` | The WAN profiles, and which one has the internet |
+| `tmwi update` | The version, and whether there is a new one |
+| `tmwi help` | All commands |
+
+If the router says `tmwi: not found`, log out of the Terminal and in again, or restart the router once after the update.
 
 ## Firmware
 
@@ -1006,7 +1116,7 @@ Choose which cards the Home page shows and in what order. Drag them or use the a
 
 TMWI › Modules
 
-Install or remove two parts of TMWI: **Hotspot / Piso-Wifi** and **Tailscale VPN**. Installing needs internet.
+Install or remove parts of TMWI: **Hotspot / Piso-Wifi**, **Tailscale VPN** and **Access Points (TR-069)**. Installing needs internet.
 
 - **Uninstall** on the hotspot stops sales: the portal, the coin slots and the Hotspot menu go away. Customers, vouchers, income and settings stay on the router and come back when you install it again.
 - **Automatic module updates** is on by default. It checks at the 6-hour update check. An update of the hotspot waits while someone is inserting coins.
@@ -1033,7 +1143,7 @@ It can read sessions, income, WiFi devices, coin slots and the router's status. 
 
 TMWI › Telegram
 
-The router can send alerts and sales reports to Telegram, to Discord, or to both. A Telegram bot can also answer your commands.
+The router can send alerts and sales reports to Telegram, to Discord, or to both. A Telegram bot can also answer your commands. The page has four tabs: **Alerts**, **Alert Texts**, **Commands** and **Bot Replies**. A dot on a tab means that something there is not saved yet.
 
 **Set up alerts**
 
@@ -1045,7 +1155,7 @@ The router can send alerts and sales reports to Telegram, to Discord, or to both
 
 > **Warning:** Keep the token secret. Anyone who has it controls your bot. The page shows it in plain text, so cover it in screenshots.
 
-For Discord, paste a **Webhook URL** from your Discord server settings.
+For Discord, turn on **Discord** and paste a **Webhook URL** from your Discord server settings.
 
 **Which alerts to send**
 
@@ -1055,11 +1165,11 @@ An income report comes when the day, month or year has ended, and only if there 
 
 **Change the text of an alert or report**
 
-1. Under **Message Templates**, choose the **Event**, for example **Daily Income Report**.
+1. On the tab **Alert Texts**, press **Edit** beside the alert, for example **Daily Income Report**.
 2. Edit the text. Tap a button above it to insert a variable. The **Preview** uses example values.
 3. Press **Save All**.
 
-The router replaces each variable with the real value. Keep both stars. An empty text means the default text. Quotation marks, `$` and backslashes are removed when you save.
+The router replaces each variable with the real value. Keep both stars. An empty text means the default text; **Use default** empties the box for you. Quotation marks, `$` and backslashes are removed when you save.
 
 | Variable | Meaning | Works in |
 | --- | --- | --- |
@@ -1099,7 +1209,7 @@ To add it to a report, put this line in the text: `Estimated this month: *curren
 
 **Bot commands**
 
-Turn on **Enable Commands**. The bot then also starts after a reboot. It does not need **Enable alerts**.
+Turn on **Telegram Bot** at the top of the page. It works at once, without **Save**. The bot then also starts after a reboot. On the tab **Commands** you can switch off single commands. It does not need **Enable alerts**.
 
 | Command | What it does | Without the hotspot module |
 | --- | --- | --- |
@@ -1116,7 +1226,7 @@ Without the module, the last six answer that it is not installed. Update alerts 
 
 > **The bot says "Unauthorized user"?** It obeys only the **Chat ID** of a person (digits only). With a group or channel ID, alerts work but nobody can give commands, unless a list of allowed users was set by hand on the router.
 
-After you save a new token, Chat ID, command switch or a text in **Bot Command Responses**, the bot restarts by itself. Those replies have their own variables, shown as buttons there.
+After you save a new token, Chat ID, command switch or a text on the tab **Bot Replies**, the bot restarts by itself. Those replies have their own variables, shown as buttons there.
 
 ### Software Update
 
@@ -1132,12 +1242,22 @@ Updates TMWI over the internet. It does not touch the router's firmware. To inst
 The portal and this interface restart for a short time, so choose a quiet hour. If a customer is inserting coins, the update waits for up to 5 minutes. The router itself does not reboot. If this interface does not answer after the update, the old version is put back by itself. Coin slots with older software are updated too (see NodeMCUs).
 
 - **Automatic updates** is on by default. The router checks about 15 minutes after it starts and then every 6 hours, and installs what it finds. Turn it off if you want to choose the time. You then get one alert per new version, if alerts are set up.
+- **Release channel** decides which versions this router gets. **Stable** is right for almost every router and is set from the start. **Long-term** changes rarely. **Dev** gets every new version at once, hardly tested: only for a router that you can reach yourself.
+- A router never goes back by itself. After a change to a channel with a lower version it keeps its own until the channel has a newer one.
 - **Skip certificate check** (under **More**): leave it off. If updates fail with a certificate error, correct the clock first.
-- **Roll back to previous version** returns to the version before the last update. Turn **Automatic updates** off first, or the router installs the new version again at the next check.
+- **Roll back to previous version** returns to the version before the last update. The settings and uploads you changed since then stay. Automatic updates skip the version you left until a newer one is out; **Software Update** still installs it when you ask for it. If you go back to 1.6.9 or older (tmwipgn6401v) or 1.6.4 or older (M2-2050-G40), turn **Automatic updates** off first: those versions do not skip it.
 
 **What stays after an update:** customers, vouchers, income, rates, hotspot settings, portal pictures and sounds, the dashboard layout, Telegram and Assistant settings, the reboot schedule and the time zone. WiFi, internet and login settings are not touched.
 
 **What does not stay:** changes you made by hand to TMWI's own files.
 
 Problems afterwards? See [Support](https://lmepisowifi.github.io/support.html).
+
+### About
+
+<https://lmepisowifi.github.io/docs.html#sys-about>
+
+TMWI › About
+
+The installed TMWI version, the router’s firmware and kernel, links to the documentation and the source code, and the licenses.
 

@@ -144,6 +144,15 @@ Shows the WiFi networks near you and recommends channels. Press **Refresh** to s
 
 The **Connect** buttons appear only when the repeater, or Client / WDS mode, is on for that band. Connecting restarts only the repeater, or the whole band in Client / WDS mode.
 
+**2.4 GHz as the backup of the 5 GHz repeater**
+
+Connect the 5 GHz repeater first. Then turn on **2.4 GHz Backup** at the end of **WLAN › WiFi Basic** and press **Apply**. Leave the name and password empty to use the same as 5 GHz.
+
+- When 5 GHz is not connected for 45 seconds, the router connects on 2.4 GHz. It goes back when 5 GHz has been connected again for 30 seconds.
+- Only one of the two is in use at a time, so there is no loop. Turning on the repeater of both bands in the same LAN is refused for that reason.
+- While the backup is in use, your 2.4 GHz WiFi moves to the channel of the main router. Phones and coin slots on it reconnect once.
+- It checks the WiFi connection, not the internet. If the main router is on but has no internet, nothing changes.
+
 A scan shows WPA3 networks as WPA2 too. If the router cannot join a network, choose **WPA3** under **Security** in the Connect window.
 
 **Lock BSSID** keeps the router on one access point. You see it only if your firmware supports it. For an old WEP network, use **Connect Manually**.
@@ -246,6 +255,27 @@ Every device the router has recently talked to, on all its networks. Devices wit
 | **No reply** | The router asked for this address and got no answer. |
 | **Known** | In the list, but the router gives no more detail. |
 
+### Bridging
+
+<https://lmepisowifi.github.io/docs.html#net-bridge>
+
+LAN › Bridging
+
+- **Ageing Time**: how long the router remembers a silent device. 7200 seconds is the normal value.
+- **802.1d Spanning Tree**: finds a loop between the LAN ports and shuts one of them. A device plugged into a LAN port then waits about 40 seconds for its connection. Leave it off if you have no loops.
+
+The **MAC Table** shows which device is behind which LAN port or WiFi name, and how long ago it sent something. **Router** marks the router's own addresses. The settings are for the LAN only; the table shows the hotspot too.
+
+### Loop Detection
+
+<https://lmepisowifi.github.io/docs.html#net-loop>
+
+LAN › Loop Detection (M2-2050-G40 only)
+
+Finds a cable that leads back into the router, and switches that LAN port off. The port is tried again after the **Recovery Interval**. The status of each port is at the end of the page.
+
+The normal values are right for almost everyone. In **VLAN ID**, 0 means untagged; add your VLANs with commas if you use some, for example `0,45,46`.
+
 ### WAN Profiles
 
 <https://lmepisowifi.github.io/docs.html#net-wan>
@@ -261,7 +291,7 @@ The connections to your ISP, up to 8.
 | **VLAN ID** | Only if your ISP uses one. Ask for the number. |
 | **Port binding** | Ties LAN ports or WiFi names to this profile. A port can belong to one profile only. |
 | **NAPT** | Lets many devices share the connection. Keep it on, except for Bridge. |
-| **Default route** | Sends internet traffic through this profile. Only one profile can have it. |
+| **Default route** | Sends internet traffic through this profile. Only one profile can have it. To change it, pick the profile in the **Default route** list above the profiles and press **Apply**. The internet is down for some seconds. |
 
 **Add a PPPoE connection**
 
