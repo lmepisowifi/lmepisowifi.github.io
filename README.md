@@ -16,6 +16,7 @@ tutorials/pgn6401v-gpon-sn.html    one tutorial
 installer/lme-install.sh           install script   (generated, ~3 MB each: payload is embedded)
 installer/lme-uninstall.sh         uninstall script
 installer/lme-ont.tar.gz           installer that runs on the ONT itself (built by mk-ont.sh)
+installer/lme-termux.sh            Termux script that sends lme-ont.tar.gz of the newest release to the ONT and starts it
 assets/style.css  nav.js  logo.png shared by every page
 assets/nodemcu.css  nodemcu.js     loaded only by nodemcu.html
 assets/docs.css                    loaded only by docs.html

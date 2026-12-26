@@ -219,7 +219,11 @@
                 </h3>
                 <div id="install-on-ont" class="accordion-collapse collapse">
                     <div class="accordion-body">
-                        <p>Here the ONT builds its new firmware by itself, so your phone or PC needs no extra tools. Use it on the <strong>stock firmware</strong>. TMWI is included, so the ONT needs no internet.</p>
+                        <p>Here the ONT builds its new firmware by itself. Use it on the <strong>stock firmware</strong>. TMWI is included, so the ONT needs no internet.</p>
+                        <p><strong>With Termux on an Android phone, one command does it:</strong>
+                            <code class="cmd d-block my-2">curl -fLo lme-termux.sh https://lmepisowifi.github.io/installer/lme-termux.sh &amp;&amp; bash lme-termux.sh</code>
+                            It sets up Termux and downloads the package while you have internet, then asks you to connect to the ONT, logs in by telnet, sends the file and starts the installer. After the reboot wait 3 minutes and run <code>bash lme-termux.sh</code> again to make the new firmware permanent. Until you do, a reboot brings your old firmware back.</p>
+                        <p>Or do the same steps by hand, with no extra tools:</p>
                         <ol class="mb-0">
                             <li>Download the package for your model in Termux or a Linux terminal. It always has the newest TMWI.<br>PGN6401V:
                                 <code class="cmd">curl -fLo lme-ont.tar.gz https://github.com/lmepisowifi/tmwipgn6401v/releases/latest/download/lme-ont-PGN6401V.tar.gz</code><br>M2-2050-G40:
