@@ -1180,11 +1180,66 @@ tmwi_resolve_url() {
   say "  model: $MODEL  ->  repository: $TMWI_REPO"
 }
 
+# A copy of each tmwi release is kept in the output folder, so that the install itself needs no internet. It is fetched again only
+# when there is a newer one.
+TMWI_SEEN=""     # repositories already asked about in this run
+tmwi_saved() { echo "$OUTBASE/tmwi/${1//\//_}.tar.gz"; }
+tmwi_usable() { gzip -t "$1" 2>/dev/null && tar -tzf "$1" 2>/dev/null | grep -qx -e 'startup.sh' -e './startup.sh'; }
+tmwi_cache_update() {   # $1=owner/repo -> 0 when there is a usable saved copy
+  local url="https://github.com/$1/releases/latest/download/lmepisowifi-default.tar.gz"
+  local file info have="" hdr="" tag="" mark="" saved=0 reached=1 label
+  file=$(tmwi_saved "$1"); info=$file.info
+  tmwi_usable "$file" && saved=1
+  case " $TMWI_SEEN " in *" $1 "*) [ $saved = 1 ]; return;; esac
+  TMWI_SEEN+=" $1"
+  mkdir -p "${file%/*}" || return 1
+  [ -f "$info" ] && read -r have < "$info"          # what the copy is: "release fingerprint"
+  label=${have%% *}; label=${label:+ ($label)}
+  # only the headers: the release that "latest" leads to, and the file's fingerprint
+  hdr=$(curl -fsIL --connect-timeout 15 --max-time 60 "$url" 2>/dev/null) || { reached=0; hdr=""; }
+  hdr=${hdr//$'\r'/}
+  tag=$(sed -n 's|^[Ll]ocation: .*/releases/download/\([^/]*\)/.*|\1|p' <<< "$hdr" | head -n 1)
+  mark=$(sed -n 's/^[Ee][Tt][Aa][Gg]: *//p' <<< "$hdr" | tail -n 1)
+  if [ $saved = 1 ] && [ $reached = 0 ]; then
+    say "  ${1#*/}: could not check for a newer release (no internet?), using the saved copy$label"
+  elif [ $saved = 1 ] && [ -n "$mark" ] && [ "$tag $mark" = "$have" ]; then
+    say "  ${1#*/}: the saved copy$label is the newest"
+  elif [ $reached = 1 ] && curl -fsSL --retry 2 --connect-timeout 15 -o "$file.part" "$url" && tmwi_usable "$file.part"; then
+    mv "$file.part" "$file"; saved=1
+    if [ -n "$mark" ]; then echo "$tag $mark" > "$info"; else rm -f "$info"; fi
+    say "  ${1#*/}: downloaded${tag:+ $tag}"
+  else
+    rm -f "$file.part"
+    [ $saved = 0 ] || say "  ${1#*/}: the download failed, using the saved copy$label"
+  fi
+  [ $saved = 1 ]
+}
+# Before the device is asked about: it may be the phone's only network, with no internet behind it
+tmwi_prefetch() {
+  [ "$OPT_TMWI" != no ] && [ -z "$TMWI_FILE$TMWI_URL" ] && have curl || return 0
+  local repos r missing=""
+  if [ -n "$TMWI_REPO" ]; then repos=$TMWI_REPO
+  elif [ -n "$MODEL" ]; then repos=$(tmwi_repo_for_model "$MODEL") || return 0
+  else repos="$(tmwi_repo_for_model PGN6401V) $(tmwi_repo_for_model M2-2050-G40)"; fi   # the model is not known yet: both
+  step "Saving tmwi on this machine, so that the install needs no internet"
+  for r in $repos; do tmwi_cache_update "$r" || missing+=" ${r#*/}"; done
+  if [ -n "$missing" ]; then
+    warn "there is no saved copy of:$missing - installing that one needs internet. Run this once while you have internet."
+  else
+    say "  No internet is needed from here on. If you are not on the ONT's network yet, connect to it now."
+  fi
+}
+
 tmwi_fetch() {  # -> $WORK/tmwi.tgz
   local out="$WORK/tmwi.tgz"
   if [ -n "$TMWI_FILE" ]; then
     [ -f "$TMWI_FILE" ] || die "no such file: $TMWI_FILE"
     cp "$TMWI_FILE" "$out"
+  elif [ -z "$TMWI_URL" ] && have curl; then
+    tmwi_resolve_url || return 1
+    step "Getting tmwi"
+    tmwi_cache_update "$TMWI_REPO" || { err "there is no saved copy of tmwi and it could not be downloaded: run this once while you have internet"; return 1; }
+    cp "$(tmwi_saved "$TMWI_REPO")" "$out" || return 1
   else
     tmwi_resolve_url || return 1
     step "Downloading tmwi from GitHub"
@@ -1406,6 +1461,7 @@ main() {
   fi
 
   if [ $need_dev = 1 ]; then
+    if [ "$OPT_NOFLASH" != 1 ] || [ "$OPT_TMWIONLY" = 1 ]; then tmwi_prefetch; fi
     ask_connection
     device_connect
     dev_probe
