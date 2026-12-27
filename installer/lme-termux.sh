@@ -35,16 +35,31 @@ case $model in
     *) die "unknown model: $model" ;;
 esac
 
-# ---- 3. download (needs internet; an earlier copy is used when there is none) ----
-dir=$HOME/lme; mkdir -p "$dir"; file=$dir/$name
+# ---- 3. download (needs internet). The copy from before is kept and fetched again only when there is a newer one ----
+dir=$HOME/lme; mkdir -p "$dir"; file=$dir/$name; info=$file.info
 url=${LME_URL:-https://github.com/lmepisowifi/$repo/releases/latest/download/$name}
-echo "== Downloading $name"
-if curl -fL --connect-timeout 15 -o "$file.part" "$url" && gzip -t "$file.part"; then
-    mv "$file.part" "$file"
+have=$(cat "$info" 2>/dev/null)                        # what the copy is: "release fingerprint"
+saved=0; gzip -t "$file" 2>/dev/null && saved=1
+label=${have%% *}; label=${label:+ ($label)}
+# only the headers: the release that "latest" leads to, and the file's fingerprint (it changes when the file is rebuilt)
+reached=1; head=$(curl -fsIL --connect-timeout 15 --max-time 60 "$url" 2>/dev/null) || { reached=0; head=; }
+head=$(printf '%s\n' "$head" | tr -d '\r')
+tag=$(printf '%s\n' "$head" | sed -n 's|^[Ll]ocation: .*/releases/download/\([^/]*\)/.*|\1|p' | head -n 1)
+mark=$(printf '%s\n' "$head" | sed -n 's/^[Ee][Tt][Aa][Gg]: *//p' | tail -n 1)
+if [ $saved = 1 ] && [ $reached = 0 ]; then
+    echo "== Could not check for a newer release (no internet?): using the copy from before$label"
+elif [ $saved = 1 ] && [ -n "$mark" ] && [ "$tag $mark" = "$have" ]; then
+    echo "== $name$label is already here, and it is the newest"
 else
-    rm -f "$file.part"
-    [ -s "$file" ] || die "download failed: connect to the internet and run this again"
-    echo "Download failed, using the copy from before."
+    echo "== Downloading $name${tag:+ ($tag)}"
+    if curl -fL --connect-timeout 15 -o "$file.part" "$url" && gzip -t "$file.part"; then
+        mv "$file.part" "$file"
+        if [ -n "$mark" ]; then echo "$tag $mark" > "$info"; else rm -f "$info"; fi
+    else
+        rm -f "$file.part"
+        [ $saved = 1 ] || die "download failed: connect to the internet and run this again"
+        echo "Download failed, using the copy from before$label."
+    fi
 fi
 
 # ---- 4. the ONT ----
