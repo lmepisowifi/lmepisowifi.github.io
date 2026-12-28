@@ -321,7 +321,7 @@ ssh_args() {
 }
 ssh_run() {  # ssh_run CMD [TIMEOUT]
   local cmd=$1 to=${2:-60} extra=() l
-  while IFS= read -r l; do [ -n "$l" ] && extra+=("$l"); done < <(ssh_args)
+  while IFS= read -r l; do [ -n "$l" ] && extra+=("$l"); done <<< "$(ssh_args)"
   RX_OUT=$(printf '%s\n' "$cmd" | timeout "$to" "${SSH_ENVPFX[@]}" ssh "${SSH_BASE[@]}" "${SSH_MUX[@]}" "${extra[@]}" "$DUSER@$HOST" sh 2>&1)
   RX_RC=$?
   return 0
@@ -433,12 +433,14 @@ sq_unpack() {
   ( umask 0; unsquashfs -no-progress -ignore-errors -d "$dir" "$img" ) > "$log" 2>&1
   [ -d "$dir/bin" ] || { tail -5 "$log" >&2; return 1; }
   # verify every non-device entry exists; re-extract single files the kernel refused to hardlink
-  local missing="$WORK/missing.txt"; : > "$missing"
+  # (no <(...) here: it needs /dev/fd, which the Debian proot in Termux may not have, and the check was skipped without it)
+  local missing="$WORK/missing.txt" list; : > "$missing"
+  list=$(sq_list_all "$img"); [ -n "$list" ] || { err "cannot list the files in the image"; return 1; }
   while IFS= read -r line; do
     t=${line:0:1}; p=${line:2}
     case $t in c|b|p|s) continue;; esac
     [ -e "$dir/$p" ] || [ -L "$dir/$p" ] || printf '%s\n' "$p" >> "$missing"
-  done < <(sq_list_all "$img")
+  done <<< "$list"
   miss=$(wc -l < "$missing" | tr -d ' ')
   if [ "$miss" -gt 0 ]; then
     warn "$miss entries were not extracted (hardlinks unsupported here?) - extracting them individually"
