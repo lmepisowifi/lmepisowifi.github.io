@@ -9,7 +9,8 @@
 // NodeMCU firmware's USB SERIAL MANAGER block (v1.4.0+).
 (function () {
     'use strict';
-    var FIRMWARE_URL = 'https://raw.githubusercontent.com/lmepisowifi/lmepisowifi.github.io/refs/heads/main/nodemcu.ino.bin';
+    // the file every release of the router builds and commits, so the page is never behind (same build for PGN6401V and M2)
+    var FIRMWARE_URL = 'https://raw.githubusercontent.com/lmepisowifi/tmwipgn6401v/refs/heads/main/hotspot/firmware/coin_nodemcu.bin';
 
     // esptool-js, pinned. The file is checked against this SHA-384 before it is run.
     var ESPTOOL_URL = 'https://cdn.jsdelivr.net/npm/esptool-js@0.7.1/bundle.js';
