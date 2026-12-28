@@ -42,3 +42,16 @@ Part of the pin row of a NodeMCU: D3, D4, 3V, G, D5, D6, D7. Connect G and D5, w
 **Don’t touch 3V.** Connecting it to `G` can destroy the board. Pin order can differ, so check the labels.
 
 **Firmware 1.3.5 or older:** connect **D1** and **G** with a wire instead, turn it on, and remove the wire after 5 seconds. The LED gives no signal.
+
+## Wiring diagram
+
+NodeMCU ESP8266 V3 on its base board, with the coin slot and its LED frame.
+
+![Wiring diagram: NodeMCU base board, universal coin selector and LED frame](https://lmepisowifi.github.io/assets/nodemcu-v3-wiring.jpg)
+
+- **VI** (+12 V) → coin slot **DC12V** and LED frame **red**
+- **GND** → coin slot **GND** and LED frame **black**
+- **D6** → coin slot **COIN**
+- **D7** → coin slot **SET** and LED frame **blue**
+
+**Wire it with the power off.** The 12 V supply goes into the round socket on the base board. Before connecting the coin slot, check with a multimeter that `VI` reads 12 V.

@@ -52,6 +52,7 @@
             <button type="button" class="btn btn-hero" data-bs-toggle="modal" data-bs-target="#nm-flash-modal">Flash firmware</button>
             <a class="btn btn-hero" href="#nm-manage">Manage</a>
             <a class="btn btn-hero" href="#pin-reset">Reset with the pins</a>
+            <a class="btn btn-hero" href="#wiring">Wiring</a>
             <a class="btn btn-hero outline" href="index.html">Back to TMWI</a>
         </div>
     </div>
@@ -254,6 +255,28 @@
                     <strong>Don&rsquo;t touch 3V.</strong> Connecting it to <code>G</code> can destroy the board. Pin order can differ, so check the labels.
                 </div>
                 <p class="mb-0"><strong>Firmware 1.3.5 or older:</strong> connect <strong>D1</strong> and <strong>G</strong> with a wire instead, turn it on, and remove the wire after 5 seconds. The LED gives no signal.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Wiring. D6 = COIN_PIN, D7 = COIN_ENABLE_PIN in the sketch ===== -->
+    <section id="wiring">
+        <h2 class="section-title">Wiring diagram</h2>
+        <p class="section-intro">NodeMCU ESP8266 V3 on its base board, with the coin slot and its LED frame. Tap the picture to see it full size.</p>
+        <div class="card">
+            <div class="card-body">
+                <a href="assets/nodemcu-v3-wiring.jpg" target="_blank" rel="noopener">
+                    <img src="assets/nodemcu-v3-wiring.jpg" alt="Wiring diagram: NodeMCU base board, universal coin selector and LED frame. The connections are listed below." class="img-fluid rounded mb-3 d-block mx-auto" width="1800" height="1800" loading="lazy">
+                </a>
+                <ul>
+                    <li><strong>VI</strong> (+12&nbsp;V) &rarr; coin slot <strong>DC12V</strong> and LED frame <strong>red</strong></li>
+                    <li><strong>GND</strong> &rarr; coin slot <strong>GND</strong> and LED frame <strong>black</strong></li>
+                    <li><strong>D6</strong> &rarr; coin slot <strong>COIN</strong></li>
+                    <li><strong>D7</strong> &rarr; coin slot <strong>SET</strong> and LED frame <strong>blue</strong></li>
+                </ul>
+                <div class="callout mb-0">
+                    <strong>Wire it with the power off.</strong> The 12&nbsp;V supply goes into the round socket on the base board. Before connecting the coin slot, check with a multimeter that <code>VI</code> reads 12&nbsp;V.
+                </div>
             </div>
         </div>
     </section>
