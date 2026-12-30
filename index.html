@@ -186,6 +186,19 @@
             </li>
         </ol>
 
+        <h3 class="sub-title mt-4">Or use the app <span class="status unknown">Beta</span></h3>
+        <p class="section-intro">The app does the install with a button: it logs in by telnet, asks you Yes or No before it writes anything, and finishes after the reboot. It needs the ONT on its <strong>stock firmware</strong>. Do the preparation above first.</p>
+        <p>
+            <a class="btn btn-primary me-2 mb-2" href="installer/app/TMWI-Installer.apk" download>Android app (APK)</a>
+            <a class="btn btn-outline-secondary mb-2" href="installer/app/TMWI-Installer.exe" download>Windows (.exe)</a>
+        </p>
+        <ul class="plain">
+            <li>Have both passwords ready: the <strong>telnet</strong> password and the <strong>superuser</strong> password.</li>
+            <li>Open the app while you have internet, so it can download the installer files. Then connect to the ONT.</li>
+            <li>Android may ask you to allow installing from your browser. Windows SmartScreen may warn, because the file is not signed: choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+            <li>It has been tested only with a simulated router, not yet on a real one. <a href="installer/app/TMWI-Installer-source.zip" download>Source code</a> (AGPLv3).</li>
+        </ul>
+
         <div class="accordion mt-4" id="installMore">
             <div class="accordion-item">
                 <h3 class="accordion-header">
